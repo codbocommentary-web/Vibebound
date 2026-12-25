@@ -345,7 +345,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225i').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225j').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -353,6 +353,12 @@
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) state = { tbr: {}, finished: {}, ratings: {}, ...JSON.parse(saved) };
+    } catch (_) {}
+
+    try {
+      if (!history.state || !history.state.vibeboundRoot) {
+        history.replaceState({ vibeboundRoot: true }, '');
+      }
     } catch (_) {}
 
     let activeBook = null;
@@ -671,11 +677,10 @@
 
     function closeModal(fromPopstate = false) {
       closeModalUI();
-      if (!fromPopstate && modalPushedHistory) {
-        modalPushedHistory = false;
-        history.back();
-      } else {
-        modalPushedHistory = false;
+      const shouldPop = !fromPopstate && modalPushedHistory && history.state && history.state.vibeboundModal;
+      modalPushedHistory = false;
+      if (shouldPop) {
+        try { history.back(); } catch (_) {}
       }
     }
 
@@ -806,7 +811,7 @@
     document.getElementById('mMoreLikeBtn').addEventListener('click', () => {
       if (!activeBook) return;
       const book = activeBook;
-      closeModal();
+      closeModal(false);
       switchTab('discover');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       loadCuratedVibe(book);
