@@ -345,7 +345,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225g').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225h').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -369,6 +369,48 @@
     };
 
     const NOISE_WORDS = ['harlequin', 'mills & boon', 'anthology', 'criticism', 'decolonization', 'guide to'];
+
+    const SIMILAR_VIBES = {
+      folk_gothic: [
+        { title: 'Lapvona', author: 'Ottessa Moshfegh' },
+        { title: 'Slewfoot', author: 'Brom' },
+        { title: 'Motherthing', author: 'Ainslie Hogarth' },
+        { title: 'Our Wives Under the Sea', author: 'Julia Armfield' },
+        { title: 'Starve Acre', author: 'Andrew Michael Hurley' },
+        { title: 'The Butcher of the Forest', author: 'Premee Mohamed' },
+        { title: 'In the House in the Dark of the Woods', author: 'Laird Hunt' },
+        { title: 'A Certain Hunger', author: 'Chelsea G. Summers' }
+      ],
+      psych_thriller: [
+        { title: 'The Silent Patient', author: 'Alex Michaelides' },
+        { title: 'Gone Girl', author: 'Gillian Flynn' },
+        { title: 'Never Lie', author: 'Freida McFadden' },
+        { title: 'The Housemaid', author: 'Freida McFadden' },
+        { title: 'Rock Paper Scissors', author: 'Alice Feeney' },
+        { title: 'Behind Closed Doors', author: 'B.A. Paris' }
+      ],
+      cozy_mystery: [
+        { title: 'The Thursday Murder Club', author: 'Richard Osman' },
+        { title: 'The Maid', author: 'Nita Prose' },
+        { title: 'Vera Wong\'s Unsolicited Advice for Murderers', author: 'Jesse Q. Sutanto' },
+        { title: 'Magpie Murders', author: 'Anthony Horowitz' },
+        { title: 'Everyone in My Family Has Killed Someone', author: 'Benjamin Stevenson' }
+      ],
+      scifi_mind: [
+        { title: 'Dark Matter', author: 'Blake Crouch' },
+        { title: 'Recursion', author: 'Blake Crouch' },
+        { title: 'Project Hail Mary', author: 'Andy Weir' },
+        { title: 'Annihilation', author: 'Jeff VanderMeer' },
+        { title: 'Exhalation', author: 'Ted Chiang' }
+      ],
+      family_drama: [
+        { title: 'I Know This Much Is True', author: 'Wally Lamb' },
+        { title: 'The Bee Sting', author: 'Paul Murray' },
+        { title: 'Demon Copperhead', author: 'Barbara Kingsolver' },
+        { title: 'Shuggie Bain', author: 'Douglas Stuart' },
+        { title: 'Pachinko', author: 'Min Jin Lee' }
+      ]
+    };
 
     function describeSlider(id, val) {
       const [low, mid, high] = SLIDER_LABELS[id];
@@ -458,22 +500,66 @@
       return 'suspense';
     }
 
-    function buildMoreLikeTarget(book) {
+    function detectVibeKey(book) {
       const r = state.ratings[book.id] || {};
-      const blob = `${book.title || ''} ${book.description || ''} ${(book.subjects || []).join(' ')}`.toLowerCase();
+      const blob = `${book.title || ''} ${book.author || ''} ${book.description || ''} ${(book.subjects || []).join(' ')} ${(r.tags || []).join(' ')}`.toLowerCase();
+      if (blob.includes('folklore') || blob.includes('forest') || blob.includes('gothic') || blob.includes('lamb') || blob.includes('horror') || blob.includes('witch') || blob.includes('cannibal') || blob.includes('haunted')) {
+        return { vibeKey: 'folk_gothic', label: 'Dark / Gothic / Folk Horror', fallbackSubject: 'gothic_fiction' };
+      }
+      if (blob.includes('cozy') || blob.includes('amateur sleuth')) {
+        return { vibeKey: 'cozy_mystery', label: 'Cozy Mystery', fallbackSubject: 'cozy_mysteries' };
+      }
+      if (blob.includes('science fiction') || blob.includes('sci-fi') || blob.includes('multiverse') || blob.includes('time travel')) {
+        return { vibeKey: 'scifi_mind', label: 'Sci-Fi Mindbender', fallbackSubject: 'science_fiction' };
+      }
+      if (blob.includes('family') || blob.includes('brothers') || blob.includes('literary')) {
+        return { vibeKey: 'family_drama', label: 'Family Drama', fallbackSubject: 'family_life' };
+      }
       if (state.finished[book.id]) {
-        return { subject: slidersToSubject(r.tone ?? 50, r.pacing ?? 50, r.struct ?? 50, r.ending ?? 50), query: '' };
+        const tone = r.tone ?? 50;
+        const struct = r.struct ?? 50;
+        if (tone > 65 && struct > 55) return { vibeKey: 'folk_gothic', label: 'Dark / Gothic', fallbackSubject: 'gothic_fiction' };
+        if (tone < 35) return { vibeKey: 'cozy_mystery', label: 'Cozy Mystery', fallbackSubject: 'cozy_mysteries' };
       }
-      if (blob.includes('folklore') || blob.includes('forest') || blob.includes('gothic') || blob.includes('lamb')) {
-        return { subject: 'gothic_fiction', query: '' };
-      }
-      if (blob.includes('thriller') || blob.includes('psychological')) {
-        return { subject: 'psychological_thrillers', query: '' };
-      }
-      if (blob.includes('horror') || blob.includes('haunted')) {
-        return { subject: 'horror', query: '' };
-      }
-      return { subject: 'horror', query: '' };
+      return { vibeKey: 'psych_thriller', label: 'Psychological Thriller', fallbackSubject: 'psychological_thrillers' };
+    }
+
+    async function loadCuratedVibe(book) {
+      const { vibeKey, label, fallbackSubject } = detectVibeKey(book);
+      const list = (SIMILAR_VIBES[vibeKey] || []).filter(item => item.title.toLowerCase() !== (book.title || '').toLowerCase());
+      const grid = document.getElementById('discoverGrid');
+      const status = document.getElementById('discoverStatus');
+      const moreBtn = document.getElementById('discoverMoreBtn');
+
+      grid.innerHTML = '';
+      moreBtn.classList.add('hidden');
+      status.textContent = `Finding ${label} picks like "${book.title}"...`;
+      pager.discover = { query: '', subject: fallbackSubject, page: 1, total: 100, excludeId: book.id, label: book.title, filterNoise: true };
+
+      const fetched = await Promise.all(list.map(async item => {
+        try {
+          const res = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(item.title)}&author=${encodeURIComponent(item.author)}&limit=1`);
+          const data = await res.json();
+          const d = (data.docs || [])[0];
+          if (!d) return { id: '', title: item.title, author: item.author, year: '', pages: '', coverId: '', subjects: [label] };
+          return {
+            id: d.key,
+            title: d.title || item.title,
+            author: (d.author_name && d.author_name[0]) || item.author,
+            year: d.first_publish_year || '',
+            pages: d.number_of_pages_median || '',
+            coverId: d.cover_i || '',
+            subjects: cleanTags(d.subject)
+          };
+        } catch (_) {
+          return { id: '', title: item.title, author: item.author, year: '', pages: '', coverId: '', subjects: [label] };
+        }
+      }));
+
+      const unique = fetched.filter(b => !book.id || b.id !== book.id);
+      renderGrid(unique, grid, false);
+      status.textContent = `Similar to "${book.title}" · ${label} (${unique.length} curated picks)`;
+      moreBtn.classList.remove('hidden');
     }
 
     async function searchOpenLibrary(query, key, page = 1, opts = {}) {
@@ -662,65 +748,4 @@
       });
     });
     document.getElementById('addTagBtn').addEventListener('click', () => {
-      const input = document.getElementById('customTagInput');
-      const val = input.value.trim();
-      if (!val || !activeBook) return;
-      const existing = state.ratings[activeBook.id] || { tags: cleanTags(activeBook.subjects) };
-      const tags = cleanTags(Array.from(new Set([...(existing.tags || []), val])));
-      saveActiveRating({ tags });
-      renderModalTags(tags);
-      input.value = '';
-    });
-    document.getElementById('mTbrBtn').addEventListener('click', () => {
-      if (!activeBook) return;
-      if (state.tbr[activeBook.id]) {
-        delete state.tbr[activeBook.id];
-        document.getElementById('mTbrBtn').textContent = 'Save to TBR';
-      } else {
-        state.tbr[activeBook.id] = activeBook;
-        document.getElementById('mTbrBtn').textContent = 'Remove from TBR';
-      }
-      saveState();
-      if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderShelf('tbr');
-    });
-    document.getElementById('mFinishedBtn').addEventListener('click', () => {
-      if (!activeBook) return;
-      if (state.finished[activeBook.id]) {
-        delete state.finished[activeBook.id];
-      } else {
-        state.finished[activeBook.id] = activeBook;
-        delete state.tbr[activeBook.id];
-        document.getElementById('mTbrBtn').textContent = 'Save to TBR';
-      }
-      saveState();
-      syncFinishedUI(activeBook.id);
-      if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderShelf('tbr');
-      if (!document.getElementById('tab-finished').classList.contains('hidden')) renderShelf('finished');
-    });
-    document.getElementById('mMoreLikeBtn').addEventListener('click', () => {
-      if (!activeBook) return;
-      const book = activeBook;
-      const target = buildMoreLikeTarget(book);
-      document.getElementById('modalBackdrop').classList.remove('open');
-      document.getElementById('searchInput').value = target.subject.replace(/_/g, ' ');
-      switchTab('discover');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      searchOpenLibrary(target.query, 'discover', 1, {
-        subject: target.subject,
-        excludeId: book.id,
-        label: book.title,
-        filterNoise: true
-      });
-    });
-    document.getElementById('closeModal').addEventListener('click', () => {
-      document.getElementById('modalBackdrop').classList.remove('open');
-    });
-    document.getElementById('modalBackdrop').addEventListener('click', e => {
-      if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open');
-    });
-
-    updateBadges();
-    searchOpenLibrary('psychological thriller', 'discover', 1);
-  </script>
-</body>
-</html>
+    
