@@ -173,6 +173,7 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
+      min-height: 150px;
     }
     .section-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px; }
     .tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -276,7 +277,13 @@
         <div class="tags-row" id="mSubjects" style="margin-bottom:10px;"></div>
         <a id="mLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="display:block;text-align:center;text-decoration:none;">Open on Open Library</a>
       </div>
-      <button class="btn" id="mTbrBtn" style="width:100%;margin-bottom:8px;">Save to TBR</button>
+      <button class="btn" id="mTbrBtn" style="width:100%;margin-bottom:12px;">Save to TBR</button>
+      <div class="section-title">Micro-Tags</div>
+      <div class="tags-row" id="mTags" style="margin-bottom:10px;"></div>
+      <div class="search-row" style="margin-bottom:12px;">
+        <input type="text" id="customTagInput" placeholder="Add a micro-tag..." />
+        <button class="btn secondary" id="addTagBtn">Add</button>
+      </div>
       <div class="section-title">Emotional Toll</div>
       <div class="chips" id="mTollChips">
         <button class="chip" data-toll="Comfort">Comfort</button>
@@ -305,12 +312,6 @@
         <label><span>Ending</span><span class="slider-val" id="mEndingVal">50 · Bittersweet</span></label>
         <div class="slider-ends"><span>Tied Up Neat</span><span>Stare at the Wall</span></div>
         <input type="range" id="mEnding" min="0" max="100" value="50" />
-      </div>
-      <div class="section-title">Micro-Tags</div>
-      <div class="tags-row" id="mTags" style="margin-bottom:10px;"></div>
-      <div class="search-row" style="margin-bottom:0;">
-        <input type="text" id="customTagInput" placeholder="Add a micro-tag..." />
-        <button class="btn secondary" id="addTagBtn">Add</button>
       </div>
     </div>
   </div>
