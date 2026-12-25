@@ -62,7 +62,7 @@
     }
     .hidden { display: none !important; }
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .action-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .action-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .action-row .btn, .action-row a { flex: 1; }
     input[type="text"] {
       flex: 1;
@@ -299,6 +299,7 @@
         <button class="btn" id="mTbrBtn">Save to TBR</button>
         <button class="btn secondary" id="mFinishedBtn">Mark Finished</button>
       </div>
+      <button class="btn secondary" id="mMoreLikeBtn" style="width:100%;margin-bottom:12px;">✨ More Like This</button>
       <div class="section-title">Micro-Tags</div>
       <div class="tags-row" id="mTags" style="margin-bottom:10px;"></div>
       <div class="search-row" style="margin-bottom:12px;">
@@ -344,7 +345,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225d').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225e').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -356,8 +357,8 @@
 
     let activeBook = null;
     const pager = {
-      discover: { query: '', page: 1, total: 0 },
-      mixer: { query: '', page: 1, total: 0 }
+      discover: { query: '', page: 1, total: 0, excludeId: '', label: '' },
+      mixer: { query: '', page: 1, total: 0, excludeId: '', label: '' }
     };
 
     const SLIDER_LABELS = {
@@ -416,17 +417,17 @@
       document.getElementById('finishedCount').textContent = Object.keys(state.finished).length;
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const tab = btn.dataset.tab;
-        ['discover', 'mixer', 'tbr', 'finished'].forEach(t => {
-          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        });
-        if (tab === 'tbr') renderShelf('tbr');
-        if (tab === 'finished') renderShelf('finished');
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['discover', 'mixer', 'tbr', 'finished'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
+      if (tab === 'tbr') renderShelf('tbr');
+      if (tab === 'finished') renderShelf('finished');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     function coverUrl(coverId) {
@@ -445,34 +446,65 @@
       });
     }
 
-    async function searchOpenLibrary(query, key, page = 1) {
+    function slidersToQuery(tone, pacing, struct, ending) {
+      if (tone > 65 && ending > 65) return 'psychological thriller';
+      if (tone > 65) return 'horror';
+      if (tone < 35) return 'cozy';
+      if (pacing > 65) return 'thriller';
+      if (struct < 35) return 'mystery';
+      return 'fiction';
+    }
+
+    function buildMoreLikeQuery(book) {
+      const r = state.ratings[book.id] || {};
+      const allTags = cleanTags([...(r.tags || []), ...(book.subjects || [])])
+        .filter(t => t.length > 2 && !/^fiction$/i.test(t));
+      if (state.finished[book.id]) {
+        const vibe = slidersToQuery(r.tone ?? 50, r.pacing ?? 50, r.struct ?? 50, r.ending ?? 50);
+        if (allTags.length) return `${vibe} ${allTags[0]}`;
+        return vibe;
+      }
+      if (allTags.length) return allTags.slice(0, 2).join(' ');
+      if (book.author && book.author !== 'Unknown') return book.author;
+      return 'psychological thriller';
+    }
+
+    async function searchOpenLibrary(query, key, page = 1, opts = {}) {
       const grid = document.getElementById(key === 'discover' ? 'discoverGrid' : 'mixerGrid');
       const status = document.getElementById(key === 'discover' ? 'discoverStatus' : 'mixerStatus');
       const moreBtn = document.getElementById(key === 'discover' ? 'discoverMoreBtn' : 'mixerMoreBtn');
       const cleanQuery = (query || '').trim();
       if (!cleanQuery) return;
 
-      pager[key].query = cleanQuery;
-      pager[key].page = page;
-      status.textContent = page === 1 ? `Searching Open Library for "${cleanQuery}"...` : `Loading page ${page}...`;
+      const excludeId = page === 1 ? (opts.excludeId || '') : (pager[key].excludeId || '');
+      const label = page === 1 ? (opts.label || '') : (pager[key].label || '');
+      pager[key] = { query: cleanQuery, page, total: pager[key].total, excludeId, label };
+
+      status.textContent = page === 1
+        ? (label ? `Finding books similar to "${label}"...` : `Searching Open Library for "${cleanQuery}"...`)
+        : `Loading page ${page}...`;
       moreBtn.classList.add('hidden');
 
       try {
         const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(cleanQuery)}&page=${page}&limit=20`);
         const data = await res.json();
-        const books = (data.docs || []).map(d => ({
-          id: d.key,
-          title: d.title || 'Untitled',
-          author: (d.author_name && d.author_name[0]) || 'Unknown',
-          year: d.first_publish_year || '',
-          pages: d.number_of_pages_median || '',
-          coverId: d.cover_i || '',
-          subjects: cleanTags(d.subject)
-        }));
+        const books = (data.docs || [])
+          .filter(d => !excludeId || d.key !== excludeId)
+          .map(d => ({
+            id: d.key,
+            title: d.title || 'Untitled',
+            author: (d.author_name && d.author_name[0]) || 'Unknown',
+            year: d.first_publish_year || '',
+            pages: d.number_of_pages_median || '',
+            coverId: d.cover_i || '',
+            subjects: cleanTags(d.subject)
+          }));
         pager[key].total = data.numFound || books.length;
         renderGrid(books, grid, page > 1);
         const shown = grid.children.length;
-        status.textContent = `Showing ${shown} of ${pager[key].total.toLocaleString()} for "${cleanQuery}"`;
+        status.textContent = label
+          ? `Similar to "${label}" · Showing ${shown} of ${pager[key].total.toLocaleString()}`
+          : `Showing ${shown} of ${pager[key].total.toLocaleString()} for "${cleanQuery}"`;
         if (shown < pager[key].total && books.length > 0) {
           moreBtn.classList.remove('hidden');
         }
@@ -494,21 +526,14 @@
       });
     });
 
-    function slidersToQuery() {
-      const tone = +document.getElementById('sTone').value;
-      const pacing = +document.getElementById('sPacing').value;
-      const struct = +document.getElementById('sStruct').value;
-      const ending = +document.getElementById('sEnding').value;
-      if (tone > 65 && ending > 65) return 'psychological thriller';
-      if (tone > 65) return 'horror';
-      if (tone < 35) return 'cozy';
-      if (pacing > 65) return 'thriller';
-      if (struct < 35) return 'mystery';
-      return 'fiction';
-    }
-
     document.getElementById('matchLiveBtn').addEventListener('click', () => {
-      searchOpenLibrary(slidersToQuery(), 'mixer', 1);
+      const q = slidersToQuery(
+        +document.getElementById('sTone').value,
+        +document.getElementById('sPacing').value,
+        +document.getElementById('sStruct').value,
+        +document.getElementById('sEnding').value
+      );
+      searchOpenLibrary(q, 'mixer', 1);
     });
     document.getElementById('shuffleBtn').addEventListener('click', () => {
       ['sTone', 'sPacing', 'sStruct', 'sEnding'].forEach(id => {
@@ -651,6 +676,16 @@
       syncFinishedUI(activeBook.id);
       if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderShelf('tbr');
       if (!document.getElementById('tab-finished').classList.contains('hidden')) renderShelf('finished');
+    });
+    document.getElementById('mMoreLikeBtn').addEventListener('click', () => {
+      if (!activeBook) return;
+      const book = activeBook;
+      const q = buildMoreLikeQuery(book);
+      document.getElementById('modalBackdrop').classList.remove('open');
+      document.getElementById('searchInput').value = q;
+      switchTab('discover');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      searchOpenLibrary(q, 'discover', 1, { excludeId: book.id, label: book.title });
     });
     document.getElementById('closeModal').addEventListener('click', () => {
       document.getElementById('modalBackdrop').classList.remove('open');
