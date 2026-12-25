@@ -494,16 +494,12 @@
       const pacing = +document.getElementById('sPacing').value;
       const struct = +document.getElementById('sStruct').value;
       const ending = +document.getElementById('sEnding').value;
-      const terms = [];
-      if (tone > 65) terms.push('dark horror thriller');
-      else if (tone < 35) terms.push('cozy heartwarming');
-      else terms.push('mystery fiction');
-      if (pacing > 65) terms.push('suspense');
-      else if (pacing < 35) terms.push('literary');
-      if (struct > 65) terms.push('character drama');
-      else if (struct < 35) terms.push('twist');
-      if (ending > 70) terms.push('psychological');
-      return terms.join(' ');
+      if (tone > 65 && ending > 65) return 'psychological thriller';
+      if (tone > 65) return 'horror';
+      if (tone < 35) return 'cozy';
+      if (pacing > 65) return 'thriller';
+      if (struct < 35) return 'mystery';
+      return 'fiction';
     }
 
     document.getElementById('matchLiveBtn').addEventListener('click', () => {
