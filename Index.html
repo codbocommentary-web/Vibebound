@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#12100E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>VibeBound — Mood & Trope Book Discovery</title>
+  <style>
+    :root {
+      --bg: #12100E;
+      --surface: #1C1917;
+      --surface-2: #26221F;
+      --border: #332E2A;
+      --text: #F5F2EB;
+      --muted: #A8A29E;
+      --accent: #D97706;
+      --accent-soft: rgba(217, 119, 6, 0.16);
+      --danger: #EF4444;
+      --good: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(18, 16, 14, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #12100E;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .badge {
+      background: #12100E;
+      color: var(--text);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      margin-left: 4px;
+    }
+    main { max-width: 1100px; margin: 22px auto; padding: 0 18px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    input[type="text"], select {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--accent); }
+    .btn {
+      background: var(--accent);
+      color: #12100E;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip.active, .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .slider-box strong {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .cover {
+      height: 210px;
+      background: linear-gradient(135deg, #292524, #1C1917);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover img { width: 100%; height: 100%; object-fit: cover; }
+    .cover-fallback {
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--text);
+      padding: 10px;
+    }
+    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .card-title { font-size: 0.95rem; font-weight: 600; }
+    .card-author { font-size: 0.8rem; color: var(--muted); }
+    .card-meta { font-size: 0.75rem; color: var(--accent); margin-top: auto; }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .tag {
+      font-size: 0.7rem;
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .status {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: 0.95rem;
+    }
+    .error-banner {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .modal h2 { font-size: 1.3rem; margin-right: 36px; }
+    .modal-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+    .section-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin: 16px 0 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Vibe<span>Bound</span></h1>
+        <p>Mood &amp; Trope Discovery · Powered by Open Library</p>
+      </div>
+      <nav>
+        <button class="tab-btn active" data-tab="discover">Discover</button>
+        <button class="tab-btn" data-tab="mixer">Vibe Mixer</button>
+        <button class="tab-btn" data-tab="tbr">My TBR <span class="badge" id="tbrCount">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- DISCOVER (LIVE OPEN LIBRARY SEARCH) -->
+    <section id="tab-discover">
+      <div class="panel">
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="Search millions of books, authors, or tropes..." />
+          <button class="btn" id="searchBtn">Search</button>
+        </div>
+        <div class="chips" id="moodChips">
+          <button class="chip" data-query="psychological thriller unreliable narrator">Psychological Thriller</button>
+          <button class="chip" data-query="literary horror dark unsettling">Dark &amp; Unsettling</button>
+          <button class="chip" data-query="cozy mystery slow burn">Cozy Mystery</button>
+          <button class="chip" data-query="sci-fi mindbender time travel">Sci-Fi Mindbender</button>
+          <button class="chip" data-query="gothic fiction atmospheric">Gothic &amp; Atmospheric</button>
+          <button class="chip" data-query="family drama emotional literary">Bruising Family Drama</button>
+        </div>
+      </div>
+      <div id="errorBox" class="error-banner hidden"></div>
+      <div id="discoverStatus" class="status">Search any book above or tap a mood chip to pull live results from Open Library.</div>
+      <div id="discoverGrid" class="grid"></div>
+    </section>
+
+    <!-- VIBE MIXER (SLIDERS -> LIVE QUERY + SAVED RATED BOOKS) -->
+    <section id="tab-mixer" class="hidden">
+      <div class="panel">
+        <div class="sliders">
+          <div class="slider-box">
+            <strong>Tone</strong>
+            <label><span>Cozy &amp; Safe</span><span>Bleak &amp; Unsettling</span></label>
+            <input type="range" id="sTone" min="0" max="100" value="65" />
+          </div>
+          <div class="slider-box">
+            <strong>Pacing</strong>
+            <label><span>Slow Burn</span><span>Breakneck</span></label>
+            <input type="range" id="sPacing" min="0" max="100" value="55" />
+          </div>
+          <div class="slider-box">
+            <strong>Structure</strong>
+            <label><span>Twist-Heavy</span><span>Character Study</span></label>
+            <input type="range" id="sStruct" min="0" max="100" value="40" />
+          </div>
+          <div class="slider-box">
+            <strong>Ending</strong>
+            <label><span>Tied Up Neat</span><span>Stare at the Wall</span></label>
+            <input type="range" id="sEnding" min="0" max="100" value="70" />
+          </div>
+        </div>
+        <div class="search-row" style="margin-bottom:0">
+          <button class="btn" id="matchLiveBtn">Find Matching Unread Books</button>
+          <button class="btn secondary" id="shuffleBtn">Shuffle Vibe</button>
+        </div>
+      </div>
+      <div id="mixerStatus" class="status">Dial in your mood and tap "Find Matching Unread Books" to query Open Library.</div>
+      <div id="mixerGrid" class="grid"></div>
+    </section>
+
+    <!-- MY TBR -->
+    <section id="tab-tbr" class="hidden">
+      <div id="tbrStatus" class="status">Your TBR shelf is empty. Save any book from Discover or Vibe Mixer.</div>
+      <div id="tbrGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <!-- BOOK DETAIL MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <button class="close-btn" id="closeModal">×</button>
+      <h2 id="mTitle"></h2>
+      <div class="modal-sub" id="mMeta"></div>
+      <button class="btn" id="mTbrBtn" style="width:100%; margin-bottom:10px;">Save to TBR</button>
+
+      <div class="section-title">Emotional Toll</div>
+      <div class="chips" id="mTollChips">
+        <button class="chip" data-toll="Light">Light</button>
+        <button class="chip" data-toll="Bruising">Bruising</button>
+        <button class="chip" data-toll="Devastating">Devastating</button>
+      </div>
+
+      <div class="section-title">Rate This Book's Vibe</div>
+      <div class="sliders">
+        <div class="slider-box">
+          <label><span>Cozy</span><span>Bleak</span></label>
+          <input type="range" id="mTone" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-box">
+          <label><span>Slow Burn</span><span>Breakneck</span></label>
+          <input type="range" id="mPacing" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-box">
+          <label><span>Twist-Heavy</span><span>Character Study</span></label>
+          <input type="range" id="mStruct" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-box">
+          <label><span>Neat Ending</span><span>Stare at Wall</span></label>
+          <input type="range" id="mEnding" min="0" max="100" value="50" />
+        </div>
+      </div>
+
+      <div class="section-title">Micro-Tags</div>
+      <div class="tags-row" id="mTags" style="margin-bottom:10px;"></div>
+      <div class="search-row" style="margin-bottom:0">
+        <input type="text" id="customTagInput" placeholder="Add a tag (e.g. Unreliable narrator)" />
+        <button class="btn secondary" id="addTagBtn">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const STORAGE_KEY = 'vibebound_data_v1';
+    let state = { tbr: {}, ratings: {} };
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = JSON.parse(saved);
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      updateTbrBadge();
+    }
+
+    let currentBooks = [];
+    let activeBook = null;
+
+    function updateTbrBadge() {
+      document.getElementById('tbrCount').textContent = Object.keys(state.tbr).length;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        ['discover', 'mixer', 'tbr'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        if (tab === 'tbr') renderTbr();
+      });
+    });
+
+    async function searchOpenLibrary(query, gridEl, statusEl) {
+      const errorBox = document.getElementById('errorBox');
+      errorBox.classList.add('hidden');
+      statusEl.textContent = `Searching Open Library for "${query}"...`;
+      gridEl.innerHTML = '';
+
+      try {
+        const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&fields=key,title,author_name,first_publish_year,cover_i,subject,number_of_pages_median`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const docs = (data.docs || []).map(d => ({
+          id: d.key,
+          title: d.title || 'Untitled',
+          author: (d.author_name && d.author_name[0]) || 'Unknown author',
+          year: d.first_publish_year || '',
+          pages: d.number_of_pages_median || '',
+          cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null,
+          subjects: (d.subject || []).slice(0, 4)
+        }));
+        currentBooks = docs;
+        if (!docs.length) {
+          statusEl.textContent = 'No books found. Try a broader search or another mood chip.';
+          return;
+        }
+        statusEl.textContent = `Showing ${docs.length} live results for "${query}"`;
+        renderGrid(docs, gridEl);
+      } catch (err) {
+        statusEl.textContent = '';
+        errorBox.textContent = 'Could not reach Open Library right now. Check your connection and try again.';
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function renderGrid(books, container) {
+      container.innerHTML = '';
+      books.forEach(book => {
+        const rating = state.ratings[book.id] || {};
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="cover">
+            ${book.cover
+              ? `<img src="${book.cover}" alt="" onerror="this.remove(); this.parentElement.innerHTML='<div class=\\'cover-fallback\\'>${escapeHtml(book.title)}</div>';" />`
+              : `<div class="cover-fallback">${escapeHtml(book.title)}</div>`}
+          </div>
+          <div class="card-body">
+            <div class="card-title">${escapeHtml(book.title)}</div>
+            <div class="card-author">${escapeHtml(book.author)}${book.year ? ' · ' + book.year : ''}</div>
+            <div class="tags-row">
+              ${(rating.tags || book.subjects || []).slice(0, 2).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+            </div>
+            <div class="card-meta">${state.tbr[book.id] ? '★ In My TBR' : (rating.toll ? 'Toll: ' + rating.toll : 'Tap to rate vibe')}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => openModal(book));
+        container.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    // Search & chips
+    const searchInput = document.getElementById('searchInput');
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      const q = searchInput.value.trim();
+      if (q) searchOpenLibrary(q, document.getElementById('discoverGrid'), document.getElementById('discoverStatus'));
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('searchBtn').click();
+    });
+    document.querySelectorAll('#moodChips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        searchInput.value = chip.dataset.query;
+        searchOpenLibrary(chip.dataset.query, document.getElementById('discoverGrid'), document.getElementById('discoverStatus'));
+      });
+    });
+
+    // Vibe Mixer -> live Open Library query
+    function slidersToQuery() {
+      const tone = +document.getElementById('sTone').value;
+      const pacing = +document.getElementById('sPacing').value;
+      const struct = +document.getElementById('sStruct').value;
+      const ending = +document.getElementById('sEnding').value;
+      const terms = [];
+      if (tone > 65) terms.push('dark horror thriller');
+      else if (tone < 35) terms.push('cozy heartwarming');
+      else terms.push('mystery fiction');
+      if (pacing > 65) terms.push('suspense');
+      else if (pacing < 35) terms.push('literary');
+      if (struct > 65) terms.push('character drama');
+      else if (struct < 35) terms.push('twist');
+      if (ending > 70) terms.push('psychological');
+      return terms.join(' ');
+    }
+
+    document.getElementById('matchLiveBtn').addEventListener('click', () => {
+      searchOpenLibrary(slidersToQuery(), document.getElementById('mixerGrid'), document.getElementById('mixerStatus'));
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      ['sTone', 'sPacing', 'sStruct', 'sEnding'].forEach(id => {
+        document.getElementById(id).value = Math.floor(Math.random() * 101);
+      });
+      document.getElementById('matchLiveBtn').click();
+    });
+
+    function renderTbr() {
+      const books = Object.values(state.tbr);
+      const status = document.getElementById('tbrStatus');
+      const grid = document.getElementById('tbrGrid');
+      if (!books.length) {
+        status.textContent = 'Your TBR shelf is empty. Save any book from Discover or Vibe Mixer.';
+        grid.innerHTML = '';
+        return;
+      }
+      status.textContent = `${books.length} book${books.length === 1 ? '' : 's'} saved on this device.`;
+      renderGrid(books, grid);
+    }
+
+    // Modal
+    function openModal(book) {
+      activeBook = book;
+      const r = state.ratings[book.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', tags: [...(book.subjects || [])] };
+      document.getElementById('mTitle').textContent = book.title;
+      document.getElementById('mMeta').textContent = `${book.author}${book.year ? ' · ' + book.year : ''}${book.pages ? ' · ' + book.pages + ' pages' : ''}`;
+      document.getElementById('mTone').value = r.tone;
+      document.getElementById('mPacing').value = r.pacing;
+    
