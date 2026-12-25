@@ -530,7 +530,7 @@
       renderGrid(books, grid);
     }
 
-    // Modal
+        // Modal
     function openModal(book) {
       activeBook = book;
       const r = state.ratings[book.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', tags: [...(book.subjects || [])] };
@@ -538,4 +538,82 @@
       document.getElementById('mMeta').textContent = `${book.author}${book.year ? ' · ' + book.year : ''}${book.pages ? ' · ' + book.pages + ' pages' : ''}`;
       document.getElementById('mTone').value = r.tone;
       document.getElementById('mPacing').value = r.pacing;
+      document.getElementById('mStruct').value = r.struct;
+      document.getElementById('mEnding').value = r.ending;
+      document.getElementById('mTbrBtn').textContent = state.tbr[book.id] ? 'Remove from TBR' : 'Save to TBR';
+      document.querySelectorAll('#mTollChips .chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.toll === r.toll);
+      });
+      renderModalTags(r.tags || []);
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function renderModalTags(tags) {
+      const row = document.getElementById('mTags');
+      row.innerHTML = tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+    }
+
+    function saveActiveRating(patch = {}) {
+      if (!activeBook) return;
+      const existing = state.ratings[activeBook.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', tags: [...(activeBook.subjects || [])] };
+      state.ratings[activeBook.id] = {
+        ...existing,
+        tone: +document.getElementById('mTone').value,
+        pacing: +document.getElementById('mPacing').value,
+        struct: +document.getElementById('mStruct').value,
+        ending: +document.getElementById('mEnding').value,
+        ...patch
+      };
+      saveState();
+    }
+
+    ['mTone', 'mPacing', 'mStruct', 'mEnding'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => saveActiveRating());
+    });
+
+    document.querySelectorAll('#mTollChips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        saveActiveRating({ toll: chip.dataset.toll });
+      });
+    });
+
+    document.getElementById('addTagBtn').addEventListener('click', () => {
+      const input = document.getElementById('customTagInput');
+      const val = input.value.trim();
+      if (!val || !activeBook) return;
+      const existing = state.ratings[activeBook.id] || { tags: [...(activeBook.subjects || [])] };
+      const tags = Array.from(new Set([...(existing.tags || []), val]));
+      saveActiveRating({ tags });
+      renderModalTags(tags);
+      input.value = '';
+    });
+
+    document.getElementById('mTbrBtn').addEventListener('click', () => {
+      if (!activeBook) return;
+      if (state.tbr[activeBook.id]) {
+        delete state.tbr[activeBook.id];
+        document.getElementById('mTbrBtn').textContent = 'Save to TBR';
+      } else {
+        state.tbr[activeBook.id] = activeBook;
+        document.getElementById('mTbrBtn').textContent = 'Remove from TBR';
+      }
+      saveState();
+      if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderTbr();
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    });
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open');
+    });
+
+    updateTbrBadge();
+    searchOpenLibrary('psychological thriller', document.getElementById('discoverGrid'), document.getElementById('discoverStatus'));
+  </script>
+</body>
+</html>
+
     
