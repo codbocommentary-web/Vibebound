@@ -62,6 +62,8 @@
     }
     .hidden { display: none !important; }
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .action-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .action-row .btn { flex: 1; }
     input[type="text"] {
       flex: 1;
       background: #12100e;
@@ -201,6 +203,7 @@
       <button class="tab-btn active" data-tab="discover">Discover</button>
       <button class="tab-btn" data-tab="mixer">Vibe Mixer</button>
       <button class="tab-btn" data-tab="tbr">My TBR <span id="tbrCount">0</span></button>
+      <button class="tab-btn" data-tab="finished">Finished <span id="finishedCount">0</span></button>
     </div>
   </header>
 
@@ -265,6 +268,11 @@
       <div class="status" id="tbrStatus">Your TBR shelf is empty.</div>
       <div class="grid" id="tbrGrid"></div>
     </section>
+
+    <section id="tab-finished" class="hidden">
+      <div class="status" id="finishedStatus">You haven't marked any books as finished yet.</div>
+      <div class="grid" id="finishedGrid"></div>
+    </section>
   </main>
 
   <div class="modal-backdrop" id="modalBackdrop">
@@ -284,42 +292,48 @@
         <div class="tags-row" id="mSubjects" style="margin-bottom:10px;"></div>
         <a id="mLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="display:block;text-align:center;text-decoration:none;">Open on Open Library</a>
       </div>
-      <button class="btn" id="mTbrBtn" style="width:100%;margin-bottom:12px;">Save to TBR</button>
+      <div class="action-row">
+        <button class="btn" id="mTbrBtn">Save to TBR</button>
+        <button class="btn secondary" id="mFinishedBtn">Mark Finished</button>
+      </div>
       <div class="section-title">Micro-Tags</div>
       <div class="tags-row" id="mTags" style="margin-bottom:10px;"></div>
       <div class="search-row" style="margin-bottom:12px;">
         <input type="text" id="customTagInput" placeholder="Add a micro-tag..." />
         <button class="btn secondary" id="addTagBtn">Add</button>
       </div>
-      <div class="section-title">Emotional Toll</div>
-      <div class="chips" id="mTollChips">
-        <button class="chip" data-toll="Comfort">Comfort</button>
-        <button class="chip" data-toll="Tense">Tense</button>
-        <button class="chip" data-toll="Wrecked">Wrecked</button>
-        <button class="chip" data-toll="Haunting">Haunting</button>
+      <div id="mRatingsSection" class="hidden">
+        <div class="section-title">Emotional Toll</div>
+        <div class="chips" id="mTollChips">
+          <button class="chip" data-toll="Comfort">Comfort</button>
+          <button class="chip" data-toll="Tense">Tense</button>
+          <button class="chip" data-toll="Wrecked">Wrecked</button>
+          <button class="chip" data-toll="Haunting">Haunting</button>
+        </div>
+        <div class="section-title">Your Vibe Ratings</div>
+        <div class="rating-note">Rate how this book actually felt to you—not how the blurb marketed it.</div>
+        <div class="slider-group">
+          <label><span>Tone</span><span class="slider-val" id="mToneVal">50 · Balanced</span></label>
+          <div class="slider-ends"><span>Cozy &amp; Safe</span><span>Bleak &amp; Unsettling</span></div>
+          <input type="range" id="mTone" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-group">
+          <label><span>Pacing</span><span class="slider-val" id="mPacingVal">50 · Steady</span></label>
+          <div class="slider-ends"><span>Slow Burn</span><span>Breakneck</span></div>
+          <input type="range" id="mPacing" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-group">
+          <label><span>Structure</span><span class="slider-val" id="mStructVal">50 · Hybrid</span></label>
+          <div class="slider-ends"><span>Twist-Heavy</span><span>Character Study</span></div>
+          <input type="range" id="mStruct" min="0" max="100" value="50" />
+        </div>
+        <div class="slider-group">
+          <label><span>Ending</span><span class="slider-val" id="mEndingVal">50 · Bittersweet</span></label>
+          <div class="slider-ends"><span>Tied Up Neat</span><span>Stare at the Wall</span></div>
+          <input type="range" id="mEnding" min="0" max="100" value="50" />
+        </div>
       </div>
-      <div class="section-title">Your Vibe Ratings</div>
-      <div class="rating-note">Rate how this book actually felt to you—not how the blurb marketed it.</div>
-      <div class="slider-group">
-        <label><span>Tone</span><span class="slider-val" id="mToneVal">50 · Balanced</span></label>
-        <div class="slider-ends"><span>Cozy &amp; Safe</span><span>Bleak &amp; Unsettling</span></div>
-        <input type="range" id="mTone" min="0" max="100" value="50" />
-      </div>
-      <div class="slider-group">
-        <label><span>Pacing</span><span class="slider-val" id="mPacingVal">50 · Steady</span></label>
-        <div class="slider-ends"><span>Slow Burn</span><span>Breakneck</span></div>
-        <input type="range" id="mPacing" min="0" max="100" value="50" />
-      </div>
-      <div class="slider-group">
-        <label><span>Structure</span><span class="slider-val" id="mStructVal">50 · Hybrid</span></label>
-        <div class="slider-ends"><span>Twist-Heavy</span><span>Character Study</span></div>
-        <input type="range" id="mStruct" min="0" max="100" value="50" />
-      </div>
-      <div class="slider-group">
-        <label><span>Ending</span><span class="slider-val" id="mEndingVal">50 · Bittersweet</span></label>
-        <div class="slider-ends"><span>Tied Up Neat</span><span>Stare at the Wall</span></div>
-        <input type="range" id="mEnding" min="0" max="100" value="50" />
-      </div>
+      <div id="mRatingsHint" class="rating-note" style="text-align:center;margin-top:8px;">Mark this book as Finished to unlock vibe ratings &amp; emotional toll.</div>
     </div>
   </div>
   <script>
@@ -327,14 +341,14 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225b').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225c').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
-    let state = { tbr: {}, ratings: {} };
+    let state = { tbr: {}, finished: {}, ratings: {} };
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) state = JSON.parse(saved);
+      if (saved) state = { tbr: {}, finished: {}, ratings: {}, ...JSON.parse(saved) };
     } catch (_) {}
 
     let activeBook = null;
@@ -365,6 +379,13 @@
       });
     }
 
+    function syncFinishedUI(bookId) {
+      const isFinished = Boolean(bookId && state.finished[bookId]);
+      document.getElementById('mFinishedBtn').textContent = isFinished ? 'Finished ✓' : 'Mark Finished';
+      document.getElementById('mRatingsSection').classList.toggle('hidden', !isFinished);
+      document.getElementById('mRatingsHint').classList.toggle('hidden', isFinished);
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
@@ -384,11 +405,12 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-      updateTbrBadge();
+      updateBadges();
     }
 
-    function updateTbrBadge() {
+    function updateBadges() {
       document.getElementById('tbrCount').textContent = Object.keys(state.tbr).length;
+      document.getElementById('finishedCount').textContent = Object.keys(state.finished).length;
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -396,10 +418,11 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const tab = btn.dataset.tab;
-        ['discover', 'mixer', 'tbr'].forEach(t => {
+        ['discover', 'mixer', 'tbr', 'finished'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         });
-        if (tab === 'tbr') renderTbr();
+        if (tab === 'tbr') renderShelf('tbr');
+        if (tab === 'finished') renderShelf('finished');
       });
     });
 
@@ -498,16 +521,16 @@
       searchOpenLibrary(pager.mixer.query, 'mixer', pager.mixer.page + 1);
     });
 
-    function renderTbr() {
-      const books = Object.values(state.tbr);
-      const status = document.getElementById('tbrStatus');
-      const grid = document.getElementById('tbrGrid');
+    function renderShelf(shelf) {
+      const books = Object.values(state[shelf] || {});
+      const status = document.getElementById(shelf === 'tbr' ? 'tbrStatus' : 'finishedStatus');
+      const grid = document.getElementById(shelf === 'tbr' ? 'tbrGrid' : 'finishedGrid');
       if (!books.length) {
-        status.textContent = 'Your TBR shelf is empty.';
+        status.textContent = shelf === 'tbr' ? 'Your TBR shelf is empty.' : "You haven't marked any books as finished yet.";
         grid.innerHTML = '';
         return;
       }
-      status.textContent = `${books.length} saved book${books.length === 1 ? '' : 's'}`;
+      status.textContent = `${books.length} ${shelf === 'tbr' ? 'saved' : 'finished'} book${books.length === 1 ? '' : 's'}`;
       renderGrid(books, grid, false);
     }
 
@@ -533,6 +556,7 @@
       document.getElementById('mEnding').value = r.ending;
       updateModalReadouts();
       document.getElementById('mTbrBtn').textContent = state.tbr[book.id] ? 'Remove from TBR' : 'Save to TBR';
+      syncFinishedUI(book.id);
       document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.toggle('active', c.dataset.toll === r.toll));
       renderModalTags(cleanTags(r.tags));
 
@@ -607,7 +631,21 @@
         document.getElementById('mTbrBtn').textContent = 'Remove from TBR';
       }
       saveState();
-      if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderTbr();
+      if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderShelf('tbr');
+    });
+    document.getElementById('mFinishedBtn').addEventListener('click', () => {
+      if (!activeBook) return;
+      if (state.finished[activeBook.id]) {
+        delete state.finished[activeBook.id];
+      } else {
+        state.finished[activeBook.id] = activeBook;
+        delete state.tbr[activeBook.id];
+        document.getElementById('mTbrBtn').textContent = 'Save to TBR';
+      }
+      saveState();
+      syncFinishedUI(activeBook.id);
+      if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderShelf('tbr');
+      if (!document.getElementById('tab-finished').classList.contains('hidden')) renderShelf('finished');
     });
     document.getElementById('closeModal').addEventListener('click', () => {
       document.getElementById('modalBackdrop').classList.remove('open');
@@ -616,7 +654,7 @@
       if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open');
     });
 
-    updateTbrBadge();
+    updateBadges();
     searchOpenLibrary('psychological thriller', 'discover', 1);
   </script>
 </body>
