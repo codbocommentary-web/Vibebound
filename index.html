@@ -138,10 +138,9 @@
       inset: 0;
       background: rgba(0, 0, 0, 0.78);
       display: none;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
       padding: 16px;
-      overflow-y: auto;
       z-index: 30;
     }
     .modal-backdrop.open { display: flex; }
@@ -154,7 +153,6 @@
       max-height: 86vh;
       overflow-y: auto;
       padding: 0 18px 20px;
-      margin: auto;
     }
     .modal-head {
       position: sticky;
@@ -175,7 +173,14 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
-      min-height: 170px;
+    }
+    .book-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.45;
+      max-height: 150px;
+      overflow-y: auto;
+      flex: 1;
     }
     .section-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px; }
     .tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -274,7 +279,7 @@
       <div class="book-summary-box">
         <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;">
           <img id="mCover" class="cover" style="width:84px;flex:0 0 84px;border-radius:8px;display:none;" alt="" />
-          <div id="mDesc" style="font-size:0.9rem;color:var(--text);line-height:1.45;">Loading book details...</div>
+          <div id="mDesc" class="book-desc">Loading book details...</div>
         </div>
         <div class="tags-row" id="mSubjects" style="margin-bottom:10px;"></div>
         <a id="mLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="display:block;text-align:center;text-decoration:none;">Open on Open Library</a>
@@ -322,7 +327,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225b').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -517,6 +522,7 @@
       else { coverEl.style.display = 'none'; }
       const descEl = document.getElementById('mDesc');
       descEl.textContent = 'Loading book details...';
+      descEl.scrollTop = 0;
       const subjEl = document.getElementById('mSubjects');
       subjEl.innerHTML = initialTags.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
       const linkEl = document.getElementById('mLink');
@@ -533,18 +539,14 @@
       const backdrop = document.getElementById('modalBackdrop');
       const modalBox = document.getElementById('modalBox');
       backdrop.classList.add('open');
-      backdrop.scrollTop = 0;
       modalBox.scrollTop = 0;
-      requestAnimationFrame(() => {
-        backdrop.scrollTop = 0;
-        modalBox.scrollTop = 0;
-      });
 
       if (book.id) {
         try {
           const res = await fetch(`https://openlibrary.org${book.id}.json`);
           const info = await res.json();
           descEl.textContent = cleanDescription(info.description);
+          descEl.scrollTop = 0;
           if (!initialTags.length && Array.isArray(info.subjects)) {
             const fetchedTags = cleanTags(info.subjects);
             subjEl.innerHTML = fetchedTags.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
