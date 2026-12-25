@@ -345,7 +345,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225f').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225g').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -357,8 +357,8 @@
 
     let activeBook = null;
     const pager = {
-      discover: { query: '', page: 1, total: 0, excludeId: '', label: '' },
-      mixer: { query: '', page: 1, total: 0, excludeId: '', label: '' }
+      discover: { query: '', subject: '', page: 1, total: 0, excludeId: '', label: '', filterNoise: false },
+      mixer: { query: '', subject: '', page: 1, total: 0, excludeId: '', label: '', filterNoise: false }
     };
 
     const SLIDER_LABELS = {
@@ -368,18 +368,7 @@
       mEnding: ['Tied Up Neat', 'Bittersweet', 'Stare at the Wall']
     };
 
-    const GENERIC_TAGS = new Set([
-      'fiction', 'literature', 'novels', 'novel', 'english', 'english fiction',
-      'english literature', 'general', 'books', 'reading', 'stories', 'criticism',
-      'history and criticism', 'british and irish fiction', 'contemporary'
-    ]);
-
-    const VIBE_WORDS = [
-      'horror', 'gothic', 'folklore', 'forest', 'woods', 'witch', 'cannibal',
-      'haunted', 'isolated', 'cabin', 'dark', 'macabre', 'sinister', 'monster',
-      'occult', 'supernatural', 'thriller', 'psychological', 'murder', 'secrets',
-      'obsession', 'cult', 'ghost', 'curse', 'wilderness', 'mother', 'family'
-    ];
+    const NOISE_WORDS = ['harlequin', 'mills & boon', 'anthology', 'criticism', 'decolonization', 'guide to'];
 
     function describeSlider(id, val) {
       const [low, mid, high] = SLIDER_LABELS[id];
@@ -412,13 +401,6 @@
         .map(s => String(s).trim())
         .filter(s => s && !s.toLowerCase().startsWith('nyt:') && !s.includes('='))
         .slice(0, 6);
-    }
-
-    function usefulGenreTags(list) {
-      return cleanTags(list).filter(t => {
-        const low = t.toLowerCase();
-        return low.length > 2 && !GENERIC_TAGS.has(low) && !low.includes('criticism') && !low.includes('anthology');
-      });
     }
 
     function cleanDescription(raw) {
@@ -466,51 +448,32 @@
       });
     }
 
-    function slidersToQuery(tone, pacing, struct, ending) {
-      if (tone > 65 && struct > 60) return 'subject:"gothic" horror';
-      if (tone > 65 && ending > 65) return 'subject:"psychological fiction" thriller';
-      if (tone > 65) return 'subject:"horror"';
-      if (tone < 35) return 'subject:"cozy mysteries"';
-      if (pacing > 65) return 'subject:"thrillers"';
-      if (struct < 35) return 'subject:"mystery"';
-      return 'subject:"suspense"';
+    function slidersToSubject(tone, pacing, struct, ending) {
+      if (tone > 65 && struct > 60) return 'gothic_fiction';
+      if (tone > 65 && ending > 65) return 'psychological_thrillers';
+      if (tone > 65) return 'horror';
+      if (tone < 35) return 'cozy_mysteries';
+      if (pacing > 65) return 'thrillers';
+      if (struct < 35) return 'mystery_and_detective_stories';
+      return 'suspense';
     }
 
-    function extractBlurbKeywords(desc) {
-      if (!desc) return [];
-      const words = desc.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/);
-      const found = [];
-      for (const w of words) {
-        if (VIBE_WORDS.includes(w) && !found.includes(w)) {
-          found.push(w);
-          if (found.length === 2) break;
-        }
-      }
-      return found;
-    }
-
-    function buildMoreLikeQuery(book) {
+    function buildMoreLikeTarget(book) {
       const r = state.ratings[book.id] || {};
-      const custom = usefulGenreTags(r.tags || []);
-      const subjects = usefulGenreTags(book.subjects || []);
-      const descWords = extractBlurbKeywords(book.description || '');
-
-      if (custom.length) {
-        return `subject:"${custom[0]}"`;
-      }
+      const blob = `${book.title || ''} ${book.description || ''} ${(book.subjects || []).join(' ')}`.toLowerCase();
       if (state.finished[book.id]) {
-        const vibe = slidersToQuery(r.tone ?? 50, r.pacing ?? 50, r.struct ?? 50, r.ending ?? 50);
-        if (subjects.length) return `subject:"${subjects[0]}" ${vibe.replace(/subject:"[^"]+"\s*/g, '')}`.trim();
-        if (descWords.length) return `${vibe} ${descWords.join(' ')}`.trim();
-        return vibe;
+        return { subject: slidersToSubject(r.tone ?? 50, r.pacing ?? 50, r.struct ?? 50, r.ending ?? 50), query: '' };
       }
-      if (subjects.length) {
-        return `subject:"${subjects[0]}"`;
+      if (blob.includes('folklore') || blob.includes('forest') || blob.includes('gothic') || blob.includes('lamb')) {
+        return { subject: 'gothic_fiction', query: '' };
       }
-      if (descWords.length) {
-        return `subject:"horror" ${descWords.join(' ')}`;
+      if (blob.includes('thriller') || blob.includes('psychological')) {
+        return { subject: 'psychological_thrillers', query: '' };
       }
-      return 'subject:"gothic" horror';
+      if (blob.includes('horror') || blob.includes('haunted')) {
+        return { subject: 'horror', query: '' };
+      }
+      return { subject: 'horror', query: '' };
     }
 
     async function searchOpenLibrary(query, key, page = 1, opts = {}) {
@@ -518,22 +481,32 @@
       const status = document.getElementById(key === 'discover' ? 'discoverStatus' : 'mixerStatus');
       const moreBtn = document.getElementById(key === 'discover' ? 'discoverMoreBtn' : 'mixerMoreBtn');
       const cleanQuery = (query || '').trim();
-      if (!cleanQuery) return;
+      const subject = page === 1 ? (opts.subject || '') : (pager[key].subject || '');
+      if (!cleanQuery && !subject) return;
 
       const excludeId = page === 1 ? (opts.excludeId || '') : (pager[key].excludeId || '');
       const label = page === 1 ? (opts.label || '') : (pager[key].label || '');
-      pager[key] = { query: cleanQuery, page, total: pager[key].total, excludeId, label };
+      const filterNoise = page === 1 ? Boolean(opts.filterNoise) : pager[key].filterNoise;
+      pager[key] = { query: cleanQuery, subject, page, total: pager[key].total, excludeId, label, filterNoise };
 
       status.textContent = page === 1
-        ? (label ? `Finding books similar to "${label}"...` : `Searching Open Library for "${cleanQuery}"...`)
+        ? (label ? `Finding books similar to "${label}"...` : `Searching Open Library for "${cleanQuery || subject}"...`)
         : `Loading page ${page}...`;
       moreBtn.classList.add('hidden');
 
       try {
-        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(cleanQuery)}&page=${page}&limit=20`);
+        const url = subject
+          ? `https://openlibrary.org/search.json?subject=${encodeURIComponent(subject)}&page=${page}&limit=24`
+          : `https://openlibrary.org/search.json?q=${encodeURIComponent(cleanQuery)}&page=${page}&limit=24`;
+        const res = await fetch(url);
         const data = await res.json();
         const books = (data.docs || [])
           .filter(d => !excludeId || d.key !== excludeId)
+          .filter(d => {
+            if (!filterNoise) return true;
+            const hay = `${d.title || ''} ${(d.author_name || []).join(' ')}`.toLowerCase();
+            return !NOISE_WORDS.some(w => hay.includes(w));
+          })
           .map(d => ({
             id: d.key,
             title: d.title || 'Untitled',
@@ -547,9 +520,9 @@
         renderGrid(books, grid, page > 1);
         const shown = grid.children.length;
         status.textContent = label
-          ? `Similar to "${label}" · Showing ${shown} of ${pager[key].total.toLocaleString()}`
+          ? `Similar to "${label}" (${subject.replace(/_/g, ' ')}) · ${shown} shown`
           : `Showing ${shown} of ${pager[key].total.toLocaleString()} for "${cleanQuery}"`;
-        if (shown < pager[key].total && books.length > 0) {
+        if (books.length > 0) {
           moreBtn.classList.remove('hidden');
         }
       } catch (_) {
@@ -558,7 +531,7 @@
     }
 
     document.getElementById('searchBtn').addEventListener('click', () => {
-      searchOpenLibrary(document.getElementById('searchInput').value, 'discover', 1);
+      searchOpenLibrary(document.getElementById('searchInput').value, 'discover', 1, { subject: '', filterNoise: false });
     });
     document.getElementById('searchInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') document.getElementById('searchBtn').click();
@@ -566,18 +539,18 @@
     document.querySelectorAll('#moodChips .chip').forEach(chip => {
       chip.addEventListener('click', () => {
         document.getElementById('searchInput').value = chip.dataset.q;
-        searchOpenLibrary(chip.dataset.q, 'discover', 1);
+        searchOpenLibrary(chip.dataset.q, 'discover', 1, { subject: '', filterNoise: false });
       });
     });
 
     document.getElementById('matchLiveBtn').addEventListener('click', () => {
-      const q = slidersToQuery(
+      const subj = slidersToSubject(
         +document.getElementById('sTone').value,
         +document.getElementById('sPacing').value,
         +document.getElementById('sStruct').value,
         +document.getElementById('sEnding').value
       );
-      searchOpenLibrary(q, 'mixer', 1);
+      searchOpenLibrary('', 'mixer', 1, { subject: subj, filterNoise: true });
     });
     document.getElementById('shuffleBtn').addEventListener('click', () => {
       ['sTone', 'sPacing', 'sStruct', 'sEnding'].forEach(id => {
@@ -727,12 +700,17 @@
     document.getElementById('mMoreLikeBtn').addEventListener('click', () => {
       if (!activeBook) return;
       const book = activeBook;
-      const q = buildMoreLikeQuery(book);
+      const target = buildMoreLikeTarget(book);
       document.getElementById('modalBackdrop').classList.remove('open');
-      document.getElementById('searchInput').value = q;
+      document.getElementById('searchInput').value = target.subject.replace(/_/g, ' ');
       switchTab('discover');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      searchOpenLibrary(q, 'discover', 1, { excludeId: book.id, label: book.title });
+      searchOpenLibrary(target.query, 'discover', 1, {
+        subject: target.subject,
+        excludeId: book.id,
+        label: book.title,
+        filterNoise: true
+      });
     });
     document.getElementById('closeModal').addEventListener('click', () => {
       document.getElementById('modalBackdrop').classList.remove('open');
