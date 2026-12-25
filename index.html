@@ -102,8 +102,10 @@
       color: var(--accent);
     }
     .slider-group { margin-bottom: 16px; }
-    .slider-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+    .slider-group label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; }
+    .slider-val { font-size: 0.8rem; color: var(--accent); font-weight: 500; text-align: right; }
     .slider-ends { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .rating-note { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
     .status { color: var(--muted); font-size: 0.9rem; text-align: center; margin: 12px 0; }
     .grid {
@@ -148,12 +150,31 @@
       border-radius: 16px;
       max-width: 480px;
       width: 100%;
-      max-height: 90vh;
+      max-height: 88vh;
       overflow-y: auto;
-      padding: 18px;
+      padding: 0 18px 20px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 12px; }
-    .section-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 8px; }
+    .modal-head {
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      padding: 16px 0 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+    .book-summary-box {
+      background: #141210;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px; }
     .tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag {
       background: #26211d;
@@ -239,7 +260,7 @@
   </main>
 
   <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
+    <div class="modal" id="modalBox">
       <div class="modal-head">
         <div>
           <h2 id="mTitle" style="font-size:1.2rem;"></h2>
@@ -247,12 +268,14 @@
         </div>
         <button class="btn secondary" id="closeModal" style="padding:6px 10px;">Close</button>
       </div>
-      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;">
-        <img id="mCover" class="cover" style="width:84px;flex:0 0 84px;border-radius:8px;display:none;" alt="" />
-        <div id="mDesc" style="font-size:0.9rem;color:var(--text);line-height:1.45;">Loading book details...</div>
+      <div class="book-summary-box">
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;">
+          <img id="mCover" class="cover" style="width:84px;flex:0 0 84px;border-radius:8px;display:none;" alt="" />
+          <div id="mDesc" style="font-size:0.9rem;color:var(--text);line-height:1.45;">Loading book details...</div>
+        </div>
+        <div class="tags-row" id="mSubjects" style="margin-bottom:10px;"></div>
+        <a id="mLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="display:block;text-align:center;text-decoration:none;">Open on Open Library</a>
       </div>
-      <div class="tags-row" id="mSubjects" style="margin-bottom:10px;"></div>
-      <a id="mLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;">Open on Open Library</a>
       <button class="btn" id="mTbrBtn" style="width:100%;margin-bottom:8px;">Save to TBR</button>
       <div class="section-title">Emotional Toll</div>
       <div class="chips" id="mTollChips">
@@ -262,10 +285,27 @@
         <button class="chip" data-toll="Haunting">Haunting</button>
       </div>
       <div class="section-title">Your Vibe Ratings</div>
-      <div class="slider-group"><label>Tone</label><input type="range" id="mTone" min="0" max="100" value="50" /></div>
-      <div class="slider-group"><label>Pacing</label><input type="range" id="mPacing" min="0" max="100" value="50" /></div>
-      <div class="slider-group"><label>Structure</label><input type="range" id="mStruct" min="0" max="100" value="50" /></div>
-      <div class="slider-group"><label>Ending</label><input type="range" id="mEnding" min="0" max="100" value="50" /></div>
+      <div class="rating-note">Rate how this book actually felt to you—not how the blurb marketed it.</div>
+      <div class="slider-group">
+        <label><span>Tone</span><span class="slider-val" id="mToneVal">50 · Balanced</span></label>
+        <div class="slider-ends"><span>Cozy &amp; Safe</span><span>Bleak &amp; Unsettling</span></div>
+        <input type="range" id="mTone" min="0" max="100" value="50" />
+      </div>
+      <div class="slider-group">
+        <label><span>Pacing</span><span class="slider-val" id="mPacingVal">50 · Steady</span></label>
+        <div class="slider-ends"><span>Slow Burn</span><span>Breakneck</span></div>
+        <input type="range" id="mPacing" min="0" max="100" value="50" />
+      </div>
+      <div class="slider-group">
+        <label><span>Structure</span><span class="slider-val" id="mStructVal">50 · Hybrid</span></label>
+        <div class="slider-ends"><span>Twist-Heavy</span><span>Character Study</span></div>
+        <input type="range" id="mStruct" min="0" max="100" value="50" />
+      </div>
+      <div class="slider-group">
+        <label><span>Ending</span><span class="slider-val" id="mEndingVal">50 · Bittersweet</span></label>
+        <div class="slider-ends"><span>Tied Up Neat</span><span>Stare at the Wall</span></div>
+        <input type="range" id="mEnding" min="0" max="100" value="50" />
+      </div>
       <div class="section-title">Micro-Tags</div>
       <div class="tags-row" id="mTags" style="margin-bottom:10px;"></div>
       <div class="search-row" style="margin-bottom:0;">
@@ -292,8 +332,43 @@
       mixer: { query: '', page: 1, total: 0 }
     };
 
+    const SLIDER_LABELS = {
+      mTone: ['Cozy & Safe', 'Balanced', 'Bleak & Unsettling'],
+      mPacing: ['Slow Burn', 'Steady', 'Breakneck'],
+      mStruct: ['Twist-Heavy', 'Hybrid', 'Character Study'],
+      mEnding: ['Tied Up Neat', 'Bittersweet', 'Stare at the Wall']
+    };
+
+    function describeSlider(id, val) {
+      const [low, mid, high] = SLIDER_LABELS[id];
+      const n = Number(val);
+      const word = n < 35 ? low : n > 65 ? high : mid;
+      return `${n} · ${word}`;
+    }
+
+    function updateModalReadouts() {
+      Object.keys(SLIDER_LABELS).forEach(id => {
+        const el = document.getElementById(id);
+        const out = document.getElementById(id + 'Val');
+        if (el && out) out.textContent = describeSlider(id, el.value);
+      });
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function cleanTags(list) {
+      return (Array.isArray(list) ? list : [])
+        .map(s => String(s).trim())
+        .filter(s => s && !s.toLowerCase().startsWith('nyt:') && !s.includes('='))
+        .slice(0, 5);
+    }
+
+    function cleanDescription(raw) {
+      const text = typeof raw === 'string' ? raw : raw?.value;
+      if (!text) return 'No summary listed on Open Library yet.';
+      return text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
     }
 
     function saveState() {
@@ -355,7 +430,7 @@
           year: d.first_publish_year || '',
           pages: d.number_of_pages_median || '',
           coverId: d.cover_i || '',
-          subjects: (d.subject || []).slice(0, 5)
+          subjects: cleanTags(d.subject)
         }));
         pager[key].total = data.numFound || books.length;
         renderGrid(books, grid, page > 1);
@@ -427,7 +502,8 @@
 
     async function openModal(book) {
       activeBook = book;
-      const r = state.ratings[book.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', tags: [...(book.subjects || [])] };
+      const initialTags = cleanTags(book.subjects);
+      const r = state.ratings[book.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', tags: initialTags };
       document.getElementById('mTitle').textContent = book.title;
       document.getElementById('mMeta').textContent = `${book.author}${book.year ? ' · ' + book.year : ''}${book.pages ? ' · ' + book.pages + ' pages' : ''}`;
       const coverEl = document.getElementById('mCover');
@@ -436,25 +512,28 @@
       const descEl = document.getElementById('mDesc');
       descEl.textContent = 'Loading book details...';
       const subjEl = document.getElementById('mSubjects');
-      subjEl.innerHTML = (book.subjects || []).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
+      subjEl.innerHTML = initialTags.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
       const linkEl = document.getElementById('mLink');
       linkEl.href = book.id ? `https://openlibrary.org${book.id}` : 'https://openlibrary.org';
       document.getElementById('mTone').value = r.tone;
       document.getElementById('mPacing').value = r.pacing;
       document.getElementById('mStruct').value = r.struct;
       document.getElementById('mEnding').value = r.ending;
+      updateModalReadouts();
       document.getElementById('mTbrBtn').textContent = state.tbr[book.id] ? 'Remove from TBR' : 'Save to TBR';
       document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.toggle('active', c.dataset.toll === r.toll));
-      renderModalTags(r.tags || []);
+      renderModalTags(cleanTags(r.tags));
+      const modalBox = document.getElementById('modalBox');
+      modalBox.scrollTop = 0;
       document.getElementById('modalBackdrop').classList.add('open');
       if (book.id) {
         try {
           const res = await fetch(`https://openlibrary.org${book.id}.json`);
           const info = await res.json();
-          const rawDesc = typeof info.description === 'string' ? info.description : info.description?.value;
-          descEl.textContent = rawDesc ? rawDesc.trim() : 'No summary listed on Open Library yet.';
-          if (!book.subjects?.length && Array.isArray(info.subjects)) {
-            subjEl.innerHTML = info.subjects.slice(0, 5).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
+          descEl.textContent = cleanDescription(info.description);
+          if (!initialTags.length && Array.isArray(info.subjects)) {
+            const fetchedTags = cleanTags(info.subjects);
+            subjEl.innerHTML = fetchedTags.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
           }
         } catch (_) {
           descEl.textContent = 'Could not load extra details right now.';
@@ -463,12 +542,12 @@
     }
 
     function renderModalTags(tags) {
-      document.getElementById('mTags').innerHTML = tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+      document.getElementById('mTags').innerHTML = cleanTags(tags).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
     }
 
     function saveActiveRating(patch = {}) {
       if (!activeBook) return;
-      const existing = state.ratings[activeBook.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', tags: [...(activeBook.subjects || [])] };
+      const existing = state.ratings[activeBook.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', tags: cleanTags(activeBook.subjects) };
       state.ratings[activeBook.id] = {
         ...existing,
         tone: +document.getElementById('mTone').value,
@@ -481,7 +560,9 @@
     }
 
     ['mTone', 'mPacing', 'mStruct', 'mEnding'].forEach(id => {
-      document.getElementById(id).addEventListener('change', () => saveActiveRating());
+      const el = document.getElementById(id);
+      el.addEventListener('input', updateModalReadouts);
+      el.addEventListener('change', () => saveActiveRating());
     });
     document.querySelectorAll('#mTollChips .chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -494,8 +575,8 @@
       const input = document.getElementById('customTagInput');
       const val = input.value.trim();
       if (!val || !activeBook) return;
-      const existing = state.ratings[activeBook.id] || { tags: [...(activeBook.subjects || [])] };
-      const tags = Array.from(new Set([...(existing.tags || []), val]));
+      const existing = state.ratings[activeBook.id] || { tags: cleanTags(activeBook.subjects) };
+      const tags = cleanTags(Array.from(new Set([...(existing.tags || []), val])));
       saveActiveRating({ tags });
       renderModalTags(tags);
       input.value = '';
