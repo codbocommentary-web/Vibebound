@@ -63,7 +63,7 @@
     .hidden { display: none !important; }
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .action-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .action-row .btn { flex: 1; }
+    .action-row .btn, .action-row a { flex: 1; }
     input[type="text"] {
       flex: 1;
       background: #12100e;
@@ -290,7 +290,10 @@
           <div id="mDesc" class="book-desc">Loading book details...</div>
         </div>
         <div class="tags-row" id="mSubjects" style="margin-bottom:10px;"></div>
-        <a id="mLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="display:block;text-align:center;text-decoration:none;">Open on Open Library</a>
+        <div class="action-row" style="margin-bottom:0;">
+          <a id="mLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="text-align:center;text-decoration:none;">Open Library</a>
+          <a id="mWsccLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="text-align:center;text-decoration:none;">West Sussex Lib</a>
+        </div>
       </div>
       <div class="action-row">
         <button class="btn" id="mTbrBtn">Save to TBR</button>
@@ -341,7 +344,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225c').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225d').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -550,6 +553,8 @@
       subjEl.innerHTML = initialTags.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
       const linkEl = document.getElementById('mLink');
       linkEl.href = book.id ? `https://openlibrary.org${book.id}` : 'https://openlibrary.org';
+      const wsccQuery = encodeURIComponent(`${book.title} ${book.author && book.author !== 'Unknown' ? book.author : ''}`.trim());
+      document.getElementById('mWsccLink').href = `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${wsccQuery}&searchIndex=Keyword`;
       document.getElementById('mTone').value = r.tone;
       document.getElementById('mPacing').value = r.pacing;
       document.getElementById('mStruct').value = r.struct;
