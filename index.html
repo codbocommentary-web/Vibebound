@@ -747,5 +747,61 @@
         saveActiveRating({ toll: chip.dataset.toll });
       });
     });
-    document.getElementById('addTagBtn').addEventListener('click', () => {
+       document.getElementById('addTagBtn').addEventListener('click', () => {
+      const input = document.getElementById('customTagInput');
+      const val = input.value.trim();
+      if (!val || !activeBook) return;
+      const existing = state.ratings[activeBook.id] || { tags: cleanTags(activeBook.subjects) };
+      const tags = cleanTags(Array.from(new Set([...(existing.tags || []), val])));
+      saveActiveRating({ tags });
+      renderModalTags(tags);
+      input.value = '';
+    });
+    document.getElementById('mTbrBtn').addEventListener('click', () => {
+      if (!activeBook) return;
+      if (state.tbr[activeBook.id]) {
+        delete state.tbr[activeBook.id];
+        document.getElementById('mTbrBtn').textContent = 'Save to TBR';
+      } else {
+        state.tbr[activeBook.id] = activeBook;
+        document.getElementById('mTbrBtn').textContent = 'Remove from TBR';
+      }
+      saveState();
+      if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderShelf('tbr');
+    });
+    document.getElementById('mFinishedBtn').addEventListener('click', () => {
+      if (!activeBook) return;
+      if (state.finished[activeBook.id]) {
+        delete state.finished[activeBook.id];
+      } else {
+        state.finished[activeBook.id] = activeBook;
+        delete state.tbr[activeBook.id];
+        document.getElementById('mTbrBtn').textContent = 'Save to TBR';
+      }
+      saveState();
+      syncFinishedUI(activeBook.id);
+      if (!document.getElementById('tab-tbr').classList.contains('hidden')) renderShelf('tbr');
+      if (!document.getElementById('tab-finished').classList.contains('hidden')) renderShelf('finished');
+    });
+    document.getElementById('mMoreLikeBtn').addEventListener('click', () => {
+      if (!activeBook) return;
+      const book = activeBook;
+      document.getElementById('modalBackdrop').classList.remove('open');
+      switchTab('discover');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadCuratedVibe(book);
+    });
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    });
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open');
+    });
+
+    updateBadges();
+    searchOpenLibrary('psychological thriller', 'discover', 1);
+  </script>
+</body>
+</html>
+ 
     
