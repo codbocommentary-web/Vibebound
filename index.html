@@ -247,6 +247,12 @@
         </div>
         <button class="btn secondary" id="closeModal" style="padding:6px 10px;">Close</button>
       </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;">
+        <img id="mCover" class="cover" style="width:84px;flex:0 0 84px;border-radius:8px;display:none;" alt="" />
+        <div id="mDesc" style="font-size:0.9rem;color:var(--text);line-height:1.45;">Loading book details...</div>
+      </div>
+      <div class="tags-row" id="mSubjects" style="margin-bottom:10px;"></div>
+      <a id="mLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;">Open on Open Library</a>
       <button class="btn" id="mTbrBtn" style="width:100%;margin-bottom:8px;">Save to TBR</button>
       <div class="section-title">Emotional Toll</div>
       <div class="chips" id="mTollChips">
@@ -419,11 +425,20 @@
       renderGrid(books, grid, false);
     }
 
-    function openModal(book) {
+    async function openModal(book) {
       activeBook = book;
       const r = state.ratings[book.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', tags: [...(book.subjects || [])] };
       document.getElementById('mTitle').textContent = book.title;
       document.getElementById('mMeta').textContent = `${book.author}${book.year ? ' · ' + book.year : ''}${book.pages ? ' · ' + book.pages + ' pages' : ''}`;
+      const coverEl = document.getElementById('mCover');
+      if (book.coverId) { coverEl.src = coverUrl(book.coverId); coverEl.style.display = 'block'; }
+      else { coverEl.style.display = 'none'; }
+      const descEl = document.getElementById('mDesc');
+      descEl.textContent = 'Loading book details...';
+      const subjEl = document.getElementById('mSubjects');
+      subjEl.innerHTML = (book.subjects || []).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
+      const linkEl = document.getElementById('mLink');
+      linkEl.href = book.id ? `https://openlibrary.org${book.id}` : 'https://openlibrary.org';
       document.getElementById('mTone').value = r.tone;
       document.getElementById('mPacing').value = r.pacing;
       document.getElementById('mStruct').value = r.struct;
@@ -432,6 +447,19 @@
       document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.toggle('active', c.dataset.toll === r.toll));
       renderModalTags(r.tags || []);
       document.getElementById('modalBackdrop').classList.add('open');
+      if (book.id) {
+        try {
+          const res = await fetch(`https://openlibrary.org${book.id}.json`);
+          const info = await res.json();
+          const rawDesc = typeof info.description === 'string' ? info.description : info.description?.value;
+          descEl.textContent = rawDesc ? rawDesc.trim() : 'No summary listed on Open Library yet.';
+          if (!book.subjects?.length && Array.isArray(info.subjects)) {
+            subjEl.innerHTML = info.subjects.slice(0, 5).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
+          }
+        } catch (_) {
+          descEl.textContent = 'Could not load extra details right now.';
+        }
+      }
     }
 
     function renderModalTags(tags) {
