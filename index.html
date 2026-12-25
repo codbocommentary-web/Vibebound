@@ -138,9 +138,10 @@
       inset: 0;
       background: rgba(0, 0, 0, 0.78);
       display: none;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       padding: 16px;
+      overflow-y: auto;
       z-index: 30;
     }
     .modal-backdrop.open { display: flex; }
@@ -150,9 +151,10 @@
       border-radius: 16px;
       max-width: 480px;
       width: 100%;
-      max-height: 88vh;
+      max-height: 86vh;
       overflow-y: auto;
       padding: 0 18px 20px;
+      margin: auto;
     }
     .modal-head {
       position: sticky;
@@ -173,7 +175,7 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
-      min-height: 150px;
+      min-height: 170px;
     }
     .section-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px; }
     .tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -317,7 +319,10 @@
   </div>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.update());
+      }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -524,9 +529,17 @@
       document.getElementById('mTbrBtn').textContent = state.tbr[book.id] ? 'Remove from TBR' : 'Save to TBR';
       document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.toggle('active', c.dataset.toll === r.toll));
       renderModalTags(cleanTags(r.tags));
+
+      const backdrop = document.getElementById('modalBackdrop');
       const modalBox = document.getElementById('modalBox');
+      backdrop.classList.add('open');
+      backdrop.scrollTop = 0;
       modalBox.scrollTop = 0;
-      document.getElementById('modalBackdrop').classList.add('open');
+      requestAnimationFrame(() => {
+        backdrop.scrollTop = 0;
+        modalBox.scrollTop = 0;
+      });
+
       if (book.id) {
         try {
           const res = await fetch(`https://openlibrary.org${book.id}.json`);
