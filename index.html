@@ -345,7 +345,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225h').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225i').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -356,6 +356,7 @@
     } catch (_) {}
 
     let activeBook = null;
+    let modalPushedHistory = false;
     const pager = {
       discover: { query: '', subject: '', page: 1, total: 0, excludeId: '', label: '', filterNoise: false },
       mixer: { query: '', subject: '', page: 1, total: 0, excludeId: '', label: '', filterNoise: false }
@@ -523,7 +524,6 @@
       }
       return { vibeKey: 'psych_thriller', label: 'Psychological Thriller', fallbackSubject: 'psychological_thrillers' };
     }
-
     async function loadCuratedVibe(book) {
       const { vibeKey, label, fallbackSubject } = detectVibeKey(book);
       const list = (SIMILAR_VIBES[vibeKey] || []).filter(item => item.title.toLowerCase() !== (book.title || '').toLowerCase());
@@ -665,6 +665,20 @@
       renderGrid(books, grid, false);
     }
 
+    function closeModalUI() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function closeModal(fromPopstate = false) {
+      closeModalUI();
+      if (!fromPopstate && modalPushedHistory) {
+        modalPushedHistory = false;
+        history.back();
+      } else {
+        modalPushedHistory = false;
+      }
+    }
+
     async function openModal(book) {
       activeBook = book;
       const initialTags = cleanTags(book.subjects);
@@ -697,6 +711,12 @@
       const modalBox = document.getElementById('modalBox');
       backdrop.classList.add('open');
       modalBox.scrollTop = 0;
+      if (!modalPushedHistory) {
+        try {
+          history.pushState({ vibeboundModal: true }, '');
+          modalPushedHistory = true;
+        } catch (_) {}
+      }
 
       if (book.id) {
         try {
@@ -747,7 +767,7 @@
         saveActiveRating({ toll: chip.dataset.toll });
       });
     });
-       document.getElementById('addTagBtn').addEventListener('click', () => {
+    document.getElementById('addTagBtn').addEventListener('click', () => {
       const input = document.getElementById('customTagInput');
       const val = input.value.trim();
       if (!val || !activeBook) return;
@@ -786,16 +806,19 @@
     document.getElementById('mMoreLikeBtn').addEventListener('click', () => {
       if (!activeBook) return;
       const book = activeBook;
-      document.getElementById('modalBackdrop').classList.remove('open');
+      closeModal();
       switchTab('discover');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       loadCuratedVibe(book);
     });
-    document.getElementById('closeModal').addEventListener('click', () => {
-      document.getElementById('modalBackdrop').classList.remove('open');
-    });
+    document.getElementById('closeModal').addEventListener('click', () => closeModal(false));
     document.getElementById('modalBackdrop').addEventListener('click', e => {
-      if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open');
+      if (e.target.id === 'modalBackdrop') closeModal(false);
+    });
+    window.addEventListener('popstate', () => {
+      if (document.getElementById('modalBackdrop').classList.contains('open')) {
+        closeModal(true);
+      }
     });
 
     updateBadges();
@@ -803,5 +826,3 @@
   </script>
 </body>
 </html>
- 
-    
