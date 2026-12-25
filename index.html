@@ -345,7 +345,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261225e').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261225f').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -367,6 +367,19 @@
       mStruct: ['Twist-Heavy', 'Hybrid', 'Character Study'],
       mEnding: ['Tied Up Neat', 'Bittersweet', 'Stare at the Wall']
     };
+
+    const GENERIC_TAGS = new Set([
+      'fiction', 'literature', 'novels', 'novel', 'english', 'english fiction',
+      'english literature', 'general', 'books', 'reading', 'stories', 'criticism',
+      'history and criticism', 'british and irish fiction', 'contemporary'
+    ]);
+
+    const VIBE_WORDS = [
+      'horror', 'gothic', 'folklore', 'forest', 'woods', 'witch', 'cannibal',
+      'haunted', 'isolated', 'cabin', 'dark', 'macabre', 'sinister', 'monster',
+      'occult', 'supernatural', 'thriller', 'psychological', 'murder', 'secrets',
+      'obsession', 'cult', 'ghost', 'curse', 'wilderness', 'mother', 'family'
+    ];
 
     function describeSlider(id, val) {
       const [low, mid, high] = SLIDER_LABELS[id];
@@ -398,7 +411,14 @@
       return (Array.isArray(list) ? list : [])
         .map(s => String(s).trim())
         .filter(s => s && !s.toLowerCase().startsWith('nyt:') && !s.includes('='))
-        .slice(0, 5);
+        .slice(0, 6);
+    }
+
+    function usefulGenreTags(list) {
+      return cleanTags(list).filter(t => {
+        const low = t.toLowerCase();
+        return low.length > 2 && !GENERIC_TAGS.has(low) && !low.includes('criticism') && !low.includes('anthology');
+      });
     }
 
     function cleanDescription(raw) {
@@ -447,26 +467,50 @@
     }
 
     function slidersToQuery(tone, pacing, struct, ending) {
-      if (tone > 65 && ending > 65) return 'psychological thriller';
-      if (tone > 65) return 'horror';
-      if (tone < 35) return 'cozy';
-      if (pacing > 65) return 'thriller';
-      if (struct < 35) return 'mystery';
-      return 'fiction';
+      if (tone > 65 && struct > 60) return 'subject:"gothic" horror';
+      if (tone > 65 && ending > 65) return 'subject:"psychological fiction" thriller';
+      if (tone > 65) return 'subject:"horror"';
+      if (tone < 35) return 'subject:"cozy mysteries"';
+      if (pacing > 65) return 'subject:"thrillers"';
+      if (struct < 35) return 'subject:"mystery"';
+      return 'subject:"suspense"';
+    }
+
+    function extractBlurbKeywords(desc) {
+      if (!desc) return [];
+      const words = desc.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/);
+      const found = [];
+      for (const w of words) {
+        if (VIBE_WORDS.includes(w) && !found.includes(w)) {
+          found.push(w);
+          if (found.length === 2) break;
+        }
+      }
+      return found;
     }
 
     function buildMoreLikeQuery(book) {
       const r = state.ratings[book.id] || {};
-      const allTags = cleanTags([...(r.tags || []), ...(book.subjects || [])])
-        .filter(t => t.length > 2 && !/^fiction$/i.test(t));
+      const custom = usefulGenreTags(r.tags || []);
+      const subjects = usefulGenreTags(book.subjects || []);
+      const descWords = extractBlurbKeywords(book.description || '');
+
+      if (custom.length) {
+        return `subject:"${custom[0]}"`;
+      }
       if (state.finished[book.id]) {
         const vibe = slidersToQuery(r.tone ?? 50, r.pacing ?? 50, r.struct ?? 50, r.ending ?? 50);
-        if (allTags.length) return `${vibe} ${allTags[0]}`;
+        if (subjects.length) return `subject:"${subjects[0]}" ${vibe.replace(/subject:"[^"]+"\s*/g, '')}`.trim();
+        if (descWords.length) return `${vibe} ${descWords.join(' ')}`.trim();
         return vibe;
       }
-      if (allTags.length) return allTags.slice(0, 2).join(' ');
-      if (book.author && book.author !== 'Unknown') return book.author;
-      return 'psychological thriller';
+      if (subjects.length) {
+        return `subject:"${subjects[0]}"`;
+      }
+      if (descWords.length) {
+        return `subject:"horror" ${descWords.join(' ')}`;
+      }
+      return 'subject:"gothic" horror';
     }
 
     async function searchOpenLibrary(query, key, page = 1, opts = {}) {
@@ -599,11 +643,14 @@
         try {
           const res = await fetch(`https://openlibrary.org${book.id}.json`);
           const info = await res.json();
-          descEl.textContent = cleanDescription(info.description);
+          const cleaned = cleanDescription(info.description);
+          book.description = cleaned;
+          descEl.textContent = cleaned;
           descEl.scrollTop = 0;
-          if (!initialTags.length && Array.isArray(info.subjects)) {
+          if (Array.isArray(info.subjects) && info.subjects.length) {
             const fetchedTags = cleanTags(info.subjects);
-            subjEl.innerHTML = fetchedTags.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
+            book.subjects = Array.from(new Set([...(book.subjects || []), ...fetchedTags]));
+            subjEl.innerHTML = cleanTags(book.subjects).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
           }
         } catch (_) {
           descEl.textContent = 'Could not load extra details right now.';
