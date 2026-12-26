@@ -335,7 +335,15 @@
       const SOURCES = [
         { id: "westsussex", label: "West Sussex Lib", full: "West Sussex Library (UK)", url: q => `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${q}` },
         { id: "libby", label: "Find on Libby", full: "Libby (Global Libraries)", url: q => `https://libbyapp.com/search/overdrive/search/query-${q}/page-1` },
-        { id: "borrowbox", label: "BorrowBox", full: "BorrowBox (UK / IE / AU)", url: q => `https://www.borrowbox.com/` },
+        {
+          id: "borrowbox",
+          label: "BorrowBox",
+          full: "BorrowBox (UK / IE / AU)",
+          autoCopy: true,
+          url: () => /Android/i.test(navigator.userAgent)
+            ? "intent://www.borrowbox.com/#Intent;scheme=https;package=com.bolindadigital.BorrowBoxLibrary;S.browser_fallback_url=https%3A%2F%2Fwww.borrowbox.com%2F;end;"
+            : "https://www.borrowbox.com/"
+        },
         { id: "hoopla", label: "Find on Hoopla", full: "Hoopla (US / CA / UK)", url: q => `https://www.hoopladigital.com/search?q=${q}` },
         { id: "worldcat", label: "Any Library", full: "WorldCat (Worldwide Libraries)", url: q => `https://search.worldcat.org/search?q=${q}` },
         { id: "bookshop", label: "Bookshop.org", full: "Bookshop.org (Indie Stores)", url: q => `https://uk.bookshop.org/search?keywords=${q}` },
@@ -575,10 +583,8 @@
       }
       function closeSettingsModal() { document.getElementById("settingsModal").classList.remove("open"); }
       function updateCleanserPrompt(tolls) {
-        const bar = document.getElementById("cleanserBar");
-        if (!bar) return;
-        const isHeavy = (tolls || []).some(t => VB.HEAVY_TOLLS.has(t));
-        bar.classList.toggle("open", isHeavy);
+        const bar = document.getElementById("cleanserBar"); if (!bar) return;
+        bar.classList.toggle("open", (tolls || []).some(t => VB.HEAVY_TOLLS.has(t)));
       }
       function renderTollEditor(sel) {
         VB.draftTolls.clear(); (sel || []).forEach(t => VB.draftTolls.add(t));
@@ -646,6 +652,12 @@
       srcSel.addEventListener("change", () => {
         state.source = srcSel.value; VB.saveState();
         VB.showToast(`Default set to ${VB.getSource().label}`);
+      });
+      document.getElementById("modalLibraryLink").addEventListener("click", () => {
+        const b = VB.activeBook, src = VB.getSource();
+        if (b && src.autoCopy && navigator.clipboard) {
+          navigator.clipboard.writeText(`${b.title} ${b.author}`.trim()).then(() => VB.showToast("Title copied — paste in BorrowBox")).catch(() => {});
+        }
       });
       document.getElementById("copyTitleAuthorBtn").addEventListener("click", async () => {
         const b = VB.activeBook; if (!b) return;
