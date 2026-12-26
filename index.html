@@ -39,6 +39,12 @@
     .chip-row::-webkit-scrollbar { display:none; }
     .chip { flex:0 0 auto; background:var(--surface); color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:.82rem; font-weight:600; cursor:pointer; }
     .chip.active { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
+    .vibe-builder { display:none; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+    .vibe-builder.open { display:block; }
+    .vibe-builder h3 { margin:0 0 4px; font-size:.96rem; }
+    .vibe-builder p { margin:0 0 10px; font-size:.82rem; color:var(--muted); }
+    .vibe-meta { font-size:.76rem; color:var(--accent); font-weight:700; margin:6px 0 10px; }
+    .toggle-inline { display:inline-flex; align-items:center; gap:6px; font-size:.82rem; color:var(--muted); cursor:pointer; }
     .section-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 0 10px; flex-wrap:wrap; }
     .section-title { font-size:.9rem; color:var(--muted); font-weight:600; }
     .view-toggle { display:inline-flex; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:2px; }
@@ -108,6 +114,17 @@
         <button class="btn" type="submit">Go</button>
       </form>
       <div class="chip-row" id="moodChips"></div>
+      <div id="myVibeBuilder" class="vibe-builder">
+        <h3>My Vibe</h3>
+        <p>Pick your own tags to start—then let it adapt from your Finished and DNF shelves.</p>
+        <div id="myVibeTags" class="toll-grid"></div>
+        <div id="myVibeMeta" class="vibe-meta"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="runMyVibeBtn">Curate My Vibe</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearMyVibeBtn">Clear</button>
+          <label class="toggle-inline"><input type="checkbox" id="myVibeAutoToggle" checked /> Auto-curate from shelves</label>
+        </div>
+      </div>
       <div class="section-bar">
         <div class="section-title" id="discoverLabel">Trending</div>
         <div class="section-controls">
@@ -224,49 +241,43 @@
       ];
       const HEAVY = new Set(["Bleak","Wrecked","Haunting","Unhinged","Hangover"]);
       const curYear = new Date().getFullYear();
+      const VIBE_STARTERS = ["Dark","Thriller","Twisty","Murder","Unhinged","Haunting","Cozy"];
+      const VIBE_QUERIES = {
+        Unhinged:'subject:"psychological thrillers" (obsession OR serial OR stalker OR hostage OR kidnap) -criticism -history',
+        Dark:'subject:"horror fiction" (noir OR revenge OR bleak OR murder) -essays -poetry',
+        Thriller:'subject:"suspense fiction" (mystery OR conspiracy OR thriller) -study',
+        Twisty:'subject:"mystery and detective stories" (twist OR psychological OR crime) -guide',
+        Murder:'subject:"detective and mystery stories" (murder OR forensic OR killer) -biography',
+        Haunting:'subject:"ghost stories" OR subject:"gothic fiction" -criticism -victorian',
+        Cozy:'subject:"cozy mysteries" OR (subject:"mystery" AND village) -textbook'
+      };
       const MOODS = [
         { label:"My Vibe", kind:"myvibe" },
         { label:"Hot Now", kind:"trending" },
         { label:`New ${curYear - 1}-${String(curYear).slice(-2)}`, query:`first_publish_year:[${curYear - 1} TO ${curYear}] subject:fiction -juvenile -children` },
-        { label:"Bleak & Cold", query:'"bleak" OR "dystopian" OR "nihilistic" OR subject:"tragedy"' },
-        { label:"Mind-Bend", query:'"unreliable narrator" OR "paranoia" OR subject:"psychological fiction"' },
-        { label:"Unhinged", query:'"dark humor" OR "satire" OR "transgressive" OR subject:"black comedy"' },
-        { label:"Haunting", query:'"grief" OR "ghosts" OR "memory" OR subject:"gothic fiction"' },
-        { label:"Cozy Reset", query:'"found family" OR "bookshop" OR subject:"cozy mystery"' },
-        { label:"Weird & Surreal", query:'"surreal" OR "fever dream" OR subject:"magic realism"' }
+        { label:"Unhinged", query:VIBE_QUERIES.Unhinged },
+        { label:"Dark", query:VIBE_QUERIES.Dark },
+        { label:"Thriller", query:VIBE_QUERIES.Thriller },
+        { label:"Twisty", query:VIBE_QUERIES.Twisty },
+        { label:"Murder", query:VIBE_QUERIES.Murder },
+        { label:"Haunting", query:VIBE_QUERIES.Haunting },
+        { label:"Cozy", query:VIBE_QUERIES.Cozy }
       ];
-      const VIBE_QUERY_MAP = {
-        Bleak:'"bleak" OR "dystopian" OR subject:"tragedy"',
-        Wrecked:'"heartbreak" OR "grief" OR subject:"tragedy"',
-        Haunting:'"ghosts" OR "memory" OR subject:"gothic fiction"',
-        Unhinged:'"dark humor" OR "satire" OR subject:"black comedy"',
-        Hangover:'"obsessive" OR "slow burn" OR subject:"literary fiction"',
-        Weird:'"surreal" OR "fever dream" OR subject:"magic realism"',
-        Creepy:'"uncanny" OR "folklore" OR subject:"horror"',
-        WTF:'"twist" OR "bizarre" OR subject:"thriller"',
-        Eerie:'"atmospheric" OR "isolation" OR subject:"gothic fiction"',
-        Bizarre:'"absurd" OR "surreal" OR subject:"speculative fiction"',
-        Comfort:'"warm" OR "found family" OR subject:"fiction"',
-        Cozy:'"cozy" OR "bookshop" OR subject:"cozy mystery"',
-        Cathartic:'"healing" OR "redemption" OR subject:"drama"',
-        Tense:'"paranoia" OR "cat and mouse" OR subject:"thriller"',
-        Twisty:'"unreliable narrator" OR "plot twist" OR subject:"mystery"',
-        Unsettling:'"dread" OR "psychological" OR subject:"horror"'
-      };
       const TRENDING = [
         { label:"Trending Today", url:"https://openlibrary.org/trending/daily.json?limit=24" },
         { label:"Trending This Week", url:"https://openlibrary.org/trending/weekly.json?limit=24" },
         { label:"Trending This Month", url:"https://openlibrary.org/trending/monthly.json?limit=24" }
       ];
       const TOLLS = ["Weird","Creepy","WTF","Unhinged","Eerie","Bizarre","Bleak","Wrecked","Haunting","Hangover","Comfort","Cozy","Cathartic","Tense","Twisty","Unsettling"];
-      const defState = () => ({ theme:"amber", source:"westsussex", profileName:"", tbr:[], finished:[], dnf:[], friends:[], viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastTrendingIdx:-1 });
+      const JUNK_RE = /\b(sermonum|persius|horace|criticism|studies|anthology|proceedings|companion|encyclopedia|grammar|latin|transgress)\b/i;
+      const defState = () => ({ theme:"amber", source:"westsussex", profileName:"", tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastTrendingIdx:-1 });
       let state = load(), activeBook = null, discoverCache = [], vibeView = false, lastSearch = {label:"Trending",items:[]};
       let draftTolls = new Set(), filterTolls = new Set(), shelfQ = {tbr:"",finished:"",dnf:""};
       let paging = {mode:"trending",query:"",url:"",page:1,limit:24,hasMore:true,label:"Trending"};
       const descCache = new Map(), esc = s => String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 
       function load() {
-        try { const p = JSON.parse(localStorage.getItem(KEY)||"null"); if(!p) return defState(); return {...defState(),...p,viewModes:{...defState().viewModes,...(p.viewModes||{})},tbr:p.tbr||[],finished:p.finished||[],dnf:p.dnf||[],friends:p.friends||[]}; }
+        try { const p = JSON.parse(localStorage.getItem(KEY)||"null"); if(!p) return defState(); return {...defState(),...p,viewModes:{...defState().viewModes,...(p.viewModes||{})},tbr:p.tbr||[],finished:p.finished||[],dnf:p.dnf||[],friends:p.friends||[],vibeTags:Array.isArray(p.vibeTags)?p.vibeTags:[],vibeAuto:p.vibeAuto!==false}; }
         catch { return defState(); }
       }
       const save = () => localStorage.setItem(KEY, JSON.stringify(state));
@@ -275,13 +286,40 @@
       const getSource = () => SOURCES.find(s=>s.id===state.source)||SOURCES[0];
       const coverUrl = id => id ? `https://covers.openlibrary.org/b/id/${id}-M.jpg` : "";
       const norm = r => ({ id:String(r.id||r.key||`${r.title}-${r.author||""}`).replace(/^\/works\//,""), title:r.title||"Untitled", author:r.author||"Unknown Author", coverId:r.coverId||r.cover_i||null, subjects:(r.subjects||[]).slice(0,6), verdict:r.verdict||"", note:r.note||"", tolls:r.tolls||[], fromRecBy:r.fromRecBy||"", description:r.description||"" });
-      const isNoise = b => !b.coverId || /juvenile|children|textbook|encyclopedia|study guide|diary of a wimpy kid/.test(`${(b.subjects||[]).join(" ")} ${b.title}`.toLowerCase());
-      function buildMyVibeQuery() {
-        const counts = new Map();
-        state.finished.forEach(b => (b.tolls || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
-        const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t);
-        if (!top.length) return null;
-        return { label: `My Vibe (${top.join(" · ")})`, query: top.map(t => VIBE_QUERY_MAP[t] || `"${t.toLowerCase()}"`).join(" OR ") };
+      const isNoise = b => !b.coverId || /juvenile|children|textbook|encyclopedia|study guide|diary of a wimpy kid/.test(`${(b.subjects||[]).join(" ")} ${b.title}`.toLowerCase()) || JUNK_RE.test(`${b.title} ${b.author}`);
+
+      function buildMyVibePlan() {
+        const tags = (state.vibeTags || []).filter(t => VIBE_QUERIES[t]);
+        if (!tags.length) return null;
+        const parts = tags.map(t => `(${VIBE_QUERIES[t]})`);
+        const signals = [];
+        if (state.vibeAuto) {
+          const counts = new Map();
+          state.finished.forEach(b => (b.tolls || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+          const topTolls = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => t);
+          if (topTolls.length) signals.push(`tolls: ${topTolls.join(", ")}`);
+          const authors = [...new Set(state.finished.map(b => b.author).filter(a => a && a !== "Unknown Author"))].slice(0, 2);
+          if (authors.length) {
+            parts.push(authors.map(a => `author:"${a}"`).join(" OR "));
+            signals.push(`read: ${authors.join(", ")}`);
+          }
+        }
+        const dnfSet = new Set((state.dnf || []).map(b => (b.title || "").toLowerCase()));
+        return {
+          query: parts.join(" OR "),
+          label: `My Vibe · ${tags.join(" + ")}`,
+          meta: signals.length ? `Tags: ${tags.join(", ")} · Adapted from ${signals.join(" · ")}` : `Tags only: ${tags.join(", ")}`,
+          dnfSet,
+          ownedSet: new Set([...state.finished, ...state.tbr].map(b => b.id))
+        };
+      }
+      function rankForMyVibe(items, plan) {
+        if (!plan) return items;
+        const favAuthors = new Set(state.finished.map(b => (b.author || "").toLowerCase()));
+        return items.filter(b => !isNoise(b)).sort((a, b) => {
+          const score = x => (plan.ownedSet.has(x.id) ? -4 : 0) + (plan.dnfSet.has((x.title || "").toLowerCase()) ? -5 : 0) + (favAuthors.has((x.author || "").toLowerCase()) ? 3 : 0);
+          return score(b) - score(a);
+        });
       }
       async function fetchDesc(id) {
         const c=String(id||"").replace(/^\/works\//,""); if(!c.startsWith("OL")) return ""; if(descCache.has(c)) return descCache.get(c);
@@ -289,7 +327,7 @@
       }
       async function fetchBooks(q,limit=18,page=1) {
         const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=${limit}&page=${page}`); if(!r.ok) throw new Error();
-        return ((await r.json()).docs||[]).map(d=>norm({id:d.key,title:d.title,author:(d.author_name&&d.author_name[0])||"Unknown Author",coverId:d.cover_i,subjects:d.subject}));
+        return ((await r.json()).docs||[]).map(d=>norm({id:d.key,title:d.title,author:(d.author_name&&d.author_name[0])||"Unknown Author",coverId:d.cover_i,subjects:d.subject})).filter(b=>!isNoise(b));
       }
       async function fetchHot(page=1) {
         if(page===1){ const i=(state.lastTrendingIdx+1)%TRENDING.length; state.lastTrendingIdx=i; save(); paging={mode:"trending",query:"",url:TRENDING[i].url,page:1,limit:24,hasMore:true,label:TRENDING[i].label}; }
@@ -335,7 +373,7 @@
         else { const seen=new Set(discoverCache.map(x=>x.id)); items=items.filter(x=>!seen.has(x.id)); discoverCache=discoverCache.concat(items); }
         items.forEach(b=>g.appendChild(renderCard(b))); updateMore(hasMore && (append?items.length>0:true));
       }
-      window.__VB = { get state(){return state;}, setState(s){state=s;}, get activeBook(){return activeBook;}, setActiveBook(b){activeBook=b;}, get draftTolls(){return draftTolls;}, get shelfQ(){return shelfQ;}, get vibeView(){return vibeView;}, setVibeView(v){vibeView=v;}, get lastSearch(){return lastSearch;}, setLastSearch(s){lastSearch=s;}, get discoverCache(){return discoverCache;}, get paging(){return paging;}, setPaging(p){paging=p;}, SOURCES, HEAVY, MOODS, TOLLS, defState, getSource, coverUrl, norm, buildMyVibeQuery, fetchDesc, fetchBooks, fetchHot, updateMore, buildExport, renderCard, renderShelf, renderDiscover, save, toast, applyTheme, esc };
+      window.__VB = { get state(){return state;}, setState(s){state=s;}, get activeBook(){return activeBook;}, setActiveBook(b){activeBook=b;}, get draftTolls(){return draftTolls;}, get shelfQ(){return shelfQ;}, get vibeView(){return vibeView;}, setVibeView(v){vibeView=v;}, get lastSearch(){return lastSearch;}, setLastSearch(s){lastSearch=s;}, get discoverCache(){return discoverCache;}, get paging(){return paging;}, setPaging(p){paging=p;}, SOURCES, HEAVY, MOODS, TOLLS, VIBE_STARTERS, defState, getSource, coverUrl, norm, buildMyVibePlan, rankForMyVibe, fetchDesc, fetchBooks, fetchHot, updateMore, buildExport, renderCard, renderShelf, renderDiscover, save, toast, applyTheme, esc };
     })();
   </script>
   <script>
@@ -406,7 +444,7 @@
       const shareTxt=async(txt,lbl)=>{ if(navigator.share){ try{ await navigator.share({title:lbl,text:txt}); return; }catch(e){ if(e&&e.name==="AbortError")return; } } try{ await navigator.clipboard.writeText(txt); VB.toast(`${lbl} copied`); }catch{} };
       document.getElementById("copyJsonBackupBtn").onclick=()=>shareTxt(JSON.stringify(VB.state),"JSON backup");
       document.getElementById("shareJsonBackupBtn").onclick=()=>shareTxt(JSON.stringify(VB.state),"VibeBound Backup");
-      document.getElementById("restoreJsonBackupBtn").onclick=()=>{ try{ const p=JSON.parse(document.getElementById("jsonBackupBox").value.trim()),d=VB.defState(); VB.setState({...d,...p,viewModes:{...d.viewModes,...(p.viewModes||{})},tbr:p.tbr||[],finished:p.finished||[],dnf:p.dnf||[],friends:p.friends||[]}); VB.save(); VB.applyTheme(VB.state.theme||"amber"); refresh(); VB.toast("Restored!"); }catch{ VB.toast("Invalid JSON"); } };
+      document.getElementById("restoreJsonBackupBtn").onclick=()=>{ try{ const p=JSON.parse(document.getElementById("jsonBackupBox").value.trim()),d=VB.defState(); VB.setState({...d,...p,viewModes:{...d.viewModes,...(p.viewModes||{})},tbr:p.tbr||[],finished:p.finished||[],dnf:p.dnf||[],friends:p.friends||[],vibeTags:Array.isArray(p.vibeTags)?p.vibeTags:[],vibeAuto:p.vibeAuto!==false}); VB.save(); VB.applyTheme(VB.state.theme||"amber"); syncMyVibeUi(); refresh(); VB.toast("Restored!"); }catch{ VB.toast("Invalid JSON"); } };
       document.getElementById("copyNamesBtn").onclick=()=>shareTxt(VB.buildExport(),"Book list");
       document.getElementById("shareNamesBtn").onclick=()=>shareTxt(VB.buildExport(),"My VibeBound List");
       document.getElementById("shareShelfCodeBtn").onclick=()=>shareTxt(document.getElementById("myShelfCodeBox").value=NAV.buildShelfCode(),"Shelf code");
@@ -436,12 +474,32 @@
       document.getElementById("copyBragBtn").onclick=()=>{ const b=VB.activeBook,s=b&&VB.state.finished.find(x=>x.id===b.id); if(s)shareTxt(`Finished "${s.title}" from ${s.fromRecBy||"your rec"}${s.verdict?` — ${s.verdict}`:""}`,"Brag line"); };
       document.getElementById("modalMoreLikeBtn").onclick=async()=>{ const b=VB.activeBook; if(!b)return; NAV.closeAll(); VB.switchTab("discover"); if(!VB.vibeView){VB.setLastSearch({label:document.getElementById("discoverLabel").textContent,items:VB.discoverCache.slice()});VB.setVibeView(true);} document.getElementById("backToSearchBtn").style.display="inline-block"; const q=(b.subjects&&b.subjects[0])||b.author||b.title; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:18,hasMore:true,label:`More like "${b.title}"`}); VB.renderDiscover([],"Loading...",false); try{const items=(await VB.fetchBooks(q,18,1)).filter(x=>x.id!==b.id);VB.renderDiscover(items,`More like "${b.title}"`,items.length>=10);}catch{VB.renderDiscover([],"Could not load.",false);} };
       document.getElementById("backToSearchBtn").onclick=()=>{ VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.renderDiscover(VB.lastSearch.items||[],VB.lastSearch.label||"Trending",VB.paging.hasMore); };
-      document.getElementById("cleanserBtn").onclick=async()=>{ NAV.closeAll(); VB.switchTab("discover"); const q='subject:"cozy mystery"'; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:24,hasMore:true,label:"Palate Cleanser · Cozy"}); VB.renderDiscover([],"Loading...",false); try{const items=(await VB.fetchBooks(q,24,1)).filter(x=>x.coverId);VB.renderDiscover(items,"Palate Cleanser · Cozy",items.length>=10);}catch{VB.renderDiscover([],"Could not load.",false);} };
+      document.getElementById("cleanserBtn").onclick=async()=>{ NAV.closeAll(); VB.switchTab("discover"); const q='subject:"cozy mysteries" -textbook'; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:24,hasMore:true,label:"Palate Cleanser · Cozy"}); VB.renderDiscover([],"Loading...",false); try{const items=await VB.fetchBooks(q,24,1);VB.renderDiscover(items,"Palate Cleanser · Cozy",items.length>=10);}catch{VB.renderDiscover([],"Could not load.",false);} };
 
-      const cw=document.getElementById("moodChips");
-      VB.MOODS.forEach(m=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=m.label; c.onclick=async()=>{ document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.remove("active")); c.classList.add("active"); VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.renderDiscover([],"Loading...",false); try{ if(m.kind==="trending"){const h=await VB.fetchHot(1);VB.renderDiscover(h.items,h.label,h.hasMore);}else if(m.kind==="myvibe"){const mv=VB.buildMyVibeQuery();if(!mv){const h=await VB.fetchHot(1);VB.renderDiscover(h.items,"Hot Now (tag Finished tolls for My Vibe)",h.hasMore);}else{VB.setPaging({mode:"search",query:mv.query,url:"",page:1,limit:24,hasMore:true,label:mv.label});const items=(await VB.fetchBooks(mv.query,24,1)).filter(x=>x.coverId);VB.renderDiscover(items,mv.label,items.length>=10);}}else{VB.setPaging({mode:"search",query:m.query,url:"",page:1,limit:24,hasMore:true,label:m.label});const items=(await VB.fetchBooks(m.query,24,1)).filter(x=>x.coverId);VB.renderDiscover(items,m.label,items.length>=10);} }catch{VB.renderDiscover([],"Could not load.",false);} }; cw.appendChild(c); });
-      document.getElementById("searchForm").onsubmit=async e=>{ e.preventDefault(); const q=document.getElementById("searchInput").value.trim(); if(!q)return; VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:20,hasMore:true,label:`Results for "${q}"`}); VB.renderDiscover([],"Searching...",false); try{const items=await VB.fetchBooks(q,20,1);VB.renderDiscover(items,`Results for "${q}"`,items.length>=10);}catch{VB.renderDiscover([],"Search failed.",false);} };
-      document.getElementById("loadMoreBtn").onclick=async()=>{ const pg=VB.paging,np=(pg.page||1)+1; VB.updateMore(true,true); try{ if(pg.mode==="trending"){const h=await VB.fetchHot(np);pg.page=np;VB.renderDiscover(h.items,h.label,h.hasMore,true);}else{const items=(await VB.fetchBooks(pg.query,pg.limit||24,np)).filter(x=>x.coverId);pg.page=np;VB.renderDiscover(items,pg.label,items.length>=8,true);} }catch{VB.updateMore(true,false);VB.toast("Couldn't load more");} };
+      function syncMyVibeUi(){
+        const tags=new Set(VB.state.vibeTags||[]), box=document.getElementById("myVibeTags"); box.innerHTML="";
+        VB.VIBE_STARTERS.forEach(t=>{ const btn=document.createElement("button"); btn.type="button"; btn.className="toll-chip"+(tags.has(t)?" active":""); btn.textContent=t; btn.onclick=()=>{ tags.has(t)?tags.delete(t):tags.add(t); VB.state.vibeTags=[...tags]; VB.save(); syncMyVibeUi(); }; box.appendChild(btn); });
+        document.getElementById("myVibeAutoToggle").checked=VB.state.vibeAuto!==false;
+        const plan=VB.buildMyVibePlan();
+        document.getElementById("myVibeMeta").textContent=plan?plan.meta:"No tags picked yet — tap 1 or more above.";
+      }
+      async function runMyVibe(quietEmpty=false){
+        const plan=VB.buildMyVibePlan();
+        syncMyVibeUi();
+        if(!plan){ VB.renderDiscover([],"My Vibe",false); if(!quietEmpty) VB.toast("Pick at least one vibe tag"); return; }
+        VB.setPaging({mode:"myvibe",query:plan.query,url:"",page:1,limit:24,hasMore:true,label:plan.label});
+        VB.renderDiscover([],"Curating My Vibe...",false);
+        try{ const raw=await VB.fetchBooks(plan.query,24,1); const items=VB.rankForMyVibe(raw,plan); VB.renderDiscover(items,plan.label,items.length>=10); }
+        catch{ VB.renderDiscover([],"Could not curate My Vibe.",false); }
+      }
+      document.getElementById("myVibeAutoToggle").onchange=e=>{ VB.state.vibeAuto=e.target.checked; VB.save(); syncMyVibeUi(); };
+      document.getElementById("clearMyVibeBtn").onclick=()=>{ VB.state.vibeTags=[]; VB.save(); syncMyVibeUi(); VB.renderDiscover([],"My Vibe",false); };
+      document.getElementById("runMyVibeBtn").onclick=()=>runMyVibe(false);
+
+      const cw=document.getElementById("moodChips"), vbPanel=document.getElementById("myVibeBuilder");
+      VB.MOODS.forEach(m=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=m.label; c.onclick=async()=>{ document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.remove("active")); c.classList.add("active"); VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; if(m.kind==="myvibe"){ vbPanel.classList.add("open"); await runMyVibe(true); return; } vbPanel.classList.remove("open"); VB.renderDiscover([],"Loading...",false); try{ if(m.kind==="trending"){const h=await VB.fetchHot(1);VB.renderDiscover(h.items,h.label,h.hasMore);}else{VB.setPaging({mode:"search",query:m.query,url:"",page:1,limit:24,hasMore:true,label:m.label});const items=await VB.fetchBooks(m.query,24,1);VB.renderDiscover(items,m.label,items.length>=10);} }catch{VB.renderDiscover([],"Could not load.",false);} }; cw.appendChild(c); });
+      document.getElementById("searchForm").onsubmit=async e=>{ e.preventDefault(); const q=document.getElementById("searchInput").value.trim(); if(!q)return; vbPanel.classList.remove("open"); VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:20,hasMore:true,label:`Results for "${q}"`}); VB.renderDiscover([],"Searching...",false); try{const items=await VB.fetchBooks(q,20,1);VB.renderDiscover(items,`Results for "${q}"`,items.length>=10);}catch{VB.renderDiscover([],"Search failed.",false);} };
+      document.getElementById("loadMoreBtn").onclick=async()=>{ const pg=VB.paging,np=(pg.page||1)+1; VB.updateMore(true,true); try{ if(pg.mode==="trending"){const h=await VB.fetchHot(np);pg.page=np;VB.renderDiscover(h.items,h.label,h.hasMore,true);}else if(pg.mode==="myvibe"){const plan=VB.buildMyVibePlan();if(!plan){VB.updateMore(false);return;}const raw=await VB.fetchBooks(plan.query,24,np);pg.page=np;VB.renderDiscover(VB.rankForMyVibe(raw,plan),plan.label,raw.length>=8,true);}else{const items=await VB.fetchBooks(pg.query,pg.limit||24,np);pg.page=np;VB.renderDiscover(items,pg.label,items.length>=8,true);} }catch{VB.updateMore(true,false);VB.toast("Couldn't load more");} };
 
       const TABS=["discover","tbr","finished","dnf","friends"]; let sw=null;
       document.addEventListener("touchstart",e=>{ if(e.touches.length!==1||document.querySelector(".modal-backdrop.open")||e.target.closest("input,textarea,select,.chip-row,.view-toggle,.bottom-nav"))return; sw={x:e.touches[0].clientX,y:e.touches[0].clientY,ok:false}; },{passive:true});
@@ -449,7 +507,7 @@
       document.addEventListener("touchend",()=>sw=null,{passive:true});
       window.addEventListener("popstate",()=>{ if(document.querySelector(".modal-backdrop.open")){NAV.closeAll();return;} if(VB.vibeView){VB.setVibeView(false);document.getElementById("backToSearchBtn").style.display="none";VB.renderDiscover(VB.lastSearch.items||[],VB.lastSearch.label||"Trending",VB.paging.hasMore);return;} const cur=document.querySelector(".nav-btn.active")?.dataset.tab||"discover"; if(cur!=="discover"){VB.switchTab("discover",-28,true);return;} try{history.pushState({vbGuard:1},"");}catch{} VB.toast("Press back again to exit"); });
 
-      VB.applyTheme(VB.state.theme||"amber");
+      VB.applyTheme(VB.state.theme||"amber"); syncMyVibeUi();
       if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
       (async()=>{
         const qp=new URLSearchParams(location.search).get("b");
