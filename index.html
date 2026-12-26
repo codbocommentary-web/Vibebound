@@ -296,7 +296,7 @@
           <h2 id="modalTitle" class="modal-title"></h2>
           <p id="modalAuthor" class="modal-author"></p>
           <div class="btn-row">
-            <a id="modalLibraryLink" class="btn btn-ghost btn-sm" target="_blank" rel="noopener" style="display:inline-block; text-decoration:none;">West Sussex Lib</a>
+            <a id="modalLibraryLink" class="btn btn-ghost btn-sm" rel="noopener" style="display:inline-block; text-decoration:none;">West Sussex Lib</a>
             <button type="button" id="copyTitleAuthorBtn" class="btn btn-ghost btn-sm" title="Copy title & author">Copy</button>
           </div>
         </div>
@@ -335,14 +335,7 @@
       const SOURCES = [
         { id: "westsussex", label: "West Sussex Lib", full: "West Sussex Library (UK)", url: q => `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${q}` },
         { id: "libby", label: "Find on Libby", full: "Libby (Global Libraries)", url: q => `https://libbyapp.com/search/overdrive/search/query-${q}/page-1` },
-        {
-          id: "borrowbox",
-          label: "BorrowBox",
-          full: "BorrowBox (UK / IE / AU)",
-          url: () => /Android/i.test(navigator.userAgent)
-            ? "intent://www.borrowbox.com/#Intent;scheme=https;package=com.bolindadigital.BorrowBoxLibrary;S.browser_fallback_url=https%3A%2F%2Fwww.borrowbox.com%2F;end;"
-            : "https://www.borrowbox.com/"
-        },
+        { id: "borrowbox", label: "BorrowBox", full: "BorrowBox (UK / IE / AU)", packageName: "com.bolindadigital.BorrowBoxLibrary", url: () => "https://www.borrowbox.com/" },
         { id: "hoopla", label: "Find on Hoopla", full: "Hoopla (US / CA / UK)", url: q => `https://www.hoopladigital.com/search?q=${q}` },
         { id: "worldcat", label: "Any Library", full: "WorldCat (Worldwide Libraries)", url: q => `https://search.worldcat.org/search?q=${q}` },
         { id: "bookshop", label: "Bookshop.org", full: "Bookshop.org (Indie Stores)", url: q => `https://uk.bookshop.org/search?keywords=${q}` },
@@ -604,7 +597,13 @@
         const c = document.getElementById("modalCover"); c.src = VB.coverUrl(m.coverId) || ""; c.style.display = m.coverId ? "block" : "none";
         document.getElementById("modalTitle").textContent = m.title; document.getElementById("modalAuthor").textContent = src ? `${m.author} · ${src}'s shelf` : m.author;
         const linkEl = document.getElementById("modalLibraryLink"), activeSrc = VB.getSource();
-        linkEl.href = VB.libraryUrl(m); linkEl.textContent = activeSrc.label;
+        linkEl.href = VB.libraryUrl(m);
+        linkEl.textContent = activeSrc.label;
+        if (activeSrc.id === "borrowbox" && /Android/i.test(navigator.userAgent)) {
+          linkEl.removeAttribute("target");
+        } else {
+          linkEl.setAttribute("target", "_blank");
+        }
         document.getElementById("modalTbrBtn").textContent = st ? "In TBR ✓" : "Save to TBR"; document.getElementById("modalFinishBtn").textContent = sf ? "Finished ✓" : "Mark Finished";
         const ed = document.getElementById("finishedEditor"), bg = document.getElementById("copyBragBtn");
         if (sf && !src) { ed.style.display = "block"; document.getElementById("verdictInput").value = sf.verdict || ""; renderTollEditor(sf.tolls || []); bg.style.display = sf.fromRecBy ? "inline-block" : "none"; }
@@ -651,6 +650,14 @@
       srcSel.addEventListener("change", () => {
         state.source = srcSel.value; VB.saveState();
         VB.showToast(`Default set to ${VB.getSource().label}`);
+      });
+      document.getElementById("modalLibraryLink").addEventListener("click", e => {
+        const src = VB.getSource();
+        if (src.id === "borrowbox" && src.packageName && /Android/i.test(navigator.userAgent)) {
+          e.preventDefault();
+          const fallback = encodeURIComponent("https://www.borrowbox.com/");
+          window.location.href = `intent://www.borrowbox.com/#Intent;scheme=https;package=${src.packageName};S.browser_fallback_url=${fallback};end;`;
+        }
       });
       document.getElementById("copyTitleAuthorBtn").addEventListener("click", async () => {
         const b = VB.activeBook; if (!b) return;
