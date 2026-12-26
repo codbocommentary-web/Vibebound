@@ -223,12 +223,36 @@
         { id:"googleplay", label:"Google Play", full:"Google Play Books", url:q=>`https://play.google.com/store/search?q=${q}&c=books` }
       ];
       const HEAVY = new Set(["Bleak","Wrecked","Haunting","Unhinged","Hangover"]);
+      const curYear = new Date().getFullYear();
       const MOODS = [
-        { label:"Hot Now", kind:"trending" }, { label:"New 2025-26", query:"first_publish_year:[2025 TO 2026] subject:fiction" },
-        { label:"Thrillers", query:'subject:"psychological thrillers" OR subject:"mystery"' }, { label:"Horror", query:'subject:"horror" OR subject:"gothic fiction"' },
-        { label:"Sci-Fi", query:'subject:"science fiction" OR subject:"fantasy"' }, { label:"Cozy", query:'subject:"cozy mystery"' },
-        { label:"Weird", query:'subject:"surreal fiction" OR subject:"magic realism"' }
+        { label:"My Vibe", kind:"myvibe" },
+        { label:"Hot Now", kind:"trending" },
+        { label:`New ${curYear - 1}-${String(curYear).slice(-2)}`, query:`first_publish_year:[${curYear - 1} TO ${curYear}] subject:fiction -juvenile -children` },
+        { label:"Bleak & Cold", query:'"bleak" OR "dystopian" OR "nihilistic" OR subject:"tragedy"' },
+        { label:"Mind-Bend", query:'"unreliable narrator" OR "paranoia" OR subject:"psychological fiction"' },
+        { label:"Unhinged", query:'"dark humor" OR "satire" OR "transgressive" OR subject:"black comedy"' },
+        { label:"Haunting", query:'"grief" OR "ghosts" OR "memory" OR subject:"gothic fiction"' },
+        { label:"Cozy Reset", query:'"found family" OR "bookshop" OR subject:"cozy mystery"' },
+        { label:"Weird & Surreal", query:'"surreal" OR "fever dream" OR subject:"magic realism"' }
       ];
+      const VIBE_QUERY_MAP = {
+        Bleak:'"bleak" OR "dystopian" OR subject:"tragedy"',
+        Wrecked:'"heartbreak" OR "grief" OR subject:"tragedy"',
+        Haunting:'"ghosts" OR "memory" OR subject:"gothic fiction"',
+        Unhinged:'"dark humor" OR "satire" OR subject:"black comedy"',
+        Hangover:'"obsessive" OR "slow burn" OR subject:"literary fiction"',
+        Weird:'"surreal" OR "fever dream" OR subject:"magic realism"',
+        Creepy:'"uncanny" OR "folklore" OR subject:"horror"',
+        WTF:'"twist" OR "bizarre" OR subject:"thriller"',
+        Eerie:'"atmospheric" OR "isolation" OR subject:"gothic fiction"',
+        Bizarre:'"absurd" OR "surreal" OR subject:"speculative fiction"',
+        Comfort:'"warm" OR "found family" OR subject:"fiction"',
+        Cozy:'"cozy" OR "bookshop" OR subject:"cozy mystery"',
+        Cathartic:'"healing" OR "redemption" OR subject:"drama"',
+        Tense:'"paranoia" OR "cat and mouse" OR subject:"thriller"',
+        Twisty:'"unreliable narrator" OR "plot twist" OR subject:"mystery"',
+        Unsettling:'"dread" OR "psychological" OR subject:"horror"'
+      };
       const TRENDING = [
         { label:"Trending Today", url:"https://openlibrary.org/trending/daily.json?limit=24" },
         { label:"Trending This Week", url:"https://openlibrary.org/trending/weekly.json?limit=24" },
@@ -251,7 +275,14 @@
       const getSource = () => SOURCES.find(s=>s.id===state.source)||SOURCES[0];
       const coverUrl = id => id ? `https://covers.openlibrary.org/b/id/${id}-M.jpg` : "";
       const norm = r => ({ id:String(r.id||r.key||`${r.title}-${r.author||""}`).replace(/^\/works\//,""), title:r.title||"Untitled", author:r.author||"Unknown Author", coverId:r.coverId||r.cover_i||null, subjects:(r.subjects||[]).slice(0,6), verdict:r.verdict||"", note:r.note||"", tolls:r.tolls||[], fromRecBy:r.fromRecBy||"", description:r.description||"" });
-      const isNoise = b => !b.coverId || /juvenile|children|textbook|encyclopedia|study guide/.test((b.subjects||[]).join(" ").toLowerCase());
+      const isNoise = b => !b.coverId || /juvenile|children|textbook|encyclopedia|study guide|diary of a wimpy kid/.test(`${(b.subjects||[]).join(" ")} ${b.title}`.toLowerCase());
+      function buildMyVibeQuery() {
+        const counts = new Map();
+        state.finished.forEach(b => (b.tolls || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+        const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t);
+        if (!top.length) return null;
+        return { label: `My Vibe (${top.join(" · ")})`, query: top.map(t => VIBE_QUERY_MAP[t] || `"${t.toLowerCase()}"`).join(" OR ") };
+      }
       async function fetchDesc(id) {
         const c=String(id||"").replace(/^\/works\//,""); if(!c.startsWith("OL")) return ""; if(descCache.has(c)) return descCache.get(c);
         try { const r=await fetch(`https://openlibrary.org/works/${c}.json`); if(!r.ok) return ""; const d=await r.json(); const raw=d&&(d.description||(d.excerpts&&d.excerpts[0]&&d.excerpts[0].excerpt)); const txt=((typeof raw==="string"?raw:raw&&raw.value)||"").replace(/\[source[^\]]*\]/gi,"").trim(); descCache.set(c,txt); return txt; } catch { return ""; }
@@ -304,7 +335,7 @@
         else { const seen=new Set(discoverCache.map(x=>x.id)); items=items.filter(x=>!seen.has(x.id)); discoverCache=discoverCache.concat(items); }
         items.forEach(b=>g.appendChild(renderCard(b))); updateMore(hasMore && (append?items.length>0:true));
       }
-      window.__VB = { get state(){return state;}, setState(s){state=s;}, get activeBook(){return activeBook;}, setActiveBook(b){activeBook=b;}, get draftTolls(){return draftTolls;}, get shelfQ(){return shelfQ;}, get vibeView(){return vibeView;}, setVibeView(v){vibeView=v;}, get lastSearch(){return lastSearch;}, setLastSearch(s){lastSearch=s;}, get discoverCache(){return discoverCache;}, get paging(){return paging;}, setPaging(p){paging=p;}, SOURCES, HEAVY, MOODS, TOLLS, defState, getSource, coverUrl, norm, fetchDesc, fetchBooks, fetchHot, updateMore, buildExport, renderCard, renderShelf, renderDiscover, save, toast, applyTheme, esc };
+      window.__VB = { get state(){return state;}, setState(s){state=s;}, get activeBook(){return activeBook;}, setActiveBook(b){activeBook=b;}, get draftTolls(){return draftTolls;}, get shelfQ(){return shelfQ;}, get vibeView(){return vibeView;}, setVibeView(v){vibeView=v;}, get lastSearch(){return lastSearch;}, setLastSearch(s){lastSearch=s;}, get discoverCache(){return discoverCache;}, get paging(){return paging;}, setPaging(p){paging=p;}, SOURCES, HEAVY, MOODS, TOLLS, defState, getSource, coverUrl, norm, buildMyVibeQuery, fetchDesc, fetchBooks, fetchHot, updateMore, buildExport, renderCard, renderShelf, renderDiscover, save, toast, applyTheme, esc };
     })();
   </script>
   <script>
@@ -390,14 +421,7 @@
         const slug=encodeURIComponent(`${b.title} ${b.author}`.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60));
         const appUrl=`${location.origin}${location.pathname.replace(/index\.html$/,"")}?b=${slug}`;
         const d=(b.description||document.getElementById("modalDescription").textContent||"").trim();
-        const lines=[
-          `"${b.title}" by ${b.author}`,
-          m.verdict&&`Verdict: ${m.verdict}`,
-          m.tolls&&m.tolls.length&&`Tolls: ${m.tolls.slice(0,4).join(", ")}`,
-          m.note&&`Note: ${m.note}`,
-          d&&!d.startsWith("Loading")&&!d.startsWith("No synopsis")&&(d.length>220?d.slice(0,217).trim()+"...":d),
-          appUrl
-        ].filter(Boolean);
+        const lines=[`"${b.title}" by ${b.author}`,m.verdict&&`Verdict: ${m.verdict}`,m.tolls&&m.tolls.length&&`Tolls: ${m.tolls.slice(0,4).join(", ")}`,m.note&&`Note: ${m.note}`,d&&!d.startsWith("Loading")&&!d.startsWith("No synopsis")&&(d.length>220?d.slice(0,217).trim()+"...":d),appUrl].filter(Boolean);
         shareTxt(lines.join("\n"),b.title);
       };
       document.getElementById("modalTbrBtn").onclick=()=>{ const b=VB.activeBook,st=VB.state; if(!b)return; const i=st.tbr.findIndex(x=>x.id===b.id); i>=0?st.tbr.splice(i,1):st.tbr.unshift(b); VB.save(); VB.openBook(b); refresh(); };
@@ -415,7 +439,7 @@
       document.getElementById("cleanserBtn").onclick=async()=>{ NAV.closeAll(); VB.switchTab("discover"); const q='subject:"cozy mystery"'; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:24,hasMore:true,label:"Palate Cleanser · Cozy"}); VB.renderDiscover([],"Loading...",false); try{const items=(await VB.fetchBooks(q,24,1)).filter(x=>x.coverId);VB.renderDiscover(items,"Palate Cleanser · Cozy",items.length>=10);}catch{VB.renderDiscover([],"Could not load.",false);} };
 
       const cw=document.getElementById("moodChips");
-      VB.MOODS.forEach(m=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=m.label; c.onclick=async()=>{ document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.remove("active")); c.classList.add("active"); VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.renderDiscover([],"Loading...",false); try{ if(m.kind==="trending"){const h=await VB.fetchHot(1);VB.renderDiscover(h.items,h.label,h.hasMore);}else{VB.setPaging({mode:"search",query:m.query,url:"",page:1,limit:24,hasMore:true,label:m.label});const items=(await VB.fetchBooks(m.query,24,1)).filter(x=>x.coverId);VB.renderDiscover(items,m.label,items.length>=10);} }catch{VB.renderDiscover([],"Could not load.",false);} }; cw.appendChild(c); });
+      VB.MOODS.forEach(m=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=m.label; c.onclick=async()=>{ document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.remove("active")); c.classList.add("active"); VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.renderDiscover([],"Loading...",false); try{ if(m.kind==="trending"){const h=await VB.fetchHot(1);VB.renderDiscover(h.items,h.label,h.hasMore);}else if(m.kind==="myvibe"){const mv=VB.buildMyVibeQuery();if(!mv){const h=await VB.fetchHot(1);VB.renderDiscover(h.items,"Hot Now (tag Finished tolls for My Vibe)",h.hasMore);}else{VB.setPaging({mode:"search",query:mv.query,url:"",page:1,limit:24,hasMore:true,label:mv.label});const items=(await VB.fetchBooks(mv.query,24,1)).filter(x=>x.coverId);VB.renderDiscover(items,mv.label,items.length>=10);}}else{VB.setPaging({mode:"search",query:m.query,url:"",page:1,limit:24,hasMore:true,label:m.label});const items=(await VB.fetchBooks(m.query,24,1)).filter(x=>x.coverId);VB.renderDiscover(items,m.label,items.length>=10);} }catch{VB.renderDiscover([],"Could not load.",false);} }; cw.appendChild(c); });
       document.getElementById("searchForm").onsubmit=async e=>{ e.preventDefault(); const q=document.getElementById("searchInput").value.trim(); if(!q)return; VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:20,hasMore:true,label:`Results for "${q}"`}); VB.renderDiscover([],"Searching...",false); try{const items=await VB.fetchBooks(q,20,1);VB.renderDiscover(items,`Results for "${q}"`,items.length>=10);}catch{VB.renderDiscover([],"Search failed.",false);} };
       document.getElementById("loadMoreBtn").onclick=async()=>{ const pg=VB.paging,np=(pg.page||1)+1; VB.updateMore(true,true); try{ if(pg.mode==="trending"){const h=await VB.fetchHot(np);pg.page=np;VB.renderDiscover(h.items,h.label,h.hasMore,true);}else{const items=(await VB.fetchBooks(pg.query,pg.limit||24,np)).filter(x=>x.coverId);pg.page=np;VB.renderDiscover(items,pg.label,items.length>=8,true);} }catch{VB.updateMore(true,false);VB.toast("Couldn't load more");} };
 
