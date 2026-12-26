@@ -387,13 +387,17 @@
       document.getElementById("modalSendRecBtn").onclick=()=>{
         const b=VB.activeBook; if(!b) return;
         const m=VB.state.finished.find(x=>x.id===b.id)||VB.state.tbr.find(x=>x.id===b.id)||b;
-        const lines=[`"${b.title}" by ${b.author}`];
-        if(m.verdict) lines.push(`Verdict: ${m.verdict}`);
-        if(m.tolls&&m.tolls.length) lines.push(`Tolls: ${m.tolls.slice(0,4).join(", ")}`);
-        if(m.note) lines.push(`Note: ${m.note}`);
+        const slug=encodeURIComponent(`${b.title} ${b.author}`.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60));
+        const appUrl=`${location.origin}${location.pathname.replace(/index\.html$/,"")}?b=${slug}`;
         const d=(b.description||document.getElementById("modalDescription").textContent||"").trim();
-        if(d&&!d.startsWith("Loading")&&!d.startsWith("No synopsis")) lines.push(d.length>220?d.slice(0,217).trim()+"...":d);
-        const wid=String(b.id||"").replace(/^\/works\//,""); if(wid.startsWith("OL")) lines.push(`https://openlibrary.org/works/${wid}`);
+        const lines=[
+          `"${b.title}" by ${b.author}`,
+          m.verdict&&`Verdict: ${m.verdict}`,
+          m.tolls&&m.tolls.length&&`Tolls: ${m.tolls.slice(0,4).join(", ")}`,
+          m.note&&`Note: ${m.note}`,
+          d&&!d.startsWith("Loading")&&!d.startsWith("No synopsis")&&(d.length>220?d.slice(0,217).trim()+"...":d),
+          appUrl
+        ].filter(Boolean);
         shareTxt(lines.join("\n"),b.title);
       };
       document.getElementById("modalTbrBtn").onclick=()=>{ const b=VB.activeBook,st=VB.state; if(!b)return; const i=st.tbr.findIndex(x=>x.id===b.id); i>=0?st.tbr.splice(i,1):st.tbr.unshift(b); VB.save(); VB.openBook(b); refresh(); };
@@ -423,7 +427,18 @@
 
       VB.applyTheme(VB.state.theme||"amber");
       if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-      (async()=>{ VB.renderDiscover([],"Loading trending...",false); try{const h=await VB.fetchHot(1);VB.renderDiscover(h.items,h.label,h.hasMore);}catch{VB.renderDiscover([],"Could not load feed.",false);} })();
+      (async()=>{
+        const qp=new URLSearchParams(location.search).get("b");
+        if(qp){
+          const q=qp.replace(/-/g," ").trim();
+          document.getElementById("searchInput").value=q;
+          VB.setPaging({mode:"search",query:q,url:"",page:1,limit:12,hasMore:false,label:`Shared: "${q}"`});
+          VB.renderDiscover([],"Finding shared book...",false);
+          try{const items=await VB.fetchBooks(q,12,1);VB.renderDiscover(items,`Shared: "${q}"`,false);if(items[0])VB.openBook(items[0]);return;}catch{}
+        }
+        VB.renderDiscover([],"Loading trending...",false);
+        try{const h=await VB.fetchHot(1);VB.renderDiscover(h.items,h.label,h.hasMore);}catch{VB.renderDiscover([],"Could not load feed.",false);}
+      })();
     })();
   </script>
 </body>
