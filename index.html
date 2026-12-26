@@ -8,81 +8,50 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #0f0f11;
-      --surface: #18181c;
-      --surface-2: #222228;
-      --border: #2c2c34;
-      --text: #f3f3f5;
-      --muted: #9a9aa6;
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.14);
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --radius: 14px;
+      --bg: #0f0f11; --surface: #18181c; --surface-2: #222228;
+      --border: #2c2c34; --text: #f3f3f5; --muted: #9a9aa6;
+      --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444; --ok: #22c55e; --radius: 14px;
     }
     body[data-theme="slate"] {
-      --bg: #0d131a;
-      --surface: #151e28;
-      --surface-2: #1d2936;
-      --border: #2a394a;
-      --text: #eef3f8;
-      --muted: #8ea1b5;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.15);
+      --bg: #0d131a; --surface: #151e28; --surface-2: #1d2936;
+      --border: #2a394a; --text: #eef3f8; --muted: #8ea1b5;
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.15);
     }
     body[data-theme="paper"] {
-      --bg: #f5f1e8;
-      --surface: #fffdf8;
-      --surface-2: #ede6d8;
-      --border: #dfd5c2;
-      --text: #221f1a;
-      --muted: #6f675b;
-      --accent: #b45309;
-      --accent-soft: rgba(180, 83, 9, 0.12);
+      --bg: #f5f1e8; --surface: #fffdf8; --surface-2: #ede6d8;
+      --border: #dfd5c2; --text: #221f1a; --muted: #6f675b;
+      --accent: #b45309; --accent-soft: rgba(180, 83, 9, 0.12);
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
-      overscroll-behavior-x: none;
+      min-height: 100vh; overscroll-behavior-x: none;
     }
     button, input, textarea { font-family: inherit; }
     img { -webkit-user-drag: none; user-select: none; }
-
-    /* Header */
     .app-header {
       position: sticky; top: 0; z-index: 20;
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px;
       background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
     }
     .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
     .brand span { color: var(--accent); }
     .header-actions { display: flex; align-items: center; gap: 10px; }
     .theme-pills { display: flex; gap: 6px; }
-    .theme-btn {
-      width: 22px; height: 22px; border-radius: 50%;
-      border: 2px solid var(--border); cursor: pointer; padding: 0;
-    }
+    .theme-btn { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; padding: 0; }
     .theme-btn.active { border-color: var(--text); transform: scale(1.08); }
     .icon-btn {
-      background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      width: 32px; height: 32px;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 1rem; cursor: pointer; padding: 0;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; width: 32px; height: 32px; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; padding: 0;
     }
-
-    /* Main Layout */
     main {
       width: 100%; max-width: 720px; min-height: calc(100vh - 110px);
-      margin: 0 auto; padding: 14px 14px 96px;
-      touch-action: pan-y; user-select: none;
+      margin: 0 auto; padding: 14px 14px 96px; touch-action: pan-y; user-select: none;
     }
     input, textarea { user-select: text; }
     .tab-panel { display: none; }
@@ -91,79 +60,46 @@
       from { opacity: 0.55; transform: translateX(var(--slide-dir, 0px)); }
       to { opacity: 1; transform: translateX(0); }
     }
-
-    /* Controls */
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .search-input, .text-input {
-      flex: 1; min-width: 0;
-      background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 13px; font-size: 0.95rem; outline: none;
+      flex: 1; min-width: 0; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; font-size: 0.95rem; outline: none;
     }
     .search-input:focus, .text-input:focus { border-color: var(--accent); }
     .btn {
-      background: var(--accent); color: #111;
-      border: none; border-radius: 12px;
-      padding: 10px 14px; font-weight: 700; font-size: 0.9rem;
-      cursor: pointer; white-space: nowrap;
+      background: var(--accent); color: #111; border: none; border-radius: 12px;
+      padding: 10px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
     }
-    .btn-ghost {
-      background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 7px 10px; font-size: 0.8rem; border-radius: 10px; }
-
-    /* Chips */
     .chip-row {
       display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px;
       margin-bottom: 12px; scrollbar-width: none; touch-action: pan-x;
     }
     .chip-row::-webkit-scrollbar { display: none; }
     .chip {
-      flex: 0 0 auto;
-      background: var(--surface); color: var(--muted);
+      flex: 0 0 auto; background: var(--surface); color: var(--muted);
       border: 1px solid var(--border); border-radius: 999px;
-      padding: 6px 12px; font-size: 0.82rem; font-weight: 600;
-      cursor: pointer;
+      padding: 6px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
-    .chip.active {
-      background: var(--accent-soft); color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    /* Section Header / View Toggle */
-    .section-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin: 4px 0 12px;
-    }
+    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .section-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 12px; }
     .section-title { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
-    .view-toggle {
-      display: inline-flex; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 10px; padding: 2px;
-    }
+    .view-toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
     .view-toggle button {
-      background: transparent; color: var(--muted);
-      border: none; border-radius: 8px; padding: 5px 10px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      background: transparent; color: var(--muted); border: none; border-radius: 8px;
+      padding: 5px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
     .view-toggle button.active { background: var(--surface-2); color: var(--text); }
-
-    /* Book Grid */
-    .book-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
-    }
-    @media (min-width: 520px) {
-      .book-grid { grid-template-columns: repeat(3, 1fr); }
-    }
+    .book-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 520px) { .book-grid { grid-template-columns: repeat(3, 1fr); } }
     .book-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); overflow: hidden;
-      display: flex; flex-direction: column; cursor: pointer;
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
     }
     .cover-wrap {
-      aspect-ratio: 2 / 3; background: var(--surface-2);
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; position: relative;
+      aspect-ratio: 2 / 3; background: var(--surface-2); display: flex;
+      align-items: center; justify-content: center; overflow: hidden; position: relative;
     }
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .cover-fallback { padding: 12px; text-align: center; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
@@ -172,144 +108,70 @@
       font-size: 0.88rem; font-weight: 700; line-height: 1.25;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .card-author {
-      font-size: 0.76rem; color: var(--muted);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    .card-author { font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .badge-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-    .mini-badge {
-      font-size: 0.68rem; font-weight: 700;
-      padding: 2px 6px; border-radius: 6px;
-      background: var(--accent-soft); color: var(--accent);
-    }
-
-    /* Spine View */
+    .mini-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
     .spine-list { display: flex; flex-direction: column; gap: 7px; }
     .spine-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--surface); border: 1px solid var(--border);
-      border-left: 5px solid var(--accent);
-      border-radius: 10px; padding: 10px 12px; cursor: pointer;
+      border-left: 5px solid var(--accent); border-radius: 10px; padding: 10px 12px; cursor: pointer;
     }
     .spine-main { min-width: 0; flex: 1; }
-    .spine-title {
-      font-size: 0.9rem; font-weight: 700;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .spine-author {
-      font-size: 0.76rem; color: var(--muted);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .spine-meta {
-      text-align: right; max-width: 40%;
-      font-size: 0.74rem; font-weight: 700; color: var(--accent);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-
-    /* Backup & Friend Panels */
-    .panel-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-top: 14px;
-    }
+    .spine-title { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spine-author { font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spine-meta { text-align: right; max-width: 40%; font-size: 0.74rem; font-weight: 700; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-top: 14px; }
     .panel-card h3 { margin: 0 0 6px; font-size: 0.98rem; }
     .panel-card p { margin: 0 0 10px; font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
     textarea.code-box {
-      width: 100%; min-height: 86px; resize: vertical;
-      background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; font-size: 0.8rem; margin-bottom: 10px;
+      width: 100%; min-height: 86px; resize: vertical; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.8rem; margin-bottom: 10px;
     }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    /* Incoming Rec Banner */
-    .rec-banner {
-      display: none; background: var(--accent-soft);
-      border: 1px solid var(--accent); border-radius: var(--radius);
-      padding: 12px 14px; margin-bottom: 14px;
-    }
+    .rec-banner { display: none; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
     .rec-banner.open { display: block; }
     .rec-banner h4 { margin: 0 0 4px; font-size: 0.95rem; }
     .rec-banner p { margin: 0 0 10px; font-size: 0.84rem; color: var(--text); }
-
-    /* Friend List */
-    .friend-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
-    }
-    .friend-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 8px;
-    }
+    .friend-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+    .friend-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .friend-name { font-weight: 800; font-size: 0.96rem; }
-
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       display: grid; grid-template-columns: repeat(4, 1fr);
       background: var(--surface); border-top: 1px solid var(--border);
       padding: 6px 4px env(safe-area-inset-bottom, 6px);
     }
-    .nav-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 8px 4px; font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; border-radius: 10px;
-    }
+    .nav-btn { background: transparent; border: none; color: var(--muted); padding: 8px 4px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border-radius: 10px; }
     .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
-
-    /* Modals & Settings Sheet */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 40;
-      background: rgba(0, 0, 0, 0.72);
-      display: none; align-items: flex-end; justify-content: center;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
       width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
       background: var(--surface); border-top-left-radius: 20px; border-top-right-radius: 20px;
       border: 1px solid var(--border); padding: 16px;
     }
-    .sheet-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px;
-    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .sheet-head h3 { margin: 0; font-size: 1.05rem; }
     .modal-top { display: flex; gap: 12px; margin-bottom: 10px; }
-    .modal-cover {
-      width: 88px; height: 132px; border-radius: 10px;
-      background: var(--surface-2); object-fit: cover; flex-shrink: 0;
-    }
+    .modal-cover { width: 88px; height: 132px; border-radius: 10px; background: var(--surface-2); object-fit: cover; flex-shrink: 0; }
     .modal-title { margin: 0 0 4px; font-size: 1.12rem; line-height: 1.25; }
     .modal-author { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
     .modal-desc-wrap { margin: 6px 0 12px; }
     .modal-desc {
       margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--muted);
-      white-space: pre-line; display: -webkit-box;
-      -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+      white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
     }
     .modal-desc.expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
-    .desc-toggle {
-      margin-top: 4px; padding: 0; background: none; border: none;
-      color: var(--accent); font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
+    .desc-toggle { margin-top: 4px; padding: 0; background: none; border: none; color: var(--accent); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .toll-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
-    .toll-chip {
-      background: var(--bg); color: var(--muted);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 6px 11px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    }
-    .toll-chip.active {
-      background: var(--accent-soft); color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    /* Toast */
+    .toll-chip { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 6px 11px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .toll-chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
     .toast {
       position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%);
-      background: var(--text); color: var(--bg);
-      padding: 9px 14px; border-radius: 999px;
-      font-size: 0.84rem; font-weight: 700;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60;
+      background: var(--text); color: var(--bg); padding: 9px 14px; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60;
     }
     .toast.show { opacity: 1; }
     .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 0.9rem; }
@@ -377,7 +239,7 @@
     <section id="tab-friends" class="tab-panel">
       <div class="panel-card" style="margin-top:0;">
         <h3>Share Your Shelf Code</h3>
-        <p>No servers or accounts—send your Finished shelf code straight to a friend via WhatsApp, Messages, or clipboard.</p>
+        <p>Send your Finished shelf code straight to a friend via WhatsApp, Messages, or clipboard.</p>
         <input id="myDisplayName" class="text-input" type="text" placeholder="Your name (e.g. Sam)" style="width:100%; margin-bottom:8px;" />
         <textarea id="myShelfCodeBox" class="code-box" readonly placeholder="Tap Share Shelf Code to generate & send..."></textarea>
         <div class="btn-row">
@@ -385,16 +247,12 @@
           <button class="btn btn-ghost btn-sm" id="copyShelfCodeBtn">Copy Code</button>
         </div>
       </div>
-
       <div class="panel-card">
         <h3>Add / Update a Friend</h3>
         <p>Paste a friend's shelf code below to view their Finished list inside the app.</p>
         <textarea id="friendCodeInput" class="code-box" placeholder="Paste friend's VB1:... code here"></textarea>
-        <div class="btn-row">
-          <button class="btn btn-sm" id="saveFriendBtn">Save Friend</button>
-        </div>
+        <div class="btn-row"><button class="btn btn-sm" id="saveFriendBtn">Save Friend</button></div>
       </div>
-
       <div id="friendsList" style="margin-top:14px;"></div>
     </section>
   </main>
@@ -406,16 +264,10 @@
     <button class="nav-btn" data-tab="friends">Friends</button>
   </nav>
 
-  <!-- SETTINGS / BACKUP MODAL -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div class="sheet-head">
-        <h3>Book List Backup</h3>
-        <button class="btn btn-ghost btn-sm" id="closeSettingsBtn">Done</button>
-      </div>
-      <p style="margin:0 0 10px; font-size:0.84rem; color:var(--muted); line-height:1.4;">
-        Export-only plain text list separated into <strong>TBR:</strong> and <strong>Finished:</strong> sections.
-      </p>
+      <div class="sheet-head"><h3>Book List Backup</h3><button class="btn btn-ghost btn-sm" id="closeSettingsBtn">Done</button></div>
+      <p style="margin:0 0 10px; font-size:0.84rem; color:var(--muted); line-height:1.4;">Export-only plain text list separated into <strong>TBR:</strong> and <strong>Finished:</strong> sections.</p>
       <textarea id="exportBox" class="code-box" style="min-height:150px;" readonly></textarea>
       <div class="btn-row">
         <button class="btn btn-sm" id="copyNamesBtn">Copy List</button>
@@ -424,7 +276,6 @@
     </div>
   </div>
 
-  <!-- BOOK MODAL -->
   <div id="bookModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-top">
@@ -458,7 +309,6 @@
       </div>
     </div>
   </div>
-
   <div id="toast" class="toast"></div>
   <script>
     (() => {
@@ -483,29 +333,21 @@
         { label: "Speculative Picks", q: 'subject:"science fiction" OR subject:"fantasy"' }
       ];
       const TOLLS = [
-        "Weird", "Creepy", "WTF", "Unhinged", "Eerie", "Bizarre",
-        "Bleak", "Wrecked", "Haunting", "Hangover", "Comfort", "Cozy",
-        "Cathartic", "Tense", "Twisty", "Unsettling"
+        "Weird", "Creepy", "WTF", "Unhinged", "Eerie", "Bizarre", "Bleak", "Wrecked",
+        "Haunting", "Hangover", "Comfort", "Cozy", "Cathartic", "Tense", "Twisty", "Unsettling"
       ];
-
       const defaultState = () => ({
         theme: "amber", profileName: "", tbr: [], finished: [], friends: [],
         viewModes: { tbr: "grid", finished: "grid" }, lastTrendingIdx: -1, pendingRec: null
       });
-
-      let state = loadState();
-      let activeBook = null;
-      let discoverCache = [];
-      let vibeViewActive = false;
-      let lastSearchState = { label: "Trending", items: [] };
-      let draftTolls = new Set();
+      let state = loadState(), activeBook = null, discoverCache = [], vibeViewActive = false;
+      let lastSearchState = { label: "Trending", items: [] }, draftTolls = new Set();
       const descCache = new Map();
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
-          const parsed = JSON.parse(raw);
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!parsed) return defaultState();
           return {
             ...defaultState(), ...parsed,
             viewModes: { ...defaultState().viewModes, ...(parsed.viewModes || {}) },
@@ -515,173 +357,90 @@
           };
         } catch { return defaultState(); }
       }
-
       function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-
       function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+        const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
       }
-
       function applyTheme(theme) {
-        state.theme = theme;
-        document.body.setAttribute("data-theme", theme);
-        document.querySelectorAll(".theme-btn").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.theme === theme);
-        });
+        state.theme = theme; document.body.setAttribute("data-theme", theme);
+        document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
         saveState();
       }
-
-      function coverUrl(coverId) { return coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : ""; }
-
-      function libraryUrl(book) {
-        const q = encodeURIComponent(`${book.title || ""} ${book.author || ""}`.trim());
-        return `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${q}`;
-      }
-
-      function normalizeBook(raw) {
+      function coverUrl(id) { return id ? `https://covers.openlibrary.org/b/id/${id}-M.jpg` : ""; }
+      function libraryUrl(b) { return `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${encodeURIComponent(`${b.title || ""} ${b.author || ""}`.trim())}`; }
+      function normalizeBook(r) {
         return {
-          id: String(raw.id || raw.key || `${raw.title}-${raw.author || ""}`).replace(/^\/works\//, ""),
-          title: raw.title || "Untitled",
-          author: raw.author || "Unknown Author",
-          coverId: raw.coverId || raw.cover_i || null,
-          subjects: Array.isArray(raw.subjects) ? raw.subjects.slice(0, 6) : [],
-          verdict: raw.verdict || "",
-          tolls: Array.isArray(raw.tolls) ? raw.tolls : [],
-          fromRecBy: raw.fromRecBy || "",
-          description: raw.description || ""
+          id: String(r.id || r.key || `${r.title}-${r.author || ""}`).replace(/^\/works\//, ""),
+          title: r.title || "Untitled", author: r.author || "Unknown Author",
+          coverId: r.coverId || r.cover_i || null, subjects: Array.isArray(r.subjects) ? r.subjects.slice(0, 6) : [],
+          verdict: r.verdict || "", tolls: Array.isArray(r.tolls) ? r.tolls : [], fromRecBy: r.fromRecBy || "", description: r.description || ""
         };
       }
-
-      function isNoiseBook(book) {
-        const s = (book.subjects || []).join(" ").toLowerCase();
-        return !book.coverId || /juvenile|children|textbook|encyclopedia|study guide/.test(s);
-      }
-
-      function extractDescription(data) {
-        const raw = data && (data.description || (Array.isArray(data.excerpts) && data.excerpts[0] && data.excerpts[0].excerpt));
-        if (!raw) return "";
-        const text = typeof raw === "string" ? raw : (raw.value || "");
-        return text.replace(/\[source[^\]]*\]/gi, "").replace(/\s+\n/g, "\n").trim();
-      }
-
-      async function fetchBookDescription(bookId) {
-        const cleanId = String(bookId || "").replace(/^\/works\//, "");
-        if (!cleanId || !cleanId.startsWith("OL")) return "";
-        if (descCache.has(cleanId)) return descCache.get(cleanId);
+      function isNoiseBook(b) { return !b.coverId || /juvenile|children|textbook|encyclopedia|study guide/.test((b.subjects || []).join(" ").toLowerCase()); }
+      async function fetchBookDescription(id) {
+        const cid = String(id || "").replace(/^\/works\//, ""); if (!cid || !cid.startsWith("OL")) return "";
+        if (descCache.has(cid)) return descCache.get(cid);
         try {
-          const res = await fetch(`https://openlibrary.org/works/${cleanId}.json`);
-          if (!res.ok) return "";
-          const data = await res.json();
-          const desc = extractDescription(data);
-          descCache.set(cleanId, desc);
-          return desc;
+          const res = await fetch(`https://openlibrary.org/works/${cid}.json`); if (!res.ok) return "";
+          const d = await res.json();
+          const raw = d && (d.description || (Array.isArray(d.excerpts) && d.excerpts[0] && d.excerpts[0].excerpt));
+          const text = (typeof raw === "string" ? raw : (raw && raw.value) || "").replace(/\[source[^\]]*\]/gi, "").replace(/\s+\n/g, "\n").trim();
+          descCache.set(cid, text); return text;
         } catch { return ""; }
       }
-
-      async function fetchBooks(query, limit = 20) {
-        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=${limit}`);
+      async function fetchBooks(q, limit = 20) {
+        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=${limit}`);
         if (!res.ok) throw new Error("Search failed");
         const data = await res.json();
-        return (data.docs || []).map(doc => normalizeBook({
-          id: doc.key, title: doc.title,
-          author: (doc.author_name && doc.author_name[0]) || "Unknown Author",
-          coverId: doc.cover_i || null, subjects: doc.subject || []
-        }));
+        return (data.docs || []).map(d => normalizeBook({ id: d.key, title: d.title, author: (d.author_name && d.author_name[0]) || "Unknown Author", coverId: d.cover_i || null, subjects: d.subject || [] }));
       }
-
       async function fetchHotDiscover() {
-        const nextIdx = (state.lastTrendingIdx + 1) % TRENDING_ENDPOINTS.length;
-        state.lastTrendingIdx = nextIdx;
-        saveState();
-        const pick = TRENDING_ENDPOINTS[nextIdx];
+        const idx = (state.lastTrendingIdx + 1) % TRENDING_ENDPOINTS.length; state.lastTrendingIdx = idx; saveState();
+        const pick = TRENDING_ENDPOINTS[idx];
         try {
-          const res = await fetch(pick.url);
-          if (!res.ok) throw new Error("trending failed");
-          const data = await res.json();
-          const works = Array.isArray(data.works) ? data.works : [];
-          const mapped = works
-            .map(w => normalizeBook({
-              id: w.key,
-              title: w.title,
-              author: (w.author_name && w.author_name[0]) || "Unknown Author",
-              coverId: w.cover_i || null,
-              subjects: w.subject || []
-            }))
-            .filter(b => !isNoiseBook(b));
+          const res = await fetch(pick.url); if (!res.ok) throw new Error();
+          const works = Array.isArray((await res.json()).works) ? (await fetch(pick.url).then(r => r.json())).works : [];
+          const mapped = works.map(w => normalizeBook({ id: w.key, title: w.title, author: (w.author_name && w.author_name[0]) || "Unknown Author", coverId: w.cover_i || null, subjects: w.subject || [] })).filter(b => !isNoiseBook(b));
           if (mapped.length >= 6) return { label: pick.label, items: mapped.slice(0, 18) };
         } catch {}
-
-        const seed = FICTION_SEEDS[nextIdx % FICTION_SEEDS.length];
-        const items = (await fetchBooks(seed.q, 24)).filter(b => !isNoiseBook(b)).slice(0, 18);
-        return { label: seed.label, items };
+        const seed = FICTION_SEEDS[idx % FICTION_SEEDS.length];
+        return { label: seed.label, items: (await fetchBooks(seed.q, 24)).filter(b => !isNoiseBook(b)).slice(0, 18) };
       }
-
       function buildExportText() {
-        const fmt = (label, list) => !list.length
-          ? `${label}\n- (none)`
-          : `${label}\n` + list.map(b => `- ${b.title}${b.author ? ` — ${b.author}` : ""}`).join("\n");
+        const fmt = (l, list) => !list.length ? `${l}\n- (none)` : `${l}\n` + list.map(b => `- ${b.title}${b.author ? ` — ${b.author}` : ""}`).join("\n");
         return `${fmt("TBR:", state.tbr)}\n\n${fmt("Finished:", state.finished)}`;
       }
-
-      function escapeHtml(str) {
-        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function renderCard(b, opts = {}) {
+        const el = document.createElement("div"); el.className = "book-card";
+        const img = b.coverId ? `<img src="${coverUrl(b.coverId)}" alt="" loading="lazy" draggable="false" />` : `<div class="cover-fallback">${escapeHtml(b.title)}</div>`;
+        const badges = []; if (b.verdict) badges.push(`<span class="mini-badge">${escapeHtml(b.verdict)}</span>`);
+        if (opts.showTolls && b.tolls && b.tolls.length) badges.push(`<span class="mini-badge">${escapeHtml(b.tolls.slice(0, 2).join(" · "))}</span>`);
+        el.innerHTML = `<div class="cover-wrap">${img}</div><div class="card-body"><div class="card-title">${escapeHtml(b.title)}</div><div class="card-author">${escapeHtml(b.author)}</div>${badges.length ? `<div class="badge-row">${badges.join("")}</div>` : ""}</div>`;
+        el.addEventListener("click", () => window.__VB.openBookModal(b, opts.readOnlySource || null)); return el;
       }
-
-      function renderCard(book, opts = {}) {
-        const card = document.createElement("div");
-        card.className = "book-card";
-        const img = book.coverId ? `<img src="${coverUrl(book.coverId)}" alt="" loading="lazy" draggable="false" />` : `<div class="cover-fallback">${escapeHtml(book.title)}</div>`;
-        const badges = [];
-        if (book.verdict) badges.push(`<span class="mini-badge">${escapeHtml(book.verdict)}</span>`);
-        if (opts.showTolls && book.tolls && book.tolls.length) badges.push(`<span class="mini-badge">${escapeHtml(book.tolls.slice(0, 2).join(" · "))}</span>`);
-        card.innerHTML = `<div class="cover-wrap">${img}</div><div class="card-body"><div class="card-title">${escapeHtml(book.title)}</div><div class="card-author">${escapeHtml(book.author)}</div>${badges.length ? `<div class="badge-row">${badges.join("")}</div>` : ""}</div>`;
-        card.addEventListener("click", () => window.__VB.openBookModal(book, opts.readOnlySource || null));
-        return card;
+      function renderSpines(list, src = null) {
+        const w = document.createElement("div"); w.className = "spine-list";
+        list.forEach(b => {
+          const r = document.createElement("div"); r.className = "spine-row";
+          r.innerHTML = `<div class="spine-main"><div class="spine-title">${escapeHtml(b.title)}</div><div class="spine-author">${escapeHtml(b.author)}</div></div><div class="spine-meta">${escapeHtml(b.verdict || (b.tolls && b.tolls[0]) || "")}</div>`;
+          r.addEventListener("click", () => window.__VB.openBookModal(b, src)); w.appendChild(r);
+        }); return w;
       }
-
-      function renderSpines(list, readOnlySource = null) {
-        const wrap = document.createElement("div");
-        wrap.className = "spine-list";
-        list.forEach(book => {
-          const row = document.createElement("div");
-          row.className = "spine-row";
-          const meta = book.verdict || (book.tolls && book.tolls[0]) || "";
-          row.innerHTML = `<div class="spine-main"><div class="spine-title">${escapeHtml(book.title)}</div><div class="spine-author">${escapeHtml(book.author)}</div></div><div class="spine-meta">${escapeHtml(meta)}</div>`;
-          row.addEventListener("click", () => window.__VB.openBookModal(book, readOnlySource));
-          wrap.appendChild(row);
-        });
-        return wrap;
+      function renderShelf(k, cid, cntId, empty) {
+        const list = state[k], c = document.getElementById(cid);
+        document.getElementById(cntId).textContent = `${k === "tbr" ? "My TBR" : "Finished"} (${list.length})`; c.innerHTML = "";
+        if (!list.length) { c.innerHTML = `<div class="empty">${empty}</div>`; return; }
+        if ((state.viewModes[k] || "grid") === "spines") c.appendChild(renderSpines(list));
+        else { const g = document.createElement("div"); g.className = "book-grid"; list.forEach(b => g.appendChild(renderCard(b, { showTolls: k === "finished" }))); c.appendChild(g); }
       }
-
-      function renderShelf(shelfKey, containerId, countId, emptyMsg) {
-        const list = state[shelfKey];
-        const mode = state.viewModes[shelfKey] || "grid";
-        const container = document.getElementById(containerId);
-        document.getElementById(countId).textContent = `${shelfKey === "tbr" ? "My TBR" : "Finished"} (${list.length})`;
-        container.innerHTML = "";
-        if (!list.length) { container.innerHTML = `<div class="empty">${emptyMsg}</div>`; return; }
-        if (mode === "spines") container.appendChild(renderSpines(list));
-        else {
-          const grid = document.createElement("div");
-          grid.className = "book-grid";
-          list.forEach(b => grid.appendChild(renderCard(b, { showTolls: shelfKey === "finished" })));
-          container.appendChild(grid);
-        }
+      function renderDiscover(items, label) {
+        discoverCache = items; document.getElementById("discoverLabel").textContent = label;
+        const g = document.getElementById("discoverGrid"); g.innerHTML = "";
+        if (!items.length) { g.innerHTML = `<div class="empty">No books found.</div>`; return; }
+        items.forEach(b => g.appendChild(renderCard(b)));
       }
-
-      function renderDiscover(items, labelText) {
-        discoverCache = items;
-        document.getElementById("discoverLabel").textContent = labelText;
-        const grid = document.getElementById("discoverGrid");
-        grid.innerHTML = "";
-        if (!items.length) { grid.innerHTML = `<div class="empty">No books found.</div>`; return; }
-        items.forEach(b => grid.appendChild(renderCard(b)));
-      }
-
       window.__VB = {
         get state() { return state; }, get activeBook() { return activeBook; }, setActiveBook(b) { activeBook = b; },
         get draftTolls() { return draftTolls; }, get vibeViewActive() { return vibeViewActive; }, setVibeViewActive(v) { vibeViewActive = v; },
@@ -693,392 +452,208 @@
   </script>
   <script>
     (() => {
-      const VB = window.__VB;
-      const state = VB.state;
-
-      function encodeCode(payload) {
-        const bytes = new TextEncoder().encode(JSON.stringify(payload));
-        let bin = "";
-        bytes.forEach(b => { bin += String.fromCharCode(b); });
+      const VB = window.__VB, state = VB.state;
+      function pushBackLevel(n) { try { if (!history.state || history.state.vbLevel !== n) history.pushState({ vbLevel: n }, ""); } catch {} }
+      function encodeCode(p) {
+        const bytes = new TextEncoder().encode(JSON.stringify(p)); let bin = ""; bytes.forEach(b => { bin += String.fromCharCode(b); });
         return "VB1:" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       }
-
       function decodeCode(code) {
-        const clean = String(code || "").trim();
-        if (!clean.startsWith("VB1:")) throw new Error("Invalid code prefix");
-        let b64 = clean.slice(4).replace(/-/g, "+").replace(/_/g, "/");
-        while (b64.length % 4) b64 += "=";
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const clean = String(code || "").trim(); if (!clean.startsWith("VB1:")) throw new Error();
+        let b64 = clean.slice(4).replace(/-/g, "+").replace(/_/g, "/"); while (b64.length % 4) b64 += "=";
+        const bin = atob(b64), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return JSON.parse(new TextDecoder().decode(bytes));
       }
-
-      function packBook(b, includeMeta = false) {
-        const out = { i: String(b.id || "").replace(/^\/works\//, ""), t: b.title, a: b.author };
-        if (b.coverId) out.c = b.coverId;
-        if (includeMeta) {
-          if (b.verdict) out.v = b.verdict;
-          if (b.tolls && b.tolls.length) out.x = b.tolls.slice(0, 4);
-        }
-        return out;
+      function packBook(b, meta = false) {
+        const o = { i: String(b.id || "").replace(/^\/works\//, ""), t: b.title, a: b.author };
+        if (b.coverId) o.c = b.coverId; if (meta) { if (b.verdict) o.v = b.verdict; if (b.tolls && b.tolls.length) o.x = b.tolls.slice(0, 4); }
+        return o;
       }
-
-      function unpackBook(p) {
-        return VB.normalizeBook({
-          id: p.i || p.id, title: p.t || p.title, author: p.a || p.author,
-          coverId: p.c || p.coverId || null, verdict: p.v || p.verdict || "",
-          tolls: p.x || p.tolls || []
-        });
-      }
-
+      function unpackBook(p) { return VB.normalizeBook({ id: p.i || p.id, title: p.t || p.title, author: p.a || p.author, coverId: p.c || p.coverId || null, verdict: p.v || p.verdict || "", tolls: p.x || p.tolls || [] }); }
       function buildShelfCode() {
         const name = (document.getElementById("myDisplayName").value || state.profileName || "Friend").trim();
-        state.profileName = name;
-        VB.saveState();
+        state.profileName = name; VB.saveState();
         const seen = new Set();
-        const finished = state.finished
-          .filter(b => !seen.has(b.id) && seen.add(b.id))
-          .slice(0, 60)
-          .map(b => packBook(b, true));
-        return encodeCode({ k: "s", n: name, f: finished });
+        return encodeCode({ k: "s", n: name, f: state.finished.filter(b => !seen.has(b.id) && seen.add(b.id)).slice(0, 60).map(b => packBook(b, true)) });
       }
-
-      function buildRecUrl(book) {
-        const from = (state.profileName || "Friend").trim();
-        const code = encodeCode({ k: "r", n: from, b: packBook(book, false) });
-        const url = new URL(window.location.href);
-        url.searchParams.set("rec", code);
-        return url.toString();
+      function buildRecUrl(b) {
+        const u = new URL(window.location.href); u.searchParams.set("rec", encodeCode({ k: "r", n: (state.profileName || "Friend").trim(), b: packBook(b, false) })); return u.toString();
       }
-
       function renderFriends() {
-        const wrap = document.getElementById("friendsList");
-        wrap.innerHTML = "";
-        if (!state.friends.length) { wrap.innerHTML = `<div class="empty">No saved friends yet. Paste a VB1: code above.</div>`; return; }
-        state.friends.forEach((friend, idx) => {
-          const card = document.createElement("div");
-          card.className = "friend-card";
-          card.innerHTML = `<div class="friend-head"><div class="friend-name">${VB.escapeHtml(friend.name)} (${friend.finished.length})</div><button class="btn btn-ghost btn-sm" data-remove-friend="${idx}">Remove</button></div>`;
-          const grid = document.createElement("div");
-          grid.className = "book-grid";
-          friend.finished.forEach(b => grid.appendChild(VB.renderCard(b, { showTolls: true, readOnlySource: friend.name })));
-          card.appendChild(grid);
-          wrap.appendChild(card);
+        const w = document.getElementById("friendsList"); w.innerHTML = "";
+        if (!state.friends.length) { w.innerHTML = `<div class="empty">No saved friends yet. Paste a VB1: code above.</div>`; return; }
+        state.friends.forEach((f, idx) => {
+          const c = document.createElement("div"); c.className = "friend-card";
+          c.innerHTML = `<div class="friend-head"><div class="friend-name">${VB.escapeHtml(f.name)} (${f.finished.length})</div><button class="btn btn-ghost btn-sm" data-rf="${idx}">Remove</button></div>`;
+          const g = document.createElement("div"); g.className = "book-grid"; f.finished.forEach(b => g.appendChild(VB.renderCard(b, { showTolls: true, readOnlySource: f.name })));
+          c.appendChild(g); w.appendChild(c);
         });
-        wrap.querySelectorAll("[data-remove-friend]").forEach(btn => {
-          btn.addEventListener("click", () => { state.friends.splice(Number(btn.dataset.removeFriend), 1); VB.saveState(); renderFriends(); VB.showToast("Friend removed"); });
-        });
+        w.querySelectorAll("[data-rf]").forEach(btn => btn.addEventListener("click", () => { state.friends.splice(Number(btn.dataset.rf), 1); VB.saveState(); renderFriends(); VB.showToast("Friend removed"); }));
       }
-
-      function switchTab(tabName, slidePx = 0) {
-        document.querySelectorAll(".tab-panel").forEach(p => {
-          const isTarget = p.id === `tab-${tabName}`;
-          if (isTarget) p.style.setProperty("--slide-dir", `${slidePx}px`);
-          p.classList.toggle("active", isTarget);
-        });
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-        if (tabName === "tbr") VB.renderShelf("tbr", "tbrContainer", "tbrCount", "Your TBR is empty.");
-        else if (tabName === "finished") VB.renderShelf("finished", "finishedContainer", "finishedCount", "No finished books yet.");
-        else if (tabName === "friends") { document.getElementById("myDisplayName").value = state.profileName || ""; renderFriends(); }
+      function switchTab(tab, slidePx = 0, fromPop = false) {
+        document.querySelectorAll(".tab-panel").forEach(p => { const t = p.id === `tab-${tab}`; if (t) p.style.setProperty("--slide-dir", `${slidePx}px`); p.classList.toggle("active", t); });
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+        if (tab === "tbr") VB.renderShelf("tbr", "tbrContainer", "tbrCount", "Your TBR is empty.");
+        else if (tab === "finished") VB.renderShelf("finished", "finishedContainer", "finishedCount", "No finished books yet.");
+        else if (tab === "friends") { document.getElementById("myDisplayName").value = state.profileName || ""; renderFriends(); }
+        if (!fromPop && tab !== "discover") pushBackLevel("tab-" + tab);
       }
       VB.switchTab = switchTab;
-
-      function openSettingsModal() {
-        document.getElementById("exportBox").value = VB.buildExportText();
-        document.getElementById("settingsModal").classList.add("open");
-      }
+      function openSettingsModal() { document.getElementById("exportBox").value = VB.buildExportText(); document.getElementById("settingsModal").classList.add("open"); pushBackLevel("settings"); }
       function closeSettingsModal() { document.getElementById("settingsModal").classList.remove("open"); }
-
-      function renderTollEditor(selectedList) {
-        VB.draftTolls.clear();
-        (selectedList || []).forEach(t => VB.draftTolls.add(t));
-        const grid = document.getElementById("tollGrid");
-        grid.innerHTML = "";
+      function renderTollEditor(sel) {
+        VB.draftTolls.clear(); (sel || []).forEach(t => VB.draftTolls.add(t));
+        const g = document.getElementById("tollGrid"); g.innerHTML = "";
         VB.TOLLS.forEach(toll => {
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = "toll-chip" + (VB.draftTolls.has(toll) ? " active" : "");
-          chip.textContent = toll;
-          chip.addEventListener("click", () => { if (VB.draftTolls.has(toll)) VB.draftTolls.delete(toll); else VB.draftTolls.add(toll); chip.classList.toggle("active"); });
-          grid.appendChild(chip);
+          const ch = document.createElement("button"); ch.type = "button"; ch.className = "toll-chip" + (VB.draftTolls.has(toll) ? " active" : ""); ch.textContent = toll;
+          ch.addEventListener("click", () => { VB.draftTolls.has(toll) ? VB.draftTolls.delete(toll) : VB.draftTolls.add(toll); ch.classList.toggle("active"); }); g.appendChild(ch);
         });
       }
-
-      function setModalDescriptionText(text) {
-        const descEl = document.getElementById("modalDescription");
-        const toggleBtn = document.getElementById("toggleDescBtn");
-        descEl.classList.remove("expanded");
-        descEl.textContent = text;
-        requestAnimationFrame(() => {
-          const clamped = descEl.scrollHeight > descEl.clientHeight + 2;
-          toggleBtn.style.display = clamped ? "inline-block" : "none";
-          toggleBtn.textContent = "Read more";
-        });
+      function setModalDesc(txt) {
+        const d = document.getElementById("modalDescription"), t = document.getElementById("toggleDescBtn"); d.classList.remove("expanded"); d.textContent = txt;
+        requestAnimationFrame(() => { t.style.display = d.scrollHeight > d.clientHeight + 2 ? "inline-block" : "none"; t.textContent = "Read more"; });
       }
-
-      function openBookModal(book, readOnlySource = null) {
-        const storedFinished = state.finished.find(b => b.id === book.id);
-        const storedTbr = state.tbr.find(b => b.id === book.id);
-        const merged = VB.normalizeBook({ ...book, ...(storedFinished || storedTbr || {}) });
-        VB.setActiveBook(merged);
-        const coverEl = document.getElementById("modalCover");
-        coverEl.src = VB.coverUrl(merged.coverId) || "";
-        coverEl.style.display = merged.coverId ? "block" : "none";
-        document.getElementById("modalTitle").textContent = merged.title;
-        document.getElementById("modalAuthor").textContent = readOnlySource ? `${merged.author} · ${readOnlySource}'s shelf` : merged.author;
-        document.getElementById("modalLibraryLink").href = VB.libraryUrl(merged);
-        document.getElementById("modalTbrBtn").textContent = storedTbr ? "In TBR ✓" : "Save to TBR";
-        document.getElementById("modalFinishBtn").textContent = storedFinished ? "Finished ✓" : "Mark Finished";
-        const editor = document.getElementById("finishedEditor");
-        const bragBtn = document.getElementById("copyBragBtn");
-        if (storedFinished && !readOnlySource) {
-          editor.style.display = "block";
-          document.getElementById("verdictInput").value = storedFinished.verdict || "";
-          renderTollEditor(storedFinished.tolls || []);
-          bragBtn.style.display = storedFinished.fromRecBy ? "inline-block" : "none";
-        } else { editor.style.display = "none"; bragBtn.style.display = "none"; }
-        document.getElementById("bookModal").classList.add("open");
-        const token = (openBookModal._token = (openBookModal._token || 0) + 1);
-        if (merged.description) setModalDescriptionText(merged.description);
-        else {
-          setModalDescriptionText("Loading description...");
-          VB.fetchBookDescription(merged.id).then(desc => { if (openBookModal._token === token) setModalDescriptionText(desc || "No synopsis available on Open Library for this edition."); });
-        }
+      function openBookModal(book, src = null) {
+        const sf = state.finished.find(b => b.id === book.id), st = state.tbr.find(b => b.id === book.id);
+        const m = VB.normalizeBook({ ...book, ...(sf || st || {}) }); VB.setActiveBook(m);
+        const c = document.getElementById("modalCover"); c.src = VB.coverUrl(m.coverId) || ""; c.style.display = m.coverId ? "block" : "none";
+        document.getElementById("modalTitle").textContent = m.title; document.getElementById("modalAuthor").textContent = src ? `${m.author} · ${src}'s shelf` : m.author;
+        document.getElementById("modalLibraryLink").href = VB.libraryUrl(m);
+        document.getElementById("modalTbrBtn").textContent = st ? "In TBR ✓" : "Save to TBR"; document.getElementById("modalFinishBtn").textContent = sf ? "Finished ✓" : "Mark Finished";
+        const ed = document.getElementById("finishedEditor"), bg = document.getElementById("copyBragBtn");
+        if (sf && !src) { ed.style.display = "block"; document.getElementById("verdictInput").value = sf.verdict || ""; renderTollEditor(sf.tolls || []); bg.style.display = sf.fromRecBy ? "inline-block" : "none"; }
+        else { ed.style.display = "none"; bg.style.display = "none"; }
+        document.getElementById("bookModal").classList.add("open"); pushBackLevel("book");
+        const tok = (openBookModal._t = (openBookModal._t || 0) + 1);
+        if (m.description) setModalDesc(m.description);
+        else { setModalDesc("Loading description..."); VB.fetchBookDescription(m.id).then(d => { if (openBookModal._t === tok) setModalDesc(d || "No synopsis available on Open Library."); }); }
       }
       VB.openBookModal = openBookModal;
-
       function closeBookModal() { document.getElementById("bookModal").classList.remove("open"); VB.setActiveBook(null); }
-
       async function loadMoreLikeThis(book) {
         closeBookModal(); switchTab("discover");
-        if (!VB.vibeViewActive) {
-          VB.setLastSearchState({ label: document.getElementById("discoverLabel").textContent, items: VB.discoverCache.slice() });
-          VB.setVibeViewActive(true);
-        }
+        if (!VB.vibeViewActive) { VB.setLastSearchState({ label: document.getElementById("discoverLabel").textContent, items: VB.discoverCache.slice() }); VB.setVibeViewActive(true); pushBackLevel("similar"); }
         document.getElementById("backToSearchBtn").style.display = "inline-block";
-        const seedQuery = (book.subjects && book.subjects[0]) || book.author || book.title;
         VB.renderDiscover([], `Loading similar to "${book.title}"...`);
-        try { VB.renderDiscover((await VB.fetchBooks(seedQuery, 18)).filter(b => b.id !== book.id), `More like "${book.title}"`); }
+        try { VB.renderDiscover((await VB.fetchBooks((book.subjects && book.subjects[0]) || book.author || book.title, 18)).filter(b => b.id !== book.id), `More like "${book.title}"`); }
         catch { VB.renderDiscover([], "Could not load similar books."); }
       }
-
       function restoreSearchView() { VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover(VB.lastSearchState.items || [], VB.lastSearchState.label || "Trending"); }
-
       function checkIncomingRec() {
-        const params = new URLSearchParams(window.location.search);
-        const recParam = params.get("rec");
-        if (recParam) {
-          try {
-            const p = decodeCode(recParam);
-            const rawBook = p && (p.b || p.book);
-            const kind = p && (p.k || p.t);
-            if ((kind === "r" || kind === "rec") && rawBook) {
-              state.pendingRec = { from: p.n || p.from || "A friend", book: unpackBook(rawBook) };
-              VB.saveState();
-            }
-          } catch { VB.showToast("Couldn't read rec link"); }
-          params.delete("rec");
-          window.history.replaceState({ vbRoot: true }, "", `${window.location.pathname}${params.toString() ? "?" + params.toString() : ""}${window.location.hash}`);
+        const params = new URLSearchParams(window.location.search), rp = params.get("rec");
+        if (rp) {
+          try { const p = decodeCode(rp), rb = p && (p.b || p.book), k = p && (p.k || p.t); if ((k === "r" || k === "rec") && rb) { state.pendingRec = { from: p.n || p.from || "A friend", book: unpackBook(rb) }; VB.saveState(); } }
+          catch { VB.showToast("Couldn't read rec link"); }
+          params.delete("rec"); history.replaceState({ vbRoot: true }, "", `${location.pathname}${params.toString() ? "?" + params.toString() : ""}${location.hash}`);
         }
-        const banner = document.getElementById("recBanner");
-        if (state.pendingRec && state.pendingRec.book) {
-          document.getElementById("recBannerTitle").textContent = `Rec from ${state.pendingRec.from}`;
-          document.getElementById("recBannerText").textContent = `"${state.pendingRec.book.title}" by ${state.pendingRec.book.author}`;
-          banner.classList.add("open");
-        } else banner.classList.remove("open");
+        const b = document.getElementById("recBanner");
+        if (state.pendingRec && state.pendingRec.book) { document.getElementById("recBannerTitle").textContent = `Rec from ${state.pendingRec.from}`; document.getElementById("recBannerText").textContent = `"${state.pendingRec.book.title}" by ${state.pendingRec.book.author}`; b.classList.add("open"); }
+        else b.classList.remove("open");
       }
-
-      document.querySelectorAll(".theme-btn").forEach(btn => btn.addEventListener("click", () => VB.applyTheme(btn.dataset.theme)));
-      document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-      document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
-      document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
-      document.getElementById("settingsModal").addEventListener("click", e => { if (e.target.id === "settingsModal") closeSettingsModal(); });
+      window.__VB_FINAL = { closeBookModal, closeSettingsModal, restoreSearchView, checkIncomingRec, openSettingsModal, buildShelfCode, buildRecUrl, decodeCode, unpackBook, renderFriends, loadMoreLikeThis };
+    })();
+  </script>
+  <script>
+    (() => {
+      const VB = window.__VB, FIN = window.__VB_FINAL, state = VB.state;
+      document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => VB.applyTheme(b.dataset.theme)));
+      document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => VB.switchTab(b.dataset.tab)));
+      document.getElementById("openSettingsBtn").addEventListener("click", FIN.openSettingsModal);
+      document.getElementById("closeSettingsBtn").addEventListener("click", FIN.closeSettingsModal);
+      document.getElementById("settingsModal").addEventListener("click", e => { if (e.target.id === "settingsModal") FIN.closeSettingsModal(); });
       document.getElementById("toggleDescBtn").addEventListener("click", () => { const d = document.getElementById("modalDescription"); document.getElementById("toggleDescBtn").textContent = d.classList.toggle("expanded") ? "Show less" : "Read more"; });
-
-      document.querySelectorAll(".view-toggle").forEach(toggle => {
-        const shelf = toggle.dataset.shelf;
-        toggle.querySelectorAll("button").forEach(b => {
-          b.classList.toggle("active", b.dataset.mode === (state.viewModes[shelf] || "grid"));
+      document.querySelectorAll(".view-toggle").forEach(tg => {
+        const s = tg.dataset.shelf;
+        tg.querySelectorAll("button").forEach(b => {
+          b.classList.toggle("active", b.dataset.mode === (state.viewModes[s] || "grid"));
           b.addEventListener("click", () => {
-            state.viewModes[shelf] = b.dataset.mode; VB.saveState();
-            toggle.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
-            if (shelf === "tbr") VB.renderShelf("tbr", "tbrContainer", "tbrCount", "Your TBR is empty.");
-            if (shelf === "finished") VB.renderShelf("finished", "finishedContainer", "finishedCount", "No finished books yet.");
+            state.viewModes[s] = b.dataset.mode; VB.saveState(); tg.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+            if (s === "tbr") VB.renderShelf("tbr", "tbrContainer", "tbrCount", "Your TBR is empty.");
+            if (s === "finished") VB.renderShelf("finished", "finishedContainer", "finishedCount", "No finished books yet.");
           });
         });
       });
-
-      const chipsWrap = document.getElementById("moodChips");
+      const cw = document.getElementById("moodChips");
       VB.MOODS.forEach(m => {
-        const chip = document.createElement("button"); chip.type = "button"; chip.className = "chip"; chip.textContent = m.label;
-        chip.addEventListener("click", async () => {
-          document.querySelectorAll("#moodChips .chip").forEach(c => c.classList.remove("active")); chip.classList.add("active");
-          VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none";
-          VB.renderDiscover([], `Loading ${m.label}...`);
-          try {
-            if (m.kind === "trending") {
-              const hot = await VB.fetchHotDiscover();
-              VB.renderDiscover(hot.items, hot.label);
-            } else {
-              const items = (await VB.fetchBooks(m.query, 24)).filter(b => b.coverId);
-              VB.renderDiscover(items.slice(0, 18), m.label);
-            }
-          } catch { VB.renderDiscover([], "Could not load feed."); }
-        });
-        chipsWrap.appendChild(chip);
+        const ch = document.createElement("button"); ch.type = "button"; ch.className = "chip"; ch.textContent = m.label;
+        ch.addEventListener("click", async () => {
+          document.querySelectorAll("#moodChips .chip").forEach(c => c.classList.remove("active")); ch.classList.add("active");
+          VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover([], `Loading ${m.label}...`);
+          try { if (m.kind === "trending") { const h = await VB.fetchHotDiscover(); VB.renderDiscover(h.items, h.label); } else VB.renderDiscover((await VB.fetchBooks(m.query, 24)).filter(b => b.coverId).slice(0, 18), m.label); }
+          catch { VB.renderDiscover([], "Could not load feed."); }
+        }); cw.appendChild(ch);
       });
-
       document.getElementById("searchForm").addEventListener("submit", async e => {
         e.preventDefault(); const q = document.getElementById("searchInput").value.trim(); if (!q) return;
-        VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none";
-        VB.renderDiscover([], `Searching "${q}"...`);
+        VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover([], `Searching "${q}"...`);
         try { VB.renderDiscover(await VB.fetchBooks(q, 18), `Results for "${q}"`); } catch { VB.renderDiscover([], "Search failed."); }
       });
-
-      document.getElementById("backToSearchBtn").addEventListener("click", () => restoreSearchView());
-      document.getElementById("copyNamesBtn").addEventListener("click", async () => { const t = VB.buildExportText(); document.getElementById("exportBox").value = t; try { await navigator.clipboard.writeText(t); VB.showToast("Copied TBR & Finished list"); } catch { VB.showToast("Ready to copy"); } });
+      document.getElementById("backToSearchBtn").addEventListener("click", FIN.restoreSearchView);
+      document.getElementById("copyNamesBtn").addEventListener("click", async () => { const t = VB.buildExportText(); document.getElementById("exportBox").value = t; try { await navigator.clipboard.writeText(t); VB.showToast("Copied list"); } catch {} });
       document.getElementById("shareNamesBtn").addEventListener("click", async () => {
         const t = VB.buildExportText(); document.getElementById("exportBox").value = t;
         if (navigator.share) { try { await navigator.share({ title: "My VibeBound Book List", text: t }); return; } catch {} }
         try { await navigator.clipboard.writeText(t); VB.showToast("Copied list"); } catch {}
       });
-
       document.getElementById("shareShelfCodeBtn").addEventListener("click", async () => {
-        const c = buildShelfCode();
-        document.getElementById("myShelfCodeBox").value = c;
-        const name = (state.profileName || "My").trim();
-        if (navigator.share) { try { await navigator.share({ title: `${name}'s VibeBound Shelf`, text: c }); return; } catch {} }
-        try { await navigator.clipboard.writeText(c); VB.showToast("Shelf code copied"); } catch { VB.showToast("Code generated"); }
+        const c = FIN.buildShelfCode(); document.getElementById("myShelfCodeBox").value = c;
+        if (navigator.share) { try { await navigator.share({ title: `${(state.profileName || "My").trim()}'s VibeBound Shelf`, text: c }); return; } catch {} }
+        try { await navigator.clipboard.writeText(c); VB.showToast("Shelf code copied"); } catch {}
       });
-      document.getElementById("copyShelfCodeBtn").addEventListener("click", async () => {
-        const c = buildShelfCode(); document.getElementById("myShelfCodeBox").value = c;
-        try { await navigator.clipboard.writeText(c); VB.showToast("Shelf code copied"); } catch { VB.showToast("Code generated"); }
-      });
-
+      document.getElementById("copyShelfCodeBtn").addEventListener("click", async () => { const c = FIN.buildShelfCode(); document.getElementById("myShelfCodeBox").value = c; try { await navigator.clipboard.writeText(c); VB.showToast("Shelf code copied"); } catch {} });
       document.getElementById("saveFriendBtn").addEventListener("click", () => {
         try {
-          const p = decodeCode(document.getElementById("friendCodeInput").value.trim());
-          const kind = p && (p.k || p.t);
-          const list = p && (p.f || p.finished);
-          if ((kind !== "s" && kind !== "shelf") || !Array.isArray(list)) throw new Error();
-          const name = (p.n || p.name || "Friend").trim();
-          const entry = { name, finished: list.map(unpackBook) };
+          const p = FIN.decodeCode(document.getElementById("friendCodeInput").value.trim()), k = p && (p.k || p.t), list = p && (p.f || p.finished);
+          if ((k !== "s" && k !== "shelf") || !Array.isArray(list)) throw new Error();
+          const name = (p.n || p.name || "Friend").trim(), entry = { name, finished: list.map(FIN.unpackBook) };
           const i = state.friends.findIndex(f => f.name.toLowerCase() === name.toLowerCase());
           if (i >= 0) state.friends[i] = entry; else state.friends.push(entry);
-          VB.saveState(); document.getElementById("friendCodeInput").value = ""; renderFriends(); VB.showToast(`Saved ${name}'s shelf`);
+          VB.saveState(); document.getElementById("friendCodeInput").value = ""; FIN.renderFriends(); VB.showToast(`Saved ${name}'s shelf`);
         } catch { VB.showToast("Invalid VB1: shelf code"); }
       });
-
-      document.getElementById("recViewBtn").addEventListener("click", () => {
-        if (!state.pendingRec || !state.pendingRec.book) return;
-        const { from, book } = state.pendingRec;
-        openBookModal({ ...book, fromRecBy: from });
-      });
+      document.getElementById("recViewBtn").addEventListener("click", () => { if (state.pendingRec && state.pendingRec.book) VB.openBookModal({ ...state.pendingRec.book, fromRecBy: state.pendingRec.from }); });
       document.getElementById("recAcceptBtn").addEventListener("click", () => { if (!state.pendingRec) return; const { from, book } = state.pendingRec; if (!state.tbr.some(b => b.id === book.id) && !state.finished.some(b => b.id === book.id)) state.tbr.unshift({ ...book, fromRecBy: from }); state.pendingRec = null; VB.saveState(); document.getElementById("recBanner").classList.remove("open"); VB.showToast("Added rec to TBR"); });
       document.getElementById("recDismissBtn").addEventListener("click", () => { state.pendingRec = null; VB.saveState(); document.getElementById("recBanner").classList.remove("open"); });
-      document.getElementById("modalCloseBtn").addEventListener("click", closeBookModal);
-      document.getElementById("bookModal").addEventListener("click", e => { if (e.target.id === "bookModal") closeBookModal(); });
+      document.getElementById("modalCloseBtn").addEventListener("click", FIN.closeBookModal);
+      document.getElementById("bookModal").addEventListener("click", e => { if (e.target.id === "bookModal") FIN.closeBookModal(); });
+      document.getElementById("modalTbrBtn").addEventListener("click", () => { const b = VB.activeBook; if (!b) return; const i = state.tbr.findIndex(x => x.id === b.id); i >= 0 ? (state.tbr.splice(i, 1), VB.showToast("Removed from TBR")) : (state.tbr.unshift(b), VB.showToast("Saved to TBR")); VB.saveState(); VB.openBookModal(b); });
+      document.getElementById("modalFinishBtn").addEventListener("click", () => { const b = VB.activeBook; if (!b) return; const i = state.tbr.findIndex(x => x.id === b.id), rb = i >= 0 ? state.tbr[i].fromRecBy : b.fromRecBy; if (i >= 0) state.tbr.splice(i, 1); if (!state.finished.some(x => x.id === b.id)) state.finished.unshift({ ...b, fromRecBy: rb || "" }); VB.saveState(); VB.showToast("Marked Finished"); VB.openBookModal(b); });
+      document.getElementById("saveFinishedMetaBtn").addEventListener("click", () => { const b = VB.activeBook; if (!b) return; const v = document.getElementById("verdictInput").value.trim().split(/\s+/).slice(0, 2).join(" "), i = state.finished.findIndex(x => x.id === b.id); if (i >= 0) { state.finished[i] = { ...state.finished[i], verdict: v, tolls: Array.from(VB.draftTolls) }; VB.saveState(); VB.showToast("Saved verdict & tolls"); } });
+      document.getElementById("copyBragBtn").addEventListener("click", async () => { const b = VB.activeBook, s = b && state.finished.find(x => x.id === b.id); if (!s) return; const line = `Finished "${s.title}" from ${s.fromRecBy || "your rec"}${s.verdict ? ` — ${s.verdict}` : ""}${s.tolls && s.tolls.length ? ` (${s.tolls.slice(0, 3).join(", ")})` : ""}`; try { await navigator.clipboard.writeText(line); VB.showToast("Brag line copied"); } catch { VB.showToast(line); } });
+      document.getElementById("modalMoreLikeBtn").addEventListener("click", () => { if (VB.activeBook) FIN.loadMoreLikeThis(VB.activeBook); });
+      document.getElementById("modalSendRecBtn").addEventListener("click", async () => { const b = VB.activeBook; if (!b) return; const url = FIN.buildRecUrl(b); if (navigator.share) { try { await navigator.share({ title: `Rec: ${b.title}`, url }); return; } catch {} } try { await navigator.clipboard.writeText(url); VB.showToast("Rec link copied"); } catch {} });
 
-      document.getElementById("modalTbrBtn").addEventListener("click", () => { const b = VB.activeBook; if (!b) return; const i = state.tbr.findIndex(x => x.id === b.id); if (i >= 0) { state.tbr.splice(i, 1); VB.showToast("Removed from TBR"); } else { state.tbr.unshift(b); VB.showToast("Saved to TBR"); } VB.saveState(); openBookModal(b); });
-      document.getElementById("modalFinishBtn").addEventListener("click", () => { const b = VB.activeBook; if (!b) return; const i = state.tbr.findIndex(x => x.id === b.id); const recBy = i >= 0 ? state.tbr[i].fromRecBy : b.fromRecBy; if (i >= 0) state.tbr.splice(i, 1); if (!state.finished.some(x => x.id === b.id)) state.finished.unshift({ ...b, fromRecBy: recBy || "" }); VB.saveState(); VB.showToast("Marked Finished"); openBookModal(b); });
-      document.getElementById("saveFinishedMetaBtn").addEventListener("click", () => { const b = VB.activeBook; if (!b) return; const verdict = document.getElementById("verdictInput").value.trim().split(/\s+/).slice(0, 2).join(" "); const i = state.finished.findIndex(x => x.id === b.id); if (i >= 0) { state.finished[i] = { ...state.finished[i], verdict, tolls: Array.from(VB.draftTolls) }; VB.saveState(); VB.showToast("Saved verdict & tolls"); } });
-
-      document.getElementById("copyBragBtn").addEventListener("click", async () => {
-        const b = VB.activeBook; const s = b && state.finished.find(x => x.id === b.id); if (!s) return;
-        const parts = [`Finished "${s.title}" from ${s.fromRecBy || "your rec"}`];
-        if (s.verdict) parts.push(`— ${s.verdict}`);
-        if (s.tolls && s.tolls.length) parts.push(`(${s.tolls.slice(0, 3).join(", ")})`);
-        const line = parts.join(" ");
-        try { await navigator.clipboard.writeText(line); VB.showToast("Brag line copied"); } catch { VB.showToast(line); }
-      });
-
-      document.getElementById("modalMoreLikeBtn").addEventListener("click", () => { if (VB.activeBook) loadMoreLikeThis(VB.activeBook); });
-      document.getElementById("modalSendRecBtn").addEventListener("click", async () => {
-        const b = VB.activeBook; if (!b) return;
-        const url = buildRecUrl(b);
-        if (navigator.share) { try { await navigator.share({ title: `Rec: ${b.title}`, url }); return; } catch {} }
-        try { await navigator.clipboard.writeText(url); VB.showToast("Rec link copied"); } catch { VB.showToast("Couldn't copy link"); }
-      });
-
-      window.__VB_FINAL = { closeBookModal, closeSettingsModal, restoreSearchView, checkIncomingRec };
-    })();
-  </script>
-  <script>
-    (() => {
-      const VB = window.__VB;
-      const FIN = window.__VB_FINAL;
-      const state = VB.state;
-
-      const TAB_ORDER = ["discover", "tbr", "finished", "friends"];
-      let swipe = null;
-
-      document.addEventListener("touchstart", e => {
-        if (e.touches.length !== 1) return;
-        if (document.querySelector(".modal-backdrop.open")) return;
-        if (e.target.closest("input, textarea, .chip-row, .view-toggle, .bottom-nav")) return;
-        const t = e.touches[0];
-        swipe = { x: t.clientX, y: t.clientY, locked: null };
-      }, { passive: true });
-
+      const TAB_ORDER = ["discover", "tbr", "finished", "friends"]; let swipe = null;
+      document.addEventListener("touchstart", e => { if (e.touches.length !== 1 || document.querySelector(".modal-backdrop.open") || e.target.closest("input, textarea, .chip-row, .view-toggle, .bottom-nav")) return; swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, locked: null }; }, { passive: true });
       document.addEventListener("touchmove", e => {
-        if (!swipe || !e.touches.length) return;
-        const t = e.touches[0];
-        const dx = t.clientX - swipe.x;
-        const dy = t.clientY - swipe.y;
-        if (swipe.locked === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
-          swipe.locked = Math.abs(dx) > Math.abs(dy) * 1.1 ? "h" : "v";
-        }
+        if (!swipe || !e.touches.length) return; const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+        if (swipe.locked === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) swipe.locked = Math.abs(dx) > Math.abs(dy) * 1.1 ? "h" : "v";
         if (swipe.locked === "h" && Math.abs(dx) >= 42) {
-          const activeBtn = document.querySelector(".nav-btn.active");
-          const idx = TAB_ORDER.indexOf(activeBtn ? activeBtn.dataset.tab : "discover");
-          const nextIdx = dx < 0 ? Math.min(TAB_ORDER.length - 1, idx + 1) : Math.max(0, idx - 1);
-          swipe = null;
-          if (nextIdx !== idx && typeof VB.switchTab === "function") {
-            VB.switchTab(TAB_ORDER[nextIdx], dx < 0 ? 28 : -28);
-          }
+          const btn = document.querySelector(".nav-btn.active"), idx = TAB_ORDER.indexOf(btn ? btn.dataset.tab : "discover");
+          const nextIdx = dx < 0 ? Math.min(TAB_ORDER.length - 1, idx + 1) : Math.max(0, idx - 1); swipe = null;
+          if (nextIdx !== idx) VB.switchTab(TAB_ORDER[nextIdx], dx < 0 ? 28 : -28);
         }
       }, { passive: true });
-
       document.addEventListener("touchend", () => { swipe = null; }, { passive: true });
       document.addEventListener("touchcancel", () => { swipe = null; }, { passive: true });
 
-      // Two-entry history buffer so Android PWA back-swipes stay inside the app
-      let swallowingBack = false;
-      function armBackGuard() {
-        if (!window.history.state || !window.history.state.vbGuard) {
-          window.history.replaceState({ vbRoot: true }, "");
-          window.history.pushState({ vbGuard: true }, "");
-        }
-      }
-      function rearm() {
-        swallowingBack = true;
-        window.history.pushState({ vbGuard: true }, "");
-        setTimeout(() => { swallowingBack = false; }, 120);
-      }
-      armBackGuard();
-
+      let backArmed = false;
+      document.addEventListener("pointerdown", () => { if (backArmed) return; backArmed = true; try { if (!history.state || !history.state.vbRoot) { history.replaceState({ vbRoot: true }, ""); history.pushState({ vbGuard: true }, ""); } } catch {} }, { passive: true, once: true });
       window.addEventListener("popstate", () => {
-        if (swallowingBack) { swallowingBack = false; return; }
-        if (document.getElementById("settingsModal").classList.contains("open")) { FIN.closeSettingsModal(); rearm(); return; }
-        if (document.getElementById("bookModal").classList.contains("open")) { FIN.closeBookModal(); rearm(); return; }
-        if (VB.vibeViewActive) { FIN.restoreSearchView(); rearm(); return; }
-        rearm();
-        VB.showToast("Swipe again to exit");
+        if (document.getElementById("settingsModal").classList.contains("open")) { FIN.closeSettingsModal(); return; }
+        if (document.getElementById("bookModal").classList.contains("open")) { FIN.closeBookModal(); return; }
+        if (VB.vibeViewActive) { FIN.restoreSearchView(); return; }
+        const btn = document.querySelector(".nav-btn.active");
+        if ((btn ? btn.dataset.tab : "discover") !== "discover") { VB.switchTab("discover", -28, true); return; }
+        try { history.pushState({ vbGuard: true }, ""); } catch {} VB.showToast("Press back again to exit");
       });
 
-      VB.applyTheme(state.theme || "amber");
-      FIN.checkIncomingRec();
+      VB.applyTheme(state.theme || "amber"); FIN.checkIncomingRec();
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-
       (async () => {
         VB.renderDiscover([], "Loading trending picks...");
-        try {
-          const hot = await VB.fetchHotDiscover();
-          VB.renderDiscover(hot.items, hot.label);
-        } catch {
-          VB.renderDiscover([], "Could not load Discover feed.");
-        }
+        try { const h = await VB.fetchHotDiscover(); VB.renderDiscover(h.items, h.label); }
+        catch { VB.renderDiscover([], "Could not load Discover feed."); }
       })();
     })();
   </script>
