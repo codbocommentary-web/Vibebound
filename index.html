@@ -116,18 +116,19 @@
       <div class="chip-row" id="moodChips"></div>
       <div id="myVibeBuilder" class="vibe-builder">
         <h3>My Vibe</h3>
-        <p>Pick your own tags to start—then let it adapt from your Finished and DNF shelves.</p>
+        <p>Pick a few genres you're into—once you curate, this panel tucks away.</p>
         <div id="myVibeTags" class="toll-grid"></div>
         <div id="myVibeMeta" class="vibe-meta"></div>
         <div class="btn-row">
           <button type="button" class="btn btn-sm" id="runMyVibeBtn">Curate My Vibe</button>
           <button type="button" class="btn btn-ghost btn-sm" id="clearMyVibeBtn">Clear</button>
-          <label class="toggle-inline"><input type="checkbox" id="myVibeAutoToggle" checked /> Auto-curate from shelves</label>
+          <label class="toggle-inline"><input type="checkbox" id="myVibeAutoToggle" checked /> Blend my shelves</label>
         </div>
       </div>
       <div class="section-bar">
         <div class="section-title" id="discoverLabel">Trending</div>
         <div class="section-controls">
+          <button type="button" class="btn btn-ghost btn-sm" id="editVibeBtn" style="display:none;">Edit Vibe</button>
           <button type="button" class="btn btn-ghost btn-sm" id="openManualAddBtn">+ Add</button>
           <button type="button" class="btn btn-ghost btn-sm" id="backToSearchBtn" style="display:none;">Back to Feed</button>
         </div>
@@ -241,27 +242,26 @@
       ];
       const HEAVY = new Set(["Bleak","Wrecked","Haunting","Unhinged","Hangover"]);
       const curYear = new Date().getFullYear();
-      const VIBE_STARTERS = ["Dark","Thriller","Twisty","Murder","Unhinged","Haunting","Cozy"];
-      const VIBE_QUERIES = {
-        Unhinged:'subject:"psychological thrillers" (obsession OR serial OR stalker OR hostage OR kidnap) -criticism -history',
-        Dark:'subject:"horror fiction" (noir OR revenge OR bleak OR murder) -essays -poetry',
-        Thriller:'subject:"suspense fiction" (mystery OR conspiracy OR thriller) -study',
-        Twisty:'subject:"mystery and detective stories" (twist OR psychological OR crime) -guide',
-        Murder:'subject:"detective and mystery stories" (murder OR forensic OR killer) -biography',
-        Haunting:'subject:"ghost stories" OR subject:"gothic fiction" -criticism -victorian',
-        Cozy:'subject:"cozy mysteries" OR (subject:"mystery" AND village) -textbook'
+      const GENRE_QUERIES = {
+        Fiction:'subject:"fiction" -juvenile -children',
+        Thrillers:'subject:"thrillers" -juvenile -children',
+        Horror:'subject:"horror" -juvenile -children',
+        "Sci-Fi":'subject:"science fiction" -juvenile -children',
+        Fantasy:'subject:"fantasy" -juvenile -children',
+        Mystery:'subject:"mystery" -juvenile -children',
+        Romance:'subject:"romance" -juvenile -children',
+        Historical:'subject:"historical fiction" -juvenile -children',
+        Memoir:'subject:"biography" OR subject:"memoirs" -textbook',
+        Adventure:'subject:"adventure stories" -juvenile -children',
+        Cozy:'subject:"cozy mysteries" -textbook',
+        Humor:'subject:"humor" -textbook'
       };
+      const VIBE_STARTERS = Object.keys(GENRE_QUERIES);
       const MOODS = [
         { label:"My Vibe", kind:"myvibe" },
         { label:"Hot Now", kind:"trending" },
         { label:`New ${curYear - 1}-${String(curYear).slice(-2)}`, query:`first_publish_year:[${curYear - 1} TO ${curYear}] subject:fiction -juvenile -children` },
-        { label:"Unhinged", query:VIBE_QUERIES.Unhinged },
-        { label:"Dark", query:VIBE_QUERIES.Dark },
-        { label:"Thriller", query:VIBE_QUERIES.Thriller },
-        { label:"Twisty", query:VIBE_QUERIES.Twisty },
-        { label:"Murder", query:VIBE_QUERIES.Murder },
-        { label:"Haunting", query:VIBE_QUERIES.Haunting },
-        { label:"Cozy", query:VIBE_QUERIES.Cozy }
+        ...VIBE_STARTERS.map(g => ({ label:g, query:GENRE_QUERIES[g] }))
       ];
       const TRENDING = [
         { label:"Trending Today", url:"https://openlibrary.org/trending/daily.json?limit=24" },
@@ -289,27 +289,19 @@
       const isNoise = b => !b.coverId || /juvenile|children|textbook|encyclopedia|study guide|diary of a wimpy kid/.test(`${(b.subjects||[]).join(" ")} ${b.title}`.toLowerCase()) || JUNK_RE.test(`${b.title} ${b.author}`);
 
       function buildMyVibePlan() {
-        const tags = (state.vibeTags || []).filter(t => VIBE_QUERIES[t]);
+        const tags = (state.vibeTags || []).filter(t => GENRE_QUERIES[t]);
         if (!tags.length) return null;
-        const parts = tags.map(t => `(${VIBE_QUERIES[t]})`);
+        const parts = tags.map(t => `(${GENRE_QUERIES[t]})`);
         const signals = [];
         if (state.vibeAuto) {
-          const counts = new Map();
-          state.finished.forEach(b => (b.tolls || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
-          const topTolls = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => t);
-          if (topTolls.length) signals.push(`tolls: ${topTolls.join(", ")}`);
           const authors = [...new Set(state.finished.map(b => b.author).filter(a => a && a !== "Unknown Author"))].slice(0, 2);
-          if (authors.length) {
-            parts.push(authors.map(a => `author:"${a}"`).join(" OR "));
-            signals.push(`read: ${authors.join(", ")}`);
-          }
+          if (authors.length) { parts.push(authors.map(a => `author:"${a}"`).join(" OR ")); signals.push(`read: ${authors.join(", ")}`); }
         }
-        const dnfSet = new Set((state.dnf || []).map(b => (b.title || "").toLowerCase()));
         return {
           query: parts.join(" OR "),
-          label: `My Vibe · ${tags.join(" + ")}`,
-          meta: signals.length ? `Tags: ${tags.join(", ")} · Adapted from ${signals.join(" · ")}` : `Tags only: ${tags.join(", ")}`,
-          dnfSet,
+          label: `My Vibe · ${tags.join(", ")}`,
+          meta: signals.length ? `Genres: ${tags.join(", ")} · Blended with ${signals.join(", ")}` : `Genres: ${tags.join(", ")}`,
+          dnfSet: new Set((state.dnf || []).map(b => (b.title || "").toLowerCase())),
           ownedSet: new Set([...state.finished, ...state.tbr].map(b => b.id))
         };
       }
@@ -476,29 +468,33 @@
       document.getElementById("backToSearchBtn").onclick=()=>{ VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.renderDiscover(VB.lastSearch.items||[],VB.lastSearch.label||"Trending",VB.paging.hasMore); };
       document.getElementById("cleanserBtn").onclick=async()=>{ NAV.closeAll(); VB.switchTab("discover"); const q='subject:"cozy mysteries" -textbook'; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:24,hasMore:true,label:"Palate Cleanser · Cozy"}); VB.renderDiscover([],"Loading...",false); try{const items=await VB.fetchBooks(q,24,1);VB.renderDiscover(items,"Palate Cleanser · Cozy",items.length>=10);}catch{VB.renderDiscover([],"Could not load.",false);} };
 
+      const vbPanel=document.getElementById("myVibeBuilder"), editVibeBtn=document.getElementById("editVibeBtn");
       function syncMyVibeUi(){
         const tags=new Set(VB.state.vibeTags||[]), box=document.getElementById("myVibeTags"); box.innerHTML="";
         VB.VIBE_STARTERS.forEach(t=>{ const btn=document.createElement("button"); btn.type="button"; btn.className="toll-chip"+(tags.has(t)?" active":""); btn.textContent=t; btn.onclick=()=>{ tags.has(t)?tags.delete(t):tags.add(t); VB.state.vibeTags=[...tags]; VB.save(); syncMyVibeUi(); }; box.appendChild(btn); });
         document.getElementById("myVibeAutoToggle").checked=VB.state.vibeAuto!==false;
         const plan=VB.buildMyVibePlan();
-        document.getElementById("myVibeMeta").textContent=plan?plan.meta:"No tags picked yet — tap 1 or more above.";
+        document.getElementById("myVibeMeta").textContent=plan?plan.meta:"Pick 1 or more genres above to curate your feed.";
       }
       async function runMyVibe(quietEmpty=false){
         const plan=VB.buildMyVibePlan();
         syncMyVibeUi();
-        if(!plan){ VB.renderDiscover([],"My Vibe",false); if(!quietEmpty) VB.toast("Pick at least one vibe tag"); return; }
+        if(!plan){ vbPanel.classList.add("open"); editVibeBtn.style.display="none"; VB.renderDiscover([],"My Vibe",false); if(!quietEmpty) VB.toast("Pick at least one genre"); return; }
+        vbPanel.classList.remove("open");
+        editVibeBtn.style.display="inline-block";
         VB.setPaging({mode:"myvibe",query:plan.query,url:"",page:1,limit:24,hasMore:true,label:plan.label});
         VB.renderDiscover([],"Curating My Vibe...",false);
         try{ const raw=await VB.fetchBooks(plan.query,24,1); const items=VB.rankForMyVibe(raw,plan); VB.renderDiscover(items,plan.label,items.length>=10); }
         catch{ VB.renderDiscover([],"Could not curate My Vibe.",false); }
       }
+      editVibeBtn.onclick=()=>{ vbPanel.classList.toggle("open"); syncMyVibeUi(); };
       document.getElementById("myVibeAutoToggle").onchange=e=>{ VB.state.vibeAuto=e.target.checked; VB.save(); syncMyVibeUi(); };
-      document.getElementById("clearMyVibeBtn").onclick=()=>{ VB.state.vibeTags=[]; VB.save(); syncMyVibeUi(); VB.renderDiscover([],"My Vibe",false); };
+      document.getElementById("clearMyVibeBtn").onclick=()=>{ VB.state.vibeTags=[]; VB.save(); editVibeBtn.style.display="none"; vbPanel.classList.add("open"); syncMyVibeUi(); VB.renderDiscover([],"My Vibe",false); };
       document.getElementById("runMyVibeBtn").onclick=()=>runMyVibe(false);
 
-      const cw=document.getElementById("moodChips"), vbPanel=document.getElementById("myVibeBuilder");
-      VB.MOODS.forEach(m=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=m.label; c.onclick=async()=>{ document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.remove("active")); c.classList.add("active"); VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; if(m.kind==="myvibe"){ vbPanel.classList.add("open"); await runMyVibe(true); return; } vbPanel.classList.remove("open"); VB.renderDiscover([],"Loading...",false); try{ if(m.kind==="trending"){const h=await VB.fetchHot(1);VB.renderDiscover(h.items,h.label,h.hasMore);}else{VB.setPaging({mode:"search",query:m.query,url:"",page:1,limit:24,hasMore:true,label:m.label});const items=await VB.fetchBooks(m.query,24,1);VB.renderDiscover(items,m.label,items.length>=10);} }catch{VB.renderDiscover([],"Could not load.",false);} }; cw.appendChild(c); });
-      document.getElementById("searchForm").onsubmit=async e=>{ e.preventDefault(); const q=document.getElementById("searchInput").value.trim(); if(!q)return; vbPanel.classList.remove("open"); VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:20,hasMore:true,label:`Results for "${q}"`}); VB.renderDiscover([],"Searching...",false); try{const items=await VB.fetchBooks(q,20,1);VB.renderDiscover(items,`Results for "${q}"`,items.length>=10);}catch{VB.renderDiscover([],"Search failed.",false);} };
+      const cw=document.getElementById("moodChips");
+      VB.MOODS.forEach(m=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=m.label; c.onclick=async()=>{ document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.remove("active")); c.classList.add("active"); VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; if(m.kind==="myvibe"){ await runMyVibe(true); return; } vbPanel.classList.remove("open"); editVibeBtn.style.display="none"; VB.renderDiscover([],"Loading...",false); try{ if(m.kind==="trending"){const h=await VB.fetchHot(1);VB.renderDiscover(h.items,h.label,h.hasMore);}else{VB.setPaging({mode:"search",query:m.query,url:"",page:1,limit:24,hasMore:true,label:m.label});const items=await VB.fetchBooks(m.query,24,1);VB.renderDiscover(items,m.label,items.length>=10);} }catch{VB.renderDiscover([],"Could not load.",false);} }; cw.appendChild(c); });
+      document.getElementById("searchForm").onsubmit=async e=>{ e.preventDefault(); const q=document.getElementById("searchInput").value.trim(); if(!q)return; vbPanel.classList.remove("open"); editVibeBtn.style.display="none"; VB.setVibeView(false); document.getElementById("backToSearchBtn").style.display="none"; VB.setPaging({mode:"search",query:q,url:"",page:1,limit:20,hasMore:true,label:`Results for "${q}"`}); VB.renderDiscover([],"Searching...",false); try{const items=await VB.fetchBooks(q,20,1);VB.renderDiscover(items,`Results for "${q}"`,items.length>=10);}catch{VB.renderDiscover([],"Search failed.",false);} };
       document.getElementById("loadMoreBtn").onclick=async()=>{ const pg=VB.paging,np=(pg.page||1)+1; VB.updateMore(true,true); try{ if(pg.mode==="trending"){const h=await VB.fetchHot(np);pg.page=np;VB.renderDiscover(h.items,h.label,h.hasMore,true);}else if(pg.mode==="myvibe"){const plan=VB.buildMyVibePlan();if(!plan){VB.updateMore(false);return;}const raw=await VB.fetchBooks(plan.query,24,np);pg.page=np;VB.renderDiscover(VB.rankForMyVibe(raw,plan),plan.label,raw.length>=8,true);}else{const items=await VB.fetchBooks(pg.query,pg.limit||24,np);pg.page=np;VB.renderDiscover(items,pg.label,items.length>=8,true);} }catch{VB.updateMore(true,false);VB.toast("Couldn't load more");} };
 
       const TABS=["discover","tbr","finished","dnf","friends"]; let sw=null;
