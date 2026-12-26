@@ -138,7 +138,6 @@
     }
     .slider-group { margin-bottom: 16px; }
     .slider-group label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; }
-    .slider-val { font-size: 0.8rem; color: var(--accent); font-weight: 500; text-align: right; }
     .slider-ends { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     .rating-note { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
@@ -364,37 +363,28 @@
         <div class="search-row" style="margin-bottom:10px;">
           <input type="text" id="verdictInput" maxlength="32" placeholder="e.g. Bleak &amp; brilliant" />
         </div>
-        <div class="section-title">Emotional Toll</div>
+        <div class="section-title">Emotional Toll (Pick Any)</div>
+        <div class="rating-note">Tap all the words that match how it left you.</div>
         <div class="chips" id="mTollChips">
           <button class="chip" data-toll="Comfort">Comfort</button>
+          <button class="chip" data-toll="Cozy">Cozy</button>
+          <button class="chip" data-toll="Cathartic">Cathartic</button>
           <button class="chip" data-toll="Tense">Tense</button>
+          <button class="chip" data-toll="Twisty">Twisty</button>
+          <button class="chip" data-toll="Unsettling">Unsettling</button>
+          <button class="chip" data-toll="Weird">Weird</button>
+          <button class="chip" data-toll="Creepy">Creepy</button>
+          <button class="chip" data-toll="Eerie">Eerie</button>
+          <button class="chip" data-toll="Bizarre">Bizarre</button>
+          <button class="chip" data-toll="Unhinged">Unhinged</button>
+          <button class="chip" data-toll="WTF">WTF</button>
+          <button class="chip" data-toll="Bleak">Bleak</button>
           <button class="chip" data-toll="Wrecked">Wrecked</button>
           <button class="chip" data-toll="Haunting">Haunting</button>
-        </div>
-        <div class="section-title">Your Vibe Ratings</div>
-        <div class="rating-note">Rate how this book actually felt to you—not how the blurb marketed it.</div>
-        <div class="slider-group">
-          <label><span>Tone</span><span class="slider-val" id="mToneVal">50 · Balanced</span></label>
-          <div class="slider-ends"><span>Cozy &amp; Safe</span><span>Bleak &amp; Unsettling</span></div>
-          <input type="range" id="mTone" min="0" max="100" value="50" />
-        </div>
-        <div class="slider-group">
-          <label><span>Pacing</span><span class="slider-val" id="mPacingVal">50 · Steady</span></label>
-          <div class="slider-ends"><span>Slow Burn</span><span>Breakneck</span></div>
-          <input type="range" id="mPacing" min="0" max="100" value="50" />
-        </div>
-        <div class="slider-group">
-          <label><span>Structure</span><span class="slider-val" id="mStructVal">50 · Hybrid</span></label>
-          <div class="slider-ends"><span>Twist-Heavy</span><span>Character Study</span></div>
-          <input type="range" id="mStruct" min="0" max="100" value="50" />
-        </div>
-        <div class="slider-group">
-          <label><span>Ending</span><span class="slider-val" id="mEndingVal">50 · Bittersweet</span></label>
-          <div class="slider-ends"><span>Tied Up Neat</span><span>Stare at the Wall</span></div>
-          <input type="range" id="mEnding" min="0" max="100" value="50" />
+          <button class="chip" data-toll="Hangover">Hangover</button>
         </div>
       </div>
-      <div id="mRatingsHint" class="rating-note" style="text-align:center;margin-top:8px;">Mark this book as Finished to unlock vibe ratings &amp; emotional toll.</div>
+      <div id="mRatingsHint" class="rating-note" style="text-align:center;margin-top:8px;">Mark this book as Finished to log your verdict &amp; emotional toll.</div>
     </div>
   </div>
   <script>
@@ -402,7 +392,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261226b').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261226d').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -443,13 +433,6 @@
     const pager = {
       discover: { query: '', subject: '', page: 1, total: 0, excludeId: '', label: '', filterNoise: false },
       mixer: { query: '', subject: '', page: 1, total: 0, excludeId: '', label: '', filterNoise: false }
-    };
-
-    const SLIDER_LABELS = {
-      mTone: ['Cozy & Safe', 'Balanced', 'Bleak & Unsettling'],
-      mPacing: ['Slow Burn', 'Steady', 'Breakneck'],
-      mStruct: ['Twist-Heavy', 'Hybrid', 'Character Study'],
-      mEnding: ['Tied Up Neat', 'Bittersweet', 'Stare at the Wall']
     };
 
     const NOISE_WORDS = ['harlequin', 'mills & boon', 'anthology', 'criticism', 'decolonization', 'guide to'];
@@ -496,19 +479,10 @@
       ]
     };
 
-    function describeSlider(id, val) {
-      const [low, mid, high] = SLIDER_LABELS[id];
-      const n = Number(val);
-      const word = n < 35 ? low : n > 65 ? high : mid;
-      return `${n} · ${word}`;
-    }
-
-    function updateModalReadouts() {
-      Object.keys(SLIDER_LABELS).forEach(id => {
-        const el = document.getElementById(id);
-        const out = document.getElementById(id + 'Val');
-        if (el && out) out.textContent = describeSlider(id, el.value);
-      });
+    function getTolls(rating) {
+      if (!rating) return [];
+      if (Array.isArray(rating.tolls)) return rating.tolls;
+      return rating.toll ? [rating.toll] : [];
     }
 
     function syncFinishedUI(bookId) {
@@ -588,12 +562,12 @@
     }
 
     function detectVibeKey(book) {
-      const r = state.ratings[book.id] || {};
-      const blob = `${book.title || ''} ${book.author || ''} ${book.description || ''} ${(book.subjects || []).join(' ')}`.toLowerCase();
-      if (blob.includes('folklore') || blob.includes('forest') || blob.includes('gothic') || blob.includes('lamb') || blob.includes('horror') || blob.includes('witch') || blob.includes('cannibal') || blob.includes('haunted')) {
+      const tolls = getTolls(state.ratings[book.id]).map(t => t.toLowerCase());
+      const blob = `${book.title || ''} ${book.author || ''} ${book.description || ''} ${(book.subjects || []).join(' ')} ${tolls.join(' ')}`.toLowerCase();
+      if (blob.includes('folklore') || blob.includes('forest') || blob.includes('gothic') || blob.includes('lamb') || blob.includes('horror') || blob.includes('witch') || blob.includes('cannibal') || blob.includes('haunted') || blob.includes('bleak') || blob.includes('unsettling') || blob.includes('weird') || blob.includes('creepy') || blob.includes('eerie') || blob.includes('bizarre') || blob.includes('unhinged') || blob.includes('wtf')) {
         return { vibeKey: 'folk_gothic', label: 'Dark / Gothic / Folk Horror', fallbackSubject: 'gothic_fiction' };
       }
-      if (blob.includes('cozy') || blob.includes('amateur sleuth')) {
+      if (blob.includes('cozy') || blob.includes('comfort') || blob.includes('amateur sleuth')) {
         return { vibeKey: 'cozy_mystery', label: 'Cozy Mystery', fallbackSubject: 'cozy_mysteries' };
       }
       if (blob.includes('science fiction') || blob.includes('sci-fi') || blob.includes('multiverse') || blob.includes('time travel')) {
@@ -601,12 +575,6 @@
       }
       if (blob.includes('family') || blob.includes('brothers') || blob.includes('literary')) {
         return { vibeKey: 'family_drama', label: 'Family Drama', fallbackSubject: 'family_life' };
-      }
-      if (state.finished[book.id]) {
-        const tone = r.tone ?? 50;
-        const struct = r.struct ?? 50;
-        if (tone > 65 && struct > 55) return { vibeKey: 'folk_gothic', label: 'Dark / Gothic', fallbackSubject: 'gothic_fiction' };
-        if (tone < 35) return { vibeKey: 'cozy_mystery', label: 'Cozy Mystery', fallbackSubject: 'cozy_mysteries' };
       }
       return { vibeKey: 'psych_thriller', label: 'Psychological Thriller', fallbackSubject: 'psychological_thrillers' };
     }
@@ -819,7 +787,8 @@
     async function openModal(book) {
       activeBook = book;
       const initialTags = cleanTags(book.subjects);
-      const r = state.ratings[book.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', verdict: '' };
+      const r = state.ratings[book.id] || { tolls: [], verdict: '' };
+      const tolls = getTolls(r);
       document.getElementById('mTitle').textContent = book.title;
       document.getElementById('mMeta').textContent = `${book.author}${book.year ? ' · ' + book.year : ''}${book.pages ? ' · ' + book.pages + ' pages' : ''}`;
       const coverEl = document.getElementById('mCover');
@@ -835,14 +804,9 @@
       const wsccQuery = encodeURIComponent(`${book.title} ${book.author && book.author !== 'Unknown' ? book.author : ''}`.trim());
       document.getElementById('mWsccLink').href = `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${wsccQuery}&searchIndex=Keyword`;
       document.getElementById('verdictInput').value = r.verdict || '';
-      document.getElementById('mTone').value = r.tone;
-      document.getElementById('mPacing').value = r.pacing;
-      document.getElementById('mStruct').value = r.struct;
-      document.getElementById('mEnding').value = r.ending;
-      updateModalReadouts();
       document.getElementById('mTbrBtn').textContent = state.tbr[book.id] ? 'Remove from TBR' : 'Save to TBR';
       syncFinishedUI(book.id);
-      document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.toggle('active', c.dataset.toll === r.toll));
+      document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.toggle('active', tolls.includes(c.dataset.toll)));
 
       const backdrop = document.getElementById('modalBackdrop');
       const modalBox = document.getElementById('modalBox');
@@ -876,14 +840,11 @@
 
     function saveActiveRating(patch = {}) {
       if (!activeBook) return;
-      const existing = state.ratings[activeBook.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', verdict: '' };
+      const existing = state.ratings[activeBook.id] || { tolls: [], verdict: '' };
       state.ratings[activeBook.id] = {
         ...existing,
+        tolls: getTolls(existing),
         verdict: document.getElementById('verdictInput').value.trim(),
-        tone: +document.getElementById('mTone').value,
-        pacing: +document.getElementById('mPacing').value,
-        struct: +document.getElementById('mStruct').value,
-        ending: +document.getElementById('mEnding').value,
         ...patch
       };
       saveState();
@@ -891,16 +852,11 @@
     }
 
     document.getElementById('verdictInput').addEventListener('change', () => saveActiveRating());
-    ['mTone', 'mPacing', 'mStruct', 'mEnding'].forEach(id => {
-      const el = document.getElementById(id);
-      el.addEventListener('input', updateModalReadouts);
-      el.addEventListener('change', () => saveActiveRating());
-    });
     document.querySelectorAll('#mTollChips .chip').forEach(chip => {
       chip.addEventListener('click', () => {
-        document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        saveActiveRating({ toll: chip.dataset.toll });
+        chip.classList.toggle('active');
+        const tolls = Array.from(document.querySelectorAll('#mTollChips .chip.active')).map(c => c.dataset.toll);
+        saveActiveRating({ tolls });
       });
     });
     document.getElementById('mTbrBtn').addEventListener('click', () => {
