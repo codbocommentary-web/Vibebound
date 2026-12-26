@@ -339,7 +339,6 @@
           id: "borrowbox",
           label: "BorrowBox",
           full: "BorrowBox (UK / IE / AU)",
-          autoCopy: true,
           url: () => /Android/i.test(navigator.userAgent)
             ? "intent://www.borrowbox.com/#Intent;scheme=https;package=com.bolindadigital.BorrowBoxLibrary;S.browser_fallback_url=https%3A%2F%2Fwww.borrowbox.com%2F;end;"
             : "https://www.borrowbox.com/"
@@ -652,12 +651,6 @@
       srcSel.addEventListener("change", () => {
         state.source = srcSel.value; VB.saveState();
         VB.showToast(`Default set to ${VB.getSource().label}`);
-      });
-      document.getElementById("modalLibraryLink").addEventListener("click", () => {
-        const b = VB.activeBook, src = VB.getSource();
-        if (b && src.autoCopy && navigator.clipboard) {
-          navigator.clipboard.writeText(`${b.title} ${b.author}`.trim()).then(() => VB.showToast("Title copied — paste in BorrowBox")).catch(() => {});
-        }
       });
       document.getElementById("copyTitleAuthorBtn").addEventListener("click", async () => {
         const b = VB.activeBook; if (!b) return;
