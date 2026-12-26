@@ -105,7 +105,7 @@
       font-size: 0.95rem;
       font-family: inherit;
     }
-    textarea { width: 100%; min-height: 76px; resize: vertical; font-size: 0.82rem; margin-bottom: 8px; }
+    textarea { width: 100%; min-height: 92px; resize: vertical; font-size: 0.88rem; margin-bottom: 8px; }
     .btn {
       background: var(--accent);
       color: #0f0e0d;
@@ -136,16 +136,6 @@
       border-color: var(--accent);
       color: var(--accent);
     }
-    .short-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .short-toggle.active { color: var(--accent); }
     .slider-group { margin-bottom: 16px; }
     .slider-group label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; }
     .slider-val { font-size: 0.8rem; color: var(--accent); font-weight: 500; text-align: right; }
@@ -281,9 +271,6 @@
           <button class="chip" data-q="gothic">Gothic &amp; Atmospheric</button>
           <button class="chip" data-q="family drama">Bruising Family Drama</button>
         </div>
-        <div style="margin-top:10px;">
-          <button class="chip" id="shortFilterBtn">Short books only (≤ 300 pages)</button>
-        </div>
       </div>
       <div class="status" id="discoverStatus">Search any book above or tap a mood chip.</div>
       <div class="grid" id="discoverGrid"></div>
@@ -314,9 +301,6 @@
           <div class="slider-ends"><span>Tied Up Neat</span><span>Stare at the Wall</span></div>
           <input type="range" id="sEnding" min="0" max="100" value="80" />
         </div>
-        <div style="margin-bottom:12px;">
-          <button class="chip" id="mixerShortBtn">Short books only (≤ 300 pages)</button>
-        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="matchLiveBtn">Find Matching Unread Books</button>
           <button class="btn secondary" id="shuffleBtn">Shuffle Vibe</button>
@@ -333,12 +317,12 @@
       <div class="status" id="tbrStatus">Your TBR shelf is empty.</div>
       <div class="grid" id="tbrGrid"></div>
       <div class="panel" style="margin-top:18px;">
-        <div class="section-title" style="margin-top:0;">Shareable Backup</div>
-        <div class="rating-note">Copy your TBR, Finished shelf, ratings, and verdicts as text—great for backups or moving phones.</div>
-        <textarea id="backupBox" placeholder="Tap Export Backup to generate a code, or paste a backup code here and tap Import."></textarea>
+        <div class="section-title" style="margin-top:0;">Book List Backup</div>
+        <div class="rating-note">Copy your saved book names (one per line) or paste a list to add them to TBR.</div>
+        <textarea id="backupBox" placeholder="One book title per line..."></textarea>
         <div class="action-row" style="margin-bottom:0;">
-          <button class="btn" id="exportBtn">Export Backup</button>
-          <button class="btn secondary" id="importBtn">Import Backup</button>
+          <button class="btn" id="exportBtn">Copy Book Names</button>
+          <button class="btn secondary" id="importBtn">Import Names</button>
         </div>
         <div id="backupStatus" class="rating-note" style="margin:8px 0 0;text-align:center;"></div>
       </div>
@@ -375,12 +359,6 @@
         <button class="btn secondary" id="mFinishedBtn">Mark Finished</button>
       </div>
       <button class="btn secondary" id="mMoreLikeBtn" style="width:100%;margin-bottom:12px;">✨ More Like This</button>
-      <div class="section-title">Micro-Tags</div>
-      <div class="tags-row" id="mTags" style="margin-bottom:10px;"></div>
-      <div class="search-row" style="margin-bottom:12px;">
-        <input type="text" id="customTagInput" placeholder="Add a micro-tag..." />
-        <button class="btn secondary" id="addTagBtn">Add</button>
-      </div>
       <div id="mRatingsSection" class="hidden">
         <div class="section-title">Two-Word Verdict</div>
         <div class="search-row" style="margin-bottom:10px;">
@@ -424,7 +402,7 @@
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(r => r.update());
       }).catch(() => {});
-      navigator.serviceWorker.register('./sw.js?v=20261226a').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261226b').catch(() => {});
     }
 
     const STORAGE_KEY = 'vibebound_data_v1';
@@ -462,8 +440,6 @@
 
     let activeBook = null;
     let modalPushedHistory = false;
-    let shortOnlyDiscover = false;
-    let shortOnlyMixer = false;
     const pager = {
       discover: { query: '', subject: '', page: 1, total: 0, excludeId: '', label: '', filterNoise: false },
       mixer: { query: '', subject: '', page: 1, total: 0, excludeId: '', label: '', filterNoise: false }
@@ -613,7 +589,7 @@
 
     function detectVibeKey(book) {
       const r = state.ratings[book.id] || {};
-      const blob = `${book.title || ''} ${book.author || ''} ${book.description || ''} ${(book.subjects || []).join(' ')} ${(r.tags || []).join(' ')}`.toLowerCase();
+      const blob = `${book.title || ''} ${book.author || ''} ${book.description || ''} ${(book.subjects || []).join(' ')}`.toLowerCase();
       if (blob.includes('folklore') || blob.includes('forest') || blob.includes('gothic') || blob.includes('lamb') || blob.includes('horror') || blob.includes('witch') || blob.includes('cannibal') || blob.includes('haunted')) {
         return { vibeKey: 'folk_gothic', label: 'Dark / Gothic / Folk Horror', fallbackSubject: 'gothic_fiction' };
       }
@@ -666,11 +642,9 @@
         }
       }));
 
-      const filtered = fetched
-        .filter(b => !book.id || b.id !== book.id)
-        .filter(b => !shortOnlyDiscover || !b.pages || Number(b.pages) <= 300);
-      renderGrid(filtered, grid, false);
-      status.textContent = `Similar to "${book.title}" · ${label} (${filtered.length} curated picks)`;
+      const unique = fetched.filter(b => !book.id || b.id !== book.id);
+      renderGrid(unique, grid, false);
+      status.textContent = `Similar to "${book.title}" · ${label} (${unique.length} curated picks)`;
       moreBtn.classList.remove('hidden');
     }
 
@@ -685,7 +659,6 @@
       const excludeId = page === 1 ? (opts.excludeId || '') : (pager[key].excludeId || '');
       const label = page === 1 ? (opts.label || '') : (pager[key].label || '');
       const filterNoise = page === 1 ? Boolean(opts.filterNoise) : pager[key].filterNoise;
-      const shortOnly = key === 'discover' ? shortOnlyDiscover : shortOnlyMixer;
       pager[key] = { query: cleanQuery, subject, page, total: pager[key].total, excludeId, label, filterNoise };
 
       status.textContent = page === 1
@@ -695,13 +668,12 @@
 
       try {
         const url = subject
-          ? `https://openlibrary.org/search.json?subject=${encodeURIComponent(subject)}&page=${page}&limit=28`
-          : `https://openlibrary.org/search.json?q=${encodeURIComponent(cleanQuery)}&page=${page}&limit=28`;
+          ? `https://openlibrary.org/search.json?subject=${encodeURIComponent(subject)}&page=${page}&limit=24`
+          : `https://openlibrary.org/search.json?q=${encodeURIComponent(cleanQuery)}&page=${page}&limit=24`;
         const res = await fetch(url);
         const data = await res.json();
         const books = (data.docs || [])
           .filter(d => !excludeId || d.key !== excludeId)
-          .filter(d => !shortOnly || (d.number_of_pages_median && Number(d.number_of_pages_median) <= 300))
           .filter(d => {
             if (!filterNoise) return true;
             const hay = `${d.title || ''} ${(d.author_name || []).join(' ')}`.toLowerCase();
@@ -721,29 +693,14 @@
         const shown = grid.children.length;
         status.textContent = label
           ? `Similar to "${label}" (${subject.replace(/_/g, ' ')}) · ${shown} shown`
-          : `Showing ${shown} of ${pager[key].total.toLocaleString()} for "${cleanQuery}"${shortOnly ? ' (≤ 300p)' : ''}`;
-        if (books.length > 0 || (shortOnly && data.docs?.length > 0)) {
+          : `Showing ${shown} of ${pager[key].total.toLocaleString()} for "${cleanQuery}"`;
+        if (books.length > 0) {
           moreBtn.classList.remove('hidden');
         }
       } catch (_) {
         status.textContent = 'Could not reach Open Library. Try again in a moment.';
       }
     }
-
-    document.getElementById('shortFilterBtn').addEventListener('click', e => {
-      shortOnlyDiscover = !shortOnlyDiscover;
-      e.currentTarget.classList.toggle('active', shortOnlyDiscover);
-      if (pager.discover.query || pager.discover.subject) {
-        searchOpenLibrary(pager.discover.query, 'discover', 1);
-      }
-    });
-    document.getElementById('mixerShortBtn').addEventListener('click', e => {
-      shortOnlyMixer = !shortOnlyMixer;
-      e.currentTarget.classList.toggle('active', shortOnlyMixer);
-      if (pager.mixer.subject) {
-        searchOpenLibrary('', 'mixer', 1, { subject: pager.mixer.subject, filterNoise: true });
-      }
-    });
 
     document.getElementById('searchBtn').addEventListener('click', () => {
       searchOpenLibrary(document.getElementById('searchInput').value, 'discover', 1, { subject: '', filterNoise: false });
@@ -784,39 +741,53 @@
     document.getElementById('exportBtn').addEventListener('click', async () => {
       const box = document.getElementById('backupBox');
       const status = document.getElementById('backupStatus');
-      const code = JSON.stringify(state);
-      box.value = code;
+      const names = [
+        ...Object.values(state.tbr || {}).map(b => b.title),
+        ...Object.values(state.finished || {}).map(b => b.title)
+      ].filter(Boolean);
+      const text = names.join('\n');
+      box.value = text;
       try {
-        await navigator.clipboard.writeText(code);
-        status.textContent = 'Backup copied to clipboard.';
+        await navigator.clipboard.writeText(text);
+        status.textContent = `Copied ${names.length} book name${names.length === 1 ? '' : 's'}.`;
       } catch (_) {
-        status.textContent = 'Backup generated—select and copy the text above.';
+        status.textContent = 'List ready—select and copy the book names above.';
       }
     });
 
-    document.getElementById('importBtn').addEventListener('click', () => {
+    document.getElementById('importBtn').addEventListener('click', async () => {
       const box = document.getElementById('backupBox');
       const status = document.getElementById('backupStatus');
-      const raw = box.value.trim();
-      if (!raw) {
-        status.textContent = 'Paste a backup code first.';
+      const lines = box.value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!lines.length) {
+        status.textContent = 'Paste at least one book name first.';
         return;
       }
-      try {
-        const parsed = JSON.parse(raw);
-        state = {
-          tbr: parsed.tbr || {},
-          finished: parsed.finished || {},
-          ratings: parsed.ratings || {},
-          theme: parsed.theme || state.theme || 'amber'
-        };
-        applyTheme(state.theme);
-        saveState();
-        renderShelf('tbr');
-        status.textContent = 'Backup imported successfully.';
-      } catch (_) {
-        status.textContent = 'That backup code looks invalid—check you copied the whole thing.';
+      status.textContent = `Importing ${lines.length} book${lines.length === 1 ? '' : 's'}...`;
+      let added = 0;
+      for (const title of lines) {
+        try {
+          const res = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&limit=1`);
+          const data = await res.json();
+          const d = (data.docs || [])[0];
+          const id = d?.key || `manual:${title.toLowerCase()}`;
+          if (!state.tbr[id] && !state.finished[id]) {
+            state.tbr[id] = {
+              id,
+              title: d?.title || title,
+              author: (d?.author_name && d.author_name[0]) || 'Unknown',
+              year: d?.first_publish_year || '',
+              pages: d?.number_of_pages_median || '',
+              coverId: d?.cover_i || '',
+              subjects: cleanTags(d?.subject)
+            };
+            added++;
+          }
+        } catch (_) {}
       }
+      saveState();
+      renderShelf('tbr');
+      status.textContent = `Added ${added} book${added === 1 ? '' : 's'} to TBR.`;
     });
 
     function renderShelf(shelf) {
@@ -848,7 +819,7 @@
     async function openModal(book) {
       activeBook = book;
       const initialTags = cleanTags(book.subjects);
-      const r = state.ratings[book.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', verdict: '', tags: initialTags };
+      const r = state.ratings[book.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', verdict: '' };
       document.getElementById('mTitle').textContent = book.title;
       document.getElementById('mMeta').textContent = `${book.author}${book.year ? ' · ' + book.year : ''}${book.pages ? ' · ' + book.pages + ' pages' : ''}`;
       const coverEl = document.getElementById('mCover');
@@ -872,7 +843,6 @@
       document.getElementById('mTbrBtn').textContent = state.tbr[book.id] ? 'Remove from TBR' : 'Save to TBR';
       syncFinishedUI(book.id);
       document.querySelectorAll('#mTollChips .chip').forEach(c => c.classList.toggle('active', c.dataset.toll === r.toll));
-      renderModalTags(cleanTags(r.tags));
 
       const backdrop = document.getElementById('modalBackdrop');
       const modalBox = document.getElementById('modalBox');
@@ -885,7 +855,7 @@
         } catch (_) {}
       }
 
-      if (book.id) {
+      if (book.id && !book.id.startsWith('manual:')) {
         try {
           const res = await fetch(`https://openlibrary.org${book.id}.json`);
           const info = await res.json();
@@ -904,13 +874,9 @@
       }
     }
 
-    function renderModalTags(tags) {
-      document.getElementById('mTags').innerHTML = cleanTags(tags).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
-    }
-
     function saveActiveRating(patch = {}) {
       if (!activeBook) return;
-      const existing = state.ratings[activeBook.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', verdict: '', tags: cleanTags(activeBook.subjects) };
+      const existing = state.ratings[activeBook.id] || { tone: 50, pacing: 50, struct: 50, ending: 50, toll: '', verdict: '' };
       state.ratings[activeBook.id] = {
         ...existing,
         verdict: document.getElementById('verdictInput').value.trim(),
@@ -936,16 +902,6 @@
         chip.classList.add('active');
         saveActiveRating({ toll: chip.dataset.toll });
       });
-    });
-    document.getElementById('addTagBtn').addEventListener('click', () => {
-      const input = document.getElementById('customTagInput');
-      const val = input.value.trim();
-      if (!val || !activeBook) return;
-      const existing = state.ratings[activeBook.id] || { tags: cleanTags(activeBook.subjects) };
-      const tags = cleanTags(Array.from(new Set([...(existing.tags || []), val])));
-      saveActiveRating({ tags });
-      renderModalTags(tags);
-      input.value = '';
     });
     document.getElementById('mTbrBtn').addEventListener('click', () => {
       if (!activeBook) return;
