@@ -47,8 +47,10 @@
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
+      overscroll-behavior-x: none;
     }
     button, input, textarea { font-family: inherit; }
+    img { -webkit-user-drag: none; user-select: none; }
 
     /* Header */
     .app-header {
@@ -61,17 +63,34 @@
     }
     .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
     .brand span { color: var(--accent); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
     .theme-pills { display: flex; gap: 6px; }
     .theme-btn {
-      width: 24px; height: 24px; border-radius: 50%;
+      width: 22px; height: 22px; border-radius: 50%;
       border: 2px solid var(--border); cursor: pointer; padding: 0;
     }
     .theme-btn.active { border-color: var(--text); transform: scale(1.08); }
+    .icon-btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer; padding: 0;
+    }
 
     /* Main Layout */
-    main { max-width: 720px; margin: 0 auto; padding: 14px 14px 90px; touch-action: pan-y; }
+    main {
+      width: 100%; max-width: 720px; min-height: calc(100vh - 110px);
+      margin: 0 auto; padding: 14px 14px 96px;
+      touch-action: pan-y; user-select: none;
+    }
+    input, textarea { user-select: text; }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .tab-panel.active { display: block; animation: tabFade 0.16s ease-out; }
+    @keyframes tabFade {
+      from { opacity: 0.55; transform: translateX(var(--slide-dir, 0px)); }
+      to { opacity: 1; transform: translateX(0); }
+    }
 
     /* Controls */
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -97,7 +116,7 @@
     /* Chips */
     .chip-row {
       display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px;
-      margin-bottom: 12px; scrollbar-width: none;
+      margin-bottom: 12px; scrollbar-width: none; touch-action: pan-x;
     }
     .chip-row::-webkit-scrollbar { display: none; }
     .chip {
@@ -146,7 +165,7 @@
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; position: relative;
     }
-    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .cover-fallback { padding: 12px; text-align: center; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
     .card-body { padding: 9px 10px; display: flex; flex-direction: column; gap: 3px; }
     .card-title {
@@ -195,7 +214,7 @@
     .panel-card h3 { margin: 0 0 6px; font-size: 0.98rem; }
     .panel-card p { margin: 0 0 10px; font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
     textarea.code-box {
-      width: 100%; min-height: 92px; resize: vertical;
+      width: 100%; min-height: 86px; resize: vertical;
       background: var(--bg); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
       padding: 10px; font-size: 0.8rem; margin-bottom: 10px;
@@ -237,7 +256,7 @@
     }
     .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
 
-    /* Modal */
+    /* Modals & Settings Sheet */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 40;
       background: rgba(0, 0, 0, 0.72);
@@ -249,6 +268,11 @@
       background: var(--surface); border-top-left-radius: 20px; border-top-right-radius: 20px;
       border: 1px solid var(--border); padding: 16px;
     }
+    .sheet-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .sheet-head h3 { margin: 0; font-size: 1.05rem; }
     .modal-top { display: flex; gap: 12px; margin-bottom: 10px; }
     .modal-cover {
       width: 88px; height: 132px; border-radius: 10px;
@@ -294,10 +318,13 @@
 <body data-theme="amber">
   <header class="app-header">
     <div class="brand">Vibe<span>Bound</span></div>
-    <div class="theme-pills" aria-label="Theme">
-      <button class="theme-btn" data-theme="amber" style="background:#f59e0b" title="Amber"></button>
-      <button class="theme-btn" data-theme="slate" style="background:#38bdf8" title="Slate"></button>
-      <button class="theme-btn" data-theme="paper" style="background:#f5f1e8" title="Paper"></button>
+    <div class="header-actions">
+      <div class="theme-pills" aria-label="Theme">
+        <button class="theme-btn" data-theme="amber" style="background:#f59e0b" title="Amber"></button>
+        <button class="theme-btn" data-theme="slate" style="background:#38bdf8" title="Slate"></button>
+        <button class="theme-btn" data-theme="paper" style="background:#f5f1e8" title="Paper"></button>
+      </div>
+      <button class="icon-btn" id="openSettingsBtn" aria-label="Settings & Backup" title="Settings & Backup">⚙️</button>
     </div>
   </header>
 
@@ -333,15 +360,6 @@
         </div>
       </div>
       <div id="tbrContainer"></div>
-
-      <div class="panel-card">
-        <h3>Book List Backup (Export Only)</h3>
-        <p>Copy your shelves separated into <strong>TBR:</strong> and <strong>Finished:</strong> sections.</p>
-        <textarea id="exportBox" class="code-box" readonly placeholder="Tap Copy Book Names to generate your list..."></textarea>
-        <div class="btn-row">
-          <button class="btn btn-sm" id="copyNamesBtn">Copy Book Names</button>
-        </div>
-      </div>
     </section>
 
     <section id="tab-finished" class="tab-panel">
@@ -358,11 +376,12 @@
     <section id="tab-friends" class="tab-panel">
       <div class="panel-card" style="margin-top:0;">
         <h3>Share Your Shelf Code</h3>
-        <p>No servers or accounts—copy this text code and send it to a friend so they can browse your Finished shelf.</p>
+        <p>No servers or accounts—send your Finished shelf code straight to a friend via WhatsApp, Messages, or clipboard.</p>
         <input id="myDisplayName" class="text-input" type="text" placeholder="Your name (e.g. Sam)" style="width:100%; margin-bottom:8px;" />
-        <textarea id="myShelfCodeBox" class="code-box" readonly placeholder="Tap Generate & Copy Code..."></textarea>
+        <textarea id="myShelfCodeBox" class="code-box" readonly placeholder="Tap Share Shelf Code to generate & send..."></textarea>
         <div class="btn-row">
-          <button class="btn btn-sm" id="copyShelfCodeBtn">Generate & Copy Code</button>
+          <button class="btn btn-sm" id="shareShelfCodeBtn">Share Shelf Code</button>
+          <button class="btn btn-ghost btn-sm" id="copyShelfCodeBtn">Copy Code</button>
         </div>
       </div>
 
@@ -386,6 +405,25 @@
     <button class="nav-btn" data-tab="friends">Friends</button>
   </nav>
 
+  <!-- SETTINGS / BACKUP MODAL -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="sheet-head">
+        <h3>Book List Backup</h3>
+        <button class="btn btn-ghost btn-sm" id="closeSettingsBtn">Done</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:0.84rem; color:var(--muted); line-height:1.4;">
+        Export-only plain text list separated into <strong>TBR:</strong> and <strong>Finished:</strong> sections.
+      </p>
+      <textarea id="exportBox" class="code-box" style="min-height:150px;" readonly></textarea>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="copyNamesBtn">Copy List</button>
+        <button class="btn btn-ghost btn-sm" id="shareNamesBtn">Share List</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOK MODAL -->
   <div id="bookModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-top">
@@ -433,13 +471,8 @@
         { label: "Weird", query: "surreal fiction" }
       ];
       const STARTUP_QUERIES = [
-        "psychological thriller",
-        "horror fiction",
-        "science fiction",
-        "gothic fiction",
-        "mystery detective",
-        "literary fiction",
-        "fantasy adventure"
+        "psychological thriller", "horror fiction", "science fiction",
+        "gothic fiction", "mystery detective", "literary fiction", "fantasy adventure"
       ];
       const TOLLS = [
         "Weird", "Creepy", "WTF", "Unhinged", "Eerie", "Bizarre",
@@ -569,7 +602,7 @@
       function renderCard(book, opts = {}) {
         const card = document.createElement("div");
         card.className = "book-card";
-        const img = book.coverId ? `<img src="${coverUrl(book.coverId)}" alt="" loading="lazy" />` : `<div class="cover-fallback">${escapeHtml(book.title)}</div>`;
+        const img = book.coverId ? `<img src="${coverUrl(book.coverId)}" alt="" loading="lazy" draggable="false" />` : `<div class="cover-fallback">${escapeHtml(book.title)}</div>`;
         const badges = [];
         if (book.verdict) badges.push(`<span class="mini-badge">${escapeHtml(book.verdict)}</span>`);
         if (opts.showTolls && book.tolls && book.tolls.length) badges.push(`<span class="mini-badge">${escapeHtml(book.tolls.slice(0, 2).join(" · "))}</span>`);
@@ -688,14 +721,26 @@
         });
       }
 
-      function switchTab(tabName) {
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+      function switchTab(tabName, slidePx = 0) {
+        document.querySelectorAll(".tab-panel").forEach(p => {
+          const isTarget = p.id === `tab-${tabName}`;
+          if (isTarget) p.style.setProperty("--slide-dir", `${slidePx}px`);
+          p.classList.toggle("active", isTarget);
+        });
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-        if (tabName === "tbr") { VB.renderShelf("tbr", "tbrContainer", "tbrCount", "Your TBR is empty."); document.getElementById("exportBox").value = VB.buildExportText(); }
+        if (tabName === "tbr") VB.renderShelf("tbr", "tbrContainer", "tbrCount", "Your TBR is empty.");
         else if (tabName === "finished") VB.renderShelf("finished", "finishedContainer", "finishedCount", "No finished books yet.");
         else if (tabName === "friends") { document.getElementById("myDisplayName").value = state.profileName || ""; renderFriends(); }
       }
       VB.switchTab = switchTab;
+
+      function openSettingsModal() {
+        document.getElementById("exportBox").value = VB.buildExportText();
+        document.getElementById("settingsModal").classList.add("open");
+      }
+      function closeSettingsModal() {
+        document.getElementById("settingsModal").classList.remove("open");
+      }
 
       function renderTollEditor(selectedList) {
         VB.draftTolls.clear();
@@ -792,6 +837,9 @@
 
       document.querySelectorAll(".theme-btn").forEach(btn => btn.addEventListener("click", () => VB.applyTheme(btn.dataset.theme)));
       document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+      document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
+      document.getElementById("settingsModal").addEventListener("click", e => { if (e.target.id === "settingsModal") closeSettingsModal(); });
       document.getElementById("toggleDescBtn").addEventListener("click", () => { const d = document.getElementById("modalDescription"); document.getElementById("toggleDescBtn").textContent = d.classList.toggle("expanded") ? "Show less" : "Read more"; });
 
       document.querySelectorAll(".view-toggle").forEach(toggle => {
@@ -828,7 +876,28 @@
 
       document.getElementById("backToSearchBtn").addEventListener("click", () => VB.vibeViewActive ? history.back() : restoreSearchView());
       document.getElementById("copyNamesBtn").addEventListener("click", async () => { const t = VB.buildExportText(); document.getElementById("exportBox").value = t; try { await navigator.clipboard.writeText(t); VB.showToast("Copied TBR & Finished list"); } catch { VB.showToast("Ready to copy"); } });
-      document.getElementById("copyShelfCodeBtn").addEventListener("click", async () => { const c = buildShelfCode(); document.getElementById("myShelfCodeBox").value = c; try { await navigator.clipboard.writeText(c); VB.showToast("Shelf code copied"); } catch { VB.showToast("Code generated"); } });
+      document.getElementById("shareNamesBtn").addEventListener("click", async () => {
+        const t = VB.buildExportText(); document.getElementById("exportBox").value = t;
+        if (navigator.share) { try { await navigator.share({ title: "My VibeBound Book List", text: t }); return; } catch {} }
+        try { await navigator.clipboard.writeText(t); VB.showToast("Copied list"); } catch {}
+      });
+
+      document.getElementById("shareShelfCodeBtn").addEventListener("click", async () => {
+        const c = buildShelfCode();
+        document.getElementById("myShelfCodeBox").value = c;
+        const name = (state.profileName || "My").trim();
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: `${name}'s VibeBound Shelf`, text: c });
+            return;
+          } catch {}
+        }
+        try { await navigator.clipboard.writeText(c); VB.showToast("Shelf code copied"); } catch { VB.showToast("Code generated"); }
+      });
+      document.getElementById("copyShelfCodeBtn").addEventListener("click", async () => {
+        const c = buildShelfCode(); document.getElementById("myShelfCodeBox").value = c;
+        try { await navigator.clipboard.writeText(c); VB.showToast("Shelf code copied"); } catch { VB.showToast("Code generated"); }
+      });
 
       document.getElementById("saveFriendBtn").addEventListener("click", () => {
         try {
@@ -869,7 +938,7 @@
         try { await navigator.clipboard.writeText(url); VB.showToast("Rec link copied"); } catch { VB.showToast("Couldn't copy link"); }
       });
 
-      window.__VB_FINAL = { closeBookModal, restoreSearchView, checkIncomingRec };
+      window.__VB_FINAL = { closeBookModal, closeSettingsModal, restoreSearchView, checkIncomingRec };
     })();
   </script>
   <script>
@@ -879,31 +948,43 @@
       const state = VB.state;
 
       const TAB_ORDER = ["discover", "tbr", "finished", "friends"];
-      let swipeStart = null;
+      let swipe = null;
 
       document.addEventListener("touchstart", e => {
         if (e.touches.length !== 1) return;
-        if (document.getElementById("bookModal").classList.contains("open")) return;
-        if (e.target.closest("input, textarea, .chip-row, .view-toggle")) return;
-        swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        if (document.querySelector(".modal-backdrop.open")) return;
+        if (e.target.closest("input, textarea, .chip-row, .view-toggle, .bottom-nav")) return;
+        const t = e.touches[0];
+        swipe = { x: t.clientX, y: t.clientY, locked: null };
       }, { passive: true });
 
-      document.addEventListener("touchend", e => {
-        if (!swipeStart || !e.changedTouches.length) return;
-        const dx = e.changedTouches[0].clientX - swipeStart.x;
-        const dy = e.changedTouches[0].clientY - swipeStart.y;
-        swipeStart = null;
-        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-        const activeBtn = document.querySelector(".nav-btn.active");
-        const idx = TAB_ORDER.indexOf(activeBtn ? activeBtn.dataset.tab : "discover");
-        const nextIdx = dx < 0 ? Math.min(TAB_ORDER.length - 1, idx + 1) : Math.max(0, idx - 1);
-        if (nextIdx !== idx && typeof VB.switchTab === "function") VB.switchTab(TAB_ORDER[nextIdx]);
+      document.addEventListener("touchmove", e => {
+        if (!swipe || !e.touches.length) return;
+        const t = e.touches[0];
+        const dx = t.clientX - swipe.x;
+        const dy = t.clientY - swipe.y;
+        if (swipe.locked === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+          swipe.locked = Math.abs(dx) > Math.abs(dy) * 1.1 ? "h" : "v";
+        }
+        if (swipe.locked === "h" && Math.abs(dx) >= 42) {
+          const activeBtn = document.querySelector(".nav-btn.active");
+          const idx = TAB_ORDER.indexOf(activeBtn ? activeBtn.dataset.tab : "discover");
+          const nextIdx = dx < 0 ? Math.min(TAB_ORDER.length - 1, idx + 1) : Math.max(0, idx - 1);
+          swipe = null;
+          if (nextIdx !== idx && typeof VB.switchTab === "function") {
+            VB.switchTab(TAB_ORDER[nextIdx], dx < 0 ? 28 : -28);
+          }
+        }
       }, { passive: true });
+
+      document.addEventListener("touchend", () => { swipe = null; }, { passive: true });
+      document.addEventListener("touchcancel", () => { swipe = null; }, { passive: true });
 
       if (!window.history.state || !window.history.state.vibeboundRoot) {
         window.history.replaceState({ vibeboundRoot: true }, "");
       }
       window.addEventListener("popstate", () => {
+        if (document.getElementById("settingsModal").classList.contains("open")) { FIN.closeSettingsModal(); return; }
         if (document.getElementById("bookModal").classList.contains("open")) { FIN.closeBookModal(); return; }
         if (VB.vibeViewActive) { FIN.restoreSearchView(); return; }
         window.history.pushState({ vibeboundRoot: true }, "");
