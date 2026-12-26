@@ -29,7 +29,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh; overscroll-behavior-x: none;
     }
-    button, input, textarea { font-family: inherit; }
+    button, input, textarea, select { font-family: inherit; }
     img { -webkit-user-drag: none; user-select: none; }
     .app-header {
       position: sticky; top: 0; z-index: 20;
@@ -53,7 +53,7 @@
       width: 100%; max-width: 720px; min-height: calc(100vh - 110px);
       margin: 0 auto; padding: 14px 14px 96px; touch-action: pan-y; user-select: none;
     }
-    input, textarea { user-select: text; }
+    input, textarea, select { user-select: text; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; animation: tabFade 0.16s ease-out; }
     @keyframes tabFade {
@@ -61,11 +61,12 @@
       to { opacity: 1; transform: translateX(0); }
     }
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .search-input, .text-input {
+    .search-input, .text-input, .select-input {
       flex: 1; min-width: 0; background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; font-size: 0.95rem; outline: none;
     }
-    .search-input:focus, .text-input:focus { border-color: var(--accent); }
+    .select-input { width: 100%; margin-bottom: 12px; background: var(--bg); }
+    .search-input:focus, .text-input:focus, .select-input:focus { border-color: var(--accent); }
     .btn {
       background: var(--accent); color: #111; border: none; border-radius: 12px;
       padding: 10px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
@@ -168,6 +169,12 @@
     .toll-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
     .toll-chip { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 6px 11px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
     .toll-chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .cleanser-bar {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: var(--accent-soft); border: 1px solid var(--accent);
+      align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-weight: 600;
+    }
+    .cleanser-bar.open { display: flex; }
     .toast {
       position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%);
       background: var(--text); color: var(--bg); padding: 9px 14px; border-radius: 999px;
@@ -269,9 +276,11 @@
 
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div class="sheet-head"><h3>Book List Backup</h3><button class="btn btn-ghost btn-sm" id="closeSettingsBtn">Done</button></div>
+      <div class="sheet-head"><h3>Settings & Backup</h3><button class="btn btn-ghost btn-sm" id="closeSettingsBtn">Done</button></div>
+      <label for="sourceSelect" style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:6px;">Default Library / Reading App</label>
+      <select id="sourceSelect" class="select-input"></select>
       <p style="margin:0 0 10px; font-size:0.84rem; color:var(--muted); line-height:1.4;">Export-only plain text list separated into <strong>TBR:</strong> and <strong>Finished:</strong> sections.</p>
-      <textarea id="exportBox" class="code-box" style="min-height:150px;" readonly></textarea>
+      <textarea id="exportBox" class="code-box" style="min-height:130px;" readonly></textarea>
       <div class="btn-row">
         <button class="btn btn-sm" id="copyNamesBtn">Copy List</button>
         <button class="btn btn-ghost btn-sm" id="shareNamesBtn">Share List</button>
@@ -286,7 +295,10 @@
         <div style="min-width:0; flex:1;">
           <h2 id="modalTitle" class="modal-title"></h2>
           <p id="modalAuthor" class="modal-author"></p>
-          <a id="modalLibraryLink" class="btn btn-ghost btn-sm" target="_blank" rel="noopener" style="display:inline-block; text-decoration:none;">West Sussex Lib</a>
+          <div class="btn-row">
+            <a id="modalLibraryLink" class="btn btn-ghost btn-sm" target="_blank" rel="noopener" style="display:inline-block; text-decoration:none;">West Sussex Lib</a>
+            <button type="button" id="copyTitleAuthorBtn" class="btn btn-ghost btn-sm" title="Copy title & author">Copy</button>
+          </div>
         </div>
       </div>
       <div class="modal-desc-wrap">
@@ -309,6 +321,10 @@
           <button class="btn btn-sm" id="saveFinishedMetaBtn">Save Verdict & Tolls</button>
           <button class="btn btn-ghost btn-sm" id="copyBragBtn" style="display:none;">Copy Brag Line</button>
         </div>
+        <div id="cleanserBar" class="cleanser-bar">
+          <span>Heavy read. Need a palate cleanser?</span>
+          <button type="button" id="cleanserBtn" class="btn btn-sm">Find Cozy</button>
+        </div>
       </div>
     </div>
   </div>
@@ -316,6 +332,21 @@
   <script>
     (() => {
       const STORAGE_KEY = "vibebound_data_v1";
+      const SOURCES = [
+        { id: "westsussex", label: "West Sussex Lib", full: "West Sussex Library (UK)", url: q => `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${q}` },
+        { id: "libby", label: "Find on Libby", full: "Libby (Global Libraries)", url: q => `https://libbyapp.com/search/overdrive/search/query-${q}/page-1` },
+        { id: "borrowbox", label: "BorrowBox", full: "BorrowBox (UK / IE / AU)", url: q => `https://www.borrowbox.com/` },
+        { id: "hoopla", label: "Find on Hoopla", full: "Hoopla (US / CA / UK)", url: q => `https://www.hoopladigital.com/search?q=${q}` },
+        { id: "worldcat", label: "Any Library", full: "WorldCat (Worldwide Libraries)", url: q => `https://search.worldcat.org/search?q=${q}` },
+        { id: "bookshop", label: "Bookshop.org", full: "Bookshop.org (Indie Stores)", url: q => `https://uk.bookshop.org/search?keywords=${q}` },
+        { id: "librofm", label: "Libro.fm", full: "Libro.fm (Indie Audiobooks)", url: q => `https://libro.fm/search?q=${q}` },
+        { id: "everand", label: "Everand", full: "Everand (Audio & eBooks)", url: q => `https://www.everand.com/search?query=${q}` },
+        { id: "spotify", label: "Spotify Books", full: "Spotify Audiobooks", url: q => `https://open.spotify.com/search/${q}/audiobooks` },
+        { id: "storytel", label: "Storytel", full: "Storytel (Europe & Global)", url: q => `https://www.storytel.com/search/${q}` },
+        { id: "applebooks", label: "Apple Books", full: "Apple Books", url: q => `https://books.apple.com/search?term=${q}` },
+        { id: "googleplay", label: "Google Play", full: "Google Play Books", url: q => `https://play.google.com/store/search?q=${q}&c=books` }
+      ];
+      const HEAVY_TOLLS = new Set(["Bleak", "Wrecked", "Haunting", "Unhinged", "Hangover"]);
       const MOODS = [
         { label: "Hot Now", kind: "trending" },
         { label: "New 2025-26", query: "first_publish_year:[2025 TO 2026] subject:fiction" },
@@ -340,7 +371,7 @@
         "Haunting", "Hangover", "Comfort", "Cozy", "Cathartic", "Tense", "Twisty", "Unsettling"
       ];
       const defaultState = () => ({
-        theme: "amber", profileName: "", tbr: [], finished: [], friends: [],
+        theme: "amber", source: "westsussex", profileName: "", tbr: [], finished: [], friends: [],
         viewModes: { tbr: "grid", finished: "grid" }, lastTrendingIdx: -1, pendingRec: null
       });
       let state = loadState(), activeBook = null, discoverCache = [], vibeViewActive = false;
@@ -371,8 +402,12 @@
         document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
         saveState();
       }
+      function getSource() { return SOURCES.find(s => s.id === state.source) || SOURCES[0]; }
       function coverUrl(id) { return id ? `https://covers.openlibrary.org/b/id/${id}-M.jpg` : ""; }
-      function libraryUrl(b) { return `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${encodeURIComponent(`${b.title || ""} ${b.author || ""}`.trim())}`; }
+      function libraryUrl(b) {
+        const q = encodeURIComponent(`${b.title || ""} ${b.author || ""}`.trim());
+        return getSource().url(q);
+      }
       function normalizeBook(r) {
         return {
           id: String(r.id || r.key || `${r.title}-${r.author || ""}`).replace(/^\/works\//, ""),
@@ -430,11 +465,8 @@
         return { label: seed.label, items, hasMore: items.length > 0 };
       }
       function updateLoadMoreBtn(show, busy = false) {
-        const btn = document.getElementById("loadMoreBtn");
-        if (!btn) return;
-        btn.style.display = show ? "inline-block" : "none";
-        btn.disabled = busy;
-        btn.textContent = busy ? "Loading..." : "Load More";
+        const btn = document.getElementById("loadMoreBtn"); if (!btn) return;
+        btn.style.display = show ? "inline-block" : "none"; btn.disabled = busy; btn.textContent = busy ? "Loading..." : "Load More";
       }
       function buildExportText() {
         const fmt = (l, list) => !list.length ? `${l}\n- (none)` : `${l}\n` + list.map(b => `- ${b.title}${b.author ? ` — ${b.author}` : ""}`).join("\n");
@@ -468,23 +500,21 @@
         discoverCache = items.slice(); document.getElementById("discoverLabel").textContent = label;
         const g = document.getElementById("discoverGrid"); g.innerHTML = "";
         if (!items.length) { g.innerHTML = `<div class="empty">No books found.</div>`; updateLoadMoreBtn(false); return; }
-        items.forEach(b => g.appendChild(renderCard(b)));
-        updateLoadMoreBtn(hasMore);
+        items.forEach(b => g.appendChild(renderCard(b))); updateLoadMoreBtn(hasMore);
       }
       function appendDiscover(newItems, hasMore) {
         const seen = new Set(discoverCache.map(b => b.id));
         const unique = newItems.filter(b => !seen.has(b.id));
         discoverCache = discoverCache.concat(unique);
         const g = document.getElementById("discoverGrid");
-        unique.forEach(b => g.appendChild(renderCard(b)));
-        updateLoadMoreBtn(hasMore && unique.length > 0);
+        unique.forEach(b => g.appendChild(renderCard(b))); updateLoadMoreBtn(hasMore && unique.length > 0);
       }
       window.__VB = {
         get state() { return state; }, get activeBook() { return activeBook; }, setActiveBook(b) { activeBook = b; },
         get draftTolls() { return draftTolls; }, get vibeViewActive() { return vibeViewActive; }, setVibeViewActive(v) { vibeViewActive = v; },
         get lastSearchState() { return lastSearchState; }, setLastSearchState(s) { lastSearchState = s; }, get discoverCache() { return discoverCache; },
         get discoverPaging() { return discoverPaging; }, setDiscoverPaging(p) { discoverPaging = p; },
-        MOODS, TOLLS, fetchHotDiscover, fetchBooks, fetchBookDescription, buildExportText,
+        SOURCES, HEAVY_TOLLS, MOODS, TOLLS, getSource, fetchHotDiscover, fetchBooks, fetchBookDescription, buildExportText,
         renderShelf, renderDiscover, appendDiscover, updateLoadMoreBtn, renderCard, saveState, showToast, applyTheme, normalizeBook, coverUrl, libraryUrl, escapeHtml
       };
     })();
@@ -538,15 +568,26 @@
         if (!fromPop && tab !== "discover") pushBackLevel("tab-" + tab);
       }
       VB.switchTab = switchTab;
-      function openSettingsModal() { document.getElementById("exportBox").value = VB.buildExportText(); document.getElementById("settingsModal").classList.add("open"); pushBackLevel("settings"); }
+      function openSettingsModal() {
+        document.getElementById("sourceSelect").value = state.source || "westsussex";
+        document.getElementById("exportBox").value = VB.buildExportText();
+        document.getElementById("settingsModal").classList.add("open"); pushBackLevel("settings");
+      }
       function closeSettingsModal() { document.getElementById("settingsModal").classList.remove("open"); }
+      function updateCleanserPrompt(tolls) {
+        const bar = document.getElementById("cleanserBar");
+        if (!bar) return;
+        const isHeavy = (tolls || []).some(t => VB.HEAVY_TOLLS.has(t));
+        bar.classList.toggle("open", isHeavy);
+      }
       function renderTollEditor(sel) {
         VB.draftTolls.clear(); (sel || []).forEach(t => VB.draftTolls.add(t));
         const g = document.getElementById("tollGrid"); g.innerHTML = "";
         VB.TOLLS.forEach(toll => {
           const ch = document.createElement("button"); ch.type = "button"; ch.className = "toll-chip" + (VB.draftTolls.has(toll) ? " active" : ""); ch.textContent = toll;
-          ch.addEventListener("click", () => { VB.draftTolls.has(toll) ? VB.draftTolls.delete(toll) : VB.draftTolls.add(toll); ch.classList.toggle("active"); }); g.appendChild(ch);
+          ch.addEventListener("click", () => { VB.draftTolls.has(toll) ? VB.draftTolls.delete(toll) : VB.draftTolls.add(toll); ch.classList.toggle("active"); updateCleanserPrompt(Array.from(VB.draftTolls)); }); g.appendChild(ch);
         });
+        updateCleanserPrompt(sel || []);
       }
       function setModalDesc(txt) {
         const d = document.getElementById("modalDescription"), t = document.getElementById("toggleDescBtn"); d.classList.remove("expanded"); d.textContent = txt;
@@ -557,11 +598,12 @@
         const m = VB.normalizeBook({ ...book, ...(sf || st || {}) }); VB.setActiveBook(m);
         const c = document.getElementById("modalCover"); c.src = VB.coverUrl(m.coverId) || ""; c.style.display = m.coverId ? "block" : "none";
         document.getElementById("modalTitle").textContent = m.title; document.getElementById("modalAuthor").textContent = src ? `${m.author} · ${src}'s shelf` : m.author;
-        document.getElementById("modalLibraryLink").href = VB.libraryUrl(m);
+        const linkEl = document.getElementById("modalLibraryLink"), activeSrc = VB.getSource();
+        linkEl.href = VB.libraryUrl(m); linkEl.textContent = activeSrc.label;
         document.getElementById("modalTbrBtn").textContent = st ? "In TBR ✓" : "Save to TBR"; document.getElementById("modalFinishBtn").textContent = sf ? "Finished ✓" : "Mark Finished";
         const ed = document.getElementById("finishedEditor"), bg = document.getElementById("copyBragBtn");
         if (sf && !src) { ed.style.display = "block"; document.getElementById("verdictInput").value = sf.verdict || ""; renderTollEditor(sf.tolls || []); bg.style.display = sf.fromRecBy ? "inline-block" : "none"; }
-        else { ed.style.display = "none"; bg.style.display = "none"; }
+        else { ed.style.display = "none"; bg.style.display = "none"; updateCleanserPrompt([]); }
         document.getElementById("bookModal").classList.add("open"); pushBackLevel("book");
         const tok = (openBookModal._t = (openBookModal._t || 0) + 1);
         if (m.description) setModalDesc(m.description);
@@ -599,6 +641,27 @@
   <script>
     (() => {
       const VB = window.__VB, FIN = window.__VB_FINAL, state = VB.state;
+      const srcSel = document.getElementById("sourceSelect");
+      VB.SOURCES.forEach(s => { const opt = document.createElement("option"); opt.value = s.id; opt.textContent = s.full; srcSel.appendChild(opt); });
+      srcSel.addEventListener("change", () => {
+        state.source = srcSel.value; VB.saveState();
+        VB.showToast(`Default set to ${VB.getSource().label}`);
+      });
+      document.getElementById("copyTitleAuthorBtn").addEventListener("click", async () => {
+        const b = VB.activeBook; if (!b) return;
+        const txt = `${b.title} ${b.author}`.trim();
+        try { await navigator.clipboard.writeText(txt); VB.showToast("Copied title & author"); } catch {}
+      });
+      document.getElementById("cleanserBtn").addEventListener("click", async () => {
+        FIN.closeBookModal(); VB.switchTab("discover");
+        VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none";
+        const q = 'subject:"cozy mystery"';
+        VB.setDiscoverPaging({ mode: "search", query: q, url: "", page: 1, limit: 24, hasMore: true, label: "Palate Cleanser · Cozy" });
+        VB.renderDiscover([], "Loading cozy reads...", false);
+        try { const items = (await VB.fetchBooks(q, 24, 1)).filter(b => b.coverId); VB.renderDiscover(items, "Palate Cleanser · Cozy", items.length >= 10); }
+        catch { VB.renderDiscover([], "Could not load cozy reads.", false); }
+      });
+
       document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => VB.applyTheme(b.dataset.theme)));
       document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => VB.switchTab(b.dataset.tab)));
       document.getElementById("openSettingsBtn").addEventListener("click", FIN.openSettingsModal);
@@ -623,10 +686,8 @@
           document.querySelectorAll("#moodChips .chip").forEach(c => c.classList.remove("active")); ch.classList.add("active");
           VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover([], `Loading ${m.label}...`, false);
           try {
-            if (m.kind === "trending") {
-              const h = await VB.fetchHotDiscover(1);
-              VB.renderDiscover(h.items, h.label, h.hasMore);
-            } else {
+            if (m.kind === "trending") { const h = await VB.fetchHotDiscover(1); VB.renderDiscover(h.items, h.label, h.hasMore); }
+            else {
               VB.setDiscoverPaging({ mode: "search", query: m.query, url: "", page: 1, limit: 24, hasMore: true, label: m.label });
               const items = (await VB.fetchBooks(m.query, 24, 1)).filter(b => b.coverId);
               VB.renderDiscover(items, m.label, items.length >= 10);
@@ -643,22 +704,11 @@
         catch { VB.renderDiscover([], "Search failed.", false); }
       });
       document.getElementById("loadMoreBtn").addEventListener("click", async () => {
-        const pg = VB.discoverPaging, nextPage = (pg.page || 1) + 1;
-        VB.updateLoadMoreBtn(true, true);
+        const pg = VB.discoverPaging, nextPage = (pg.page || 1) + 1; VB.updateLoadMoreBtn(true, true);
         try {
-          if (pg.mode === "trending") {
-            const h = await VB.fetchHotDiscover(nextPage);
-            pg.page = nextPage;
-            VB.appendDiscover(h.items, h.hasMore);
-          } else {
-            const items = (await VB.fetchBooks(pg.query, pg.limit || 24, nextPage)).filter(b => b.coverId);
-            pg.page = nextPage;
-            VB.appendDiscover(items, items.length >= 8);
-          }
-        } catch {
-          VB.updateLoadMoreBtn(true, false);
-          VB.showToast("Couldn't load more books");
-        }
+          if (pg.mode === "trending") { const h = await VB.fetchHotDiscover(nextPage); pg.page = nextPage; VB.appendDiscover(h.items, h.hasMore); }
+          else { const items = (await VB.fetchBooks(pg.query, pg.limit || 24, nextPage)).filter(b => b.coverId); pg.page = nextPage; VB.appendDiscover(items, items.length >= 8); }
+        } catch { VB.updateLoadMoreBtn(true, false); VB.showToast("Couldn't load more books"); }
       });
       document.getElementById("backToSearchBtn").addEventListener("click", FIN.restoreSearchView);
       document.getElementById("copyNamesBtn").addEventListener("click", async () => { const t = VB.buildExportText(); document.getElementById("exportBox").value = t; try { await navigator.clipboard.writeText(t); VB.showToast("Copied list"); } catch {} });
@@ -696,7 +746,7 @@
       document.getElementById("modalSendRecBtn").addEventListener("click", async () => { const b = VB.activeBook; if (!b) return; const url = FIN.buildRecUrl(b); if (navigator.share) { try { await navigator.share({ title: `Rec: ${b.title}`, url }); return; } catch {} } try { await navigator.clipboard.writeText(url); VB.showToast("Rec link copied"); } catch {} });
 
       const TAB_ORDER = ["discover", "tbr", "finished", "friends"]; let swipe = null;
-      document.addEventListener("touchstart", e => { if (e.touches.length !== 1 || document.querySelector(".modal-backdrop.open") || e.target.closest("input, textarea, .chip-row, .view-toggle, .bottom-nav")) return; swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, locked: null }; }, { passive: true });
+      document.addEventListener("touchstart", e => { if (e.touches.length !== 1 || document.querySelector(".modal-backdrop.open") || e.target.closest("input, textarea, select, .chip-row, .view-toggle, .bottom-nav")) return; swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, locked: null }; }, { passive: true });
       document.addEventListener("touchmove", e => {
         if (!swipe || !e.touches.length) return; const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
         if (swipe.locked === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) swipe.locked = Math.abs(dx) > Math.abs(dy) * 1.1 ? "h" : "v";
