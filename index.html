@@ -212,6 +212,9 @@
         <button class="btn btn-ghost btn-sm" id="backToSearchBtn" style="display:none;">Back to Feed</button>
       </div>
       <div id="discoverGrid" class="book-grid"></div>
+      <div style="text-align:center; margin-top:16px;">
+        <button id="loadMoreBtn" class="btn btn-ghost" style="display:none; width:100%;">Load More</button>
+      </div>
     </section>
 
     <section id="tab-tbr" class="tab-panel">
@@ -342,6 +345,7 @@
       });
       let state = loadState(), activeBook = null, discoverCache = [], vibeViewActive = false;
       let lastSearchState = { label: "Trending", items: [] }, draftTolls = new Set();
+      let discoverPaging = { mode: "trending", query: "", url: "", page: 1, limit: 24, hasMore: true, label: "Trending" };
       const descCache = new Map();
 
       function loadState() {
@@ -389,23 +393,48 @@
           descCache.set(cid, text); return text;
         } catch { return ""; }
       }
-      async function fetchBooks(q, limit = 20) {
-        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=${limit}`);
+      async function fetchBooks(q, limit = 18, page = 1) {
+        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=${limit}&page=${page}`);
         if (!res.ok) throw new Error("Search failed");
         const data = await res.json();
-        return (data.docs || []).map(d => normalizeBook({ id: d.key, title: d.title, author: (d.author_name && d.author_name[0]) || "Unknown Author", coverId: d.cover_i || null, subjects: d.subject || [] }));
+        return (data.docs || []).map(d => normalizeBook({
+          id: d.key, title: d.title,
+          author: (d.author_name && d.author_name[0]) || "Unknown Author",
+          coverId: d.cover_i || null, subjects: d.subject || []
+        }));
       }
-      async function fetchHotDiscover() {
-        const idx = (state.lastTrendingIdx + 1) % TRENDING_ENDPOINTS.length; state.lastTrendingIdx = idx; saveState();
-        const pick = TRENDING_ENDPOINTS[idx];
+      async function fetchHotDiscover(page = 1) {
+        if (page === 1) {
+          const idx = (state.lastTrendingIdx + 1) % TRENDING_ENDPOINTS.length;
+          state.lastTrendingIdx = idx; saveState();
+          discoverPaging = { mode: "trending", query: "", url: TRENDING_ENDPOINTS[idx].url, page: 1, limit: 24, hasMore: true, label: TRENDING_ENDPOINTS[idx].label };
+        }
+        const offset = (page - 1) * 24;
         try {
-          const res = await fetch(pick.url); if (!res.ok) throw new Error();
-          const works = Array.isArray((await res.json()).works) ? (await fetch(pick.url).then(r => r.json())).works : [];
-          const mapped = works.map(w => normalizeBook({ id: w.key, title: w.title, author: (w.author_name && w.author_name[0]) || "Unknown Author", coverId: w.cover_i || null, subjects: w.subject || [] })).filter(b => !isNoiseBook(b));
-          if (mapped.length >= 6) return { label: pick.label, items: mapped.slice(0, 18) };
+          const sep = discoverPaging.url.includes("?") ? "&" : "?";
+          const pagedUrl = `${discoverPaging.url.replace(/limit=\d+/, "limit=24")}${sep}offset=${offset}`;
+          const res = await fetch(pagedUrl);
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          const works = Array.isArray(data.works) ? data.works : [];
+          const mapped = works.map(w => normalizeBook({
+            id: w.key, title: w.title,
+            author: (w.author_name && w.author_name[0]) || "Unknown Author",
+            coverId: w.cover_i || null, subjects: w.subject || []
+          })).filter(b => !isNoiseBook(b));
+          if (mapped.length) return { label: discoverPaging.label, items: mapped, hasMore: works.length >= 24 };
         } catch {}
-        const seed = FICTION_SEEDS[idx % FICTION_SEEDS.length];
-        return { label: seed.label, items: (await fetchBooks(seed.q, 24)).filter(b => !isNoiseBook(b)).slice(0, 18) };
+        const seed = FICTION_SEEDS[Math.max(0, state.lastTrendingIdx) % FICTION_SEEDS.length];
+        discoverPaging = { mode: "search", query: seed.q, url: "", page, limit: 24, hasMore: true, label: seed.label };
+        const items = (await fetchBooks(seed.q, 24, page)).filter(b => !isNoiseBook(b));
+        return { label: seed.label, items, hasMore: items.length > 0 };
+      }
+      function updateLoadMoreBtn(show, busy = false) {
+        const btn = document.getElementById("loadMoreBtn");
+        if (!btn) return;
+        btn.style.display = show ? "inline-block" : "none";
+        btn.disabled = busy;
+        btn.textContent = busy ? "Loading..." : "Load More";
       }
       function buildExportText() {
         const fmt = (l, list) => !list.length ? `${l}\n- (none)` : `${l}\n` + list.map(b => `- ${b.title}${b.author ? ` — ${b.author}` : ""}`).join("\n");
@@ -435,18 +464,28 @@
         if ((state.viewModes[k] || "grid") === "spines") c.appendChild(renderSpines(list));
         else { const g = document.createElement("div"); g.className = "book-grid"; list.forEach(b => g.appendChild(renderCard(b, { showTolls: k === "finished" }))); c.appendChild(g); }
       }
-      function renderDiscover(items, label) {
-        discoverCache = items; document.getElementById("discoverLabel").textContent = label;
+      function renderDiscover(items, label, hasMore = false) {
+        discoverCache = items.slice(); document.getElementById("discoverLabel").textContent = label;
         const g = document.getElementById("discoverGrid"); g.innerHTML = "";
-        if (!items.length) { g.innerHTML = `<div class="empty">No books found.</div>`; return; }
+        if (!items.length) { g.innerHTML = `<div class="empty">No books found.</div>`; updateLoadMoreBtn(false); return; }
         items.forEach(b => g.appendChild(renderCard(b)));
+        updateLoadMoreBtn(hasMore);
+      }
+      function appendDiscover(newItems, hasMore) {
+        const seen = new Set(discoverCache.map(b => b.id));
+        const unique = newItems.filter(b => !seen.has(b.id));
+        discoverCache = discoverCache.concat(unique);
+        const g = document.getElementById("discoverGrid");
+        unique.forEach(b => g.appendChild(renderCard(b)));
+        updateLoadMoreBtn(hasMore && unique.length > 0);
       }
       window.__VB = {
         get state() { return state; }, get activeBook() { return activeBook; }, setActiveBook(b) { activeBook = b; },
         get draftTolls() { return draftTolls; }, get vibeViewActive() { return vibeViewActive; }, setVibeViewActive(v) { vibeViewActive = v; },
         get lastSearchState() { return lastSearchState; }, setLastSearchState(s) { lastSearchState = s; }, get discoverCache() { return discoverCache; },
+        get discoverPaging() { return discoverPaging; }, setDiscoverPaging(p) { discoverPaging = p; },
         MOODS, TOLLS, fetchHotDiscover, fetchBooks, fetchBookDescription, buildExportText,
-        renderShelf, renderDiscover, renderCard, saveState, showToast, applyTheme, normalizeBook, coverUrl, libraryUrl, escapeHtml
+        renderShelf, renderDiscover, appendDiscover, updateLoadMoreBtn, renderCard, saveState, showToast, applyTheme, normalizeBook, coverUrl, libraryUrl, escapeHtml
       };
     })();
   </script>
@@ -534,11 +573,15 @@
         closeBookModal(); switchTab("discover");
         if (!VB.vibeViewActive) { VB.setLastSearchState({ label: document.getElementById("discoverLabel").textContent, items: VB.discoverCache.slice() }); VB.setVibeViewActive(true); pushBackLevel("similar"); }
         document.getElementById("backToSearchBtn").style.display = "inline-block";
-        VB.renderDiscover([], `Loading similar to "${book.title}"...`);
-        try { VB.renderDiscover((await VB.fetchBooks((book.subjects && book.subjects[0]) || book.author || book.title, 18)).filter(b => b.id !== book.id), `More like "${book.title}"`); }
-        catch { VB.renderDiscover([], "Could not load similar books."); }
+        const q = (book.subjects && book.subjects[0]) || book.author || book.title;
+        VB.setDiscoverPaging({ mode: "search", query: q, url: "", page: 1, limit: 18, hasMore: true, label: `More like "${book.title}"` });
+        VB.renderDiscover([], `Loading similar to "${book.title}"...`, false);
+        try {
+          const items = (await VB.fetchBooks(q, 18, 1)).filter(b => b.id !== book.id);
+          VB.renderDiscover(items, `More like "${book.title}"`, items.length >= 10);
+        } catch { VB.renderDiscover([], "Could not load similar books.", false); }
       }
-      function restoreSearchView() { VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover(VB.lastSearchState.items || [], VB.lastSearchState.label || "Trending"); }
+      function restoreSearchView() { VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover(VB.lastSearchState.items || [], VB.lastSearchState.label || "Trending", VB.discoverPaging.hasMore); }
       function checkIncomingRec() {
         const params = new URLSearchParams(window.location.search), rp = params.get("rec");
         if (rp) {
@@ -578,15 +621,44 @@
         const ch = document.createElement("button"); ch.type = "button"; ch.className = "chip"; ch.textContent = m.label;
         ch.addEventListener("click", async () => {
           document.querySelectorAll("#moodChips .chip").forEach(c => c.classList.remove("active")); ch.classList.add("active");
-          VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover([], `Loading ${m.label}...`);
-          try { if (m.kind === "trending") { const h = await VB.fetchHotDiscover(); VB.renderDiscover(h.items, h.label); } else VB.renderDiscover((await VB.fetchBooks(m.query, 24)).filter(b => b.coverId).slice(0, 18), m.label); }
-          catch { VB.renderDiscover([], "Could not load feed."); }
+          VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover([], `Loading ${m.label}...`, false);
+          try {
+            if (m.kind === "trending") {
+              const h = await VB.fetchHotDiscover(1);
+              VB.renderDiscover(h.items, h.label, h.hasMore);
+            } else {
+              VB.setDiscoverPaging({ mode: "search", query: m.query, url: "", page: 1, limit: 24, hasMore: true, label: m.label });
+              const items = (await VB.fetchBooks(m.query, 24, 1)).filter(b => b.coverId);
+              VB.renderDiscover(items, m.label, items.length >= 10);
+            }
+          } catch { VB.renderDiscover([], "Could not load feed.", false); }
         }); cw.appendChild(ch);
       });
       document.getElementById("searchForm").addEventListener("submit", async e => {
         e.preventDefault(); const q = document.getElementById("searchInput").value.trim(); if (!q) return;
-        VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none"; VB.renderDiscover([], `Searching "${q}"...`);
-        try { VB.renderDiscover(await VB.fetchBooks(q, 18), `Results for "${q}"`); } catch { VB.renderDiscover([], "Search failed."); }
+        VB.setVibeViewActive(false); document.getElementById("backToSearchBtn").style.display = "none";
+        VB.setDiscoverPaging({ mode: "search", query: q, url: "", page: 1, limit: 20, hasMore: true, label: `Results for "${q}"` });
+        VB.renderDiscover([], `Searching "${q}"...`, false);
+        try { const items = await VB.fetchBooks(q, 20, 1); VB.renderDiscover(items, `Results for "${q}"`, items.length >= 10); }
+        catch { VB.renderDiscover([], "Search failed.", false); }
+      });
+      document.getElementById("loadMoreBtn").addEventListener("click", async () => {
+        const pg = VB.discoverPaging, nextPage = (pg.page || 1) + 1;
+        VB.updateLoadMoreBtn(true, true);
+        try {
+          if (pg.mode === "trending") {
+            const h = await VB.fetchHotDiscover(nextPage);
+            pg.page = nextPage;
+            VB.appendDiscover(h.items, h.hasMore);
+          } else {
+            const items = (await VB.fetchBooks(pg.query, pg.limit || 24, nextPage)).filter(b => b.coverId);
+            pg.page = nextPage;
+            VB.appendDiscover(items, items.length >= 8);
+          }
+        } catch {
+          VB.updateLoadMoreBtn(true, false);
+          VB.showToast("Couldn't load more books");
+        }
       });
       document.getElementById("backToSearchBtn").addEventListener("click", FIN.restoreSearchView);
       document.getElementById("copyNamesBtn").addEventListener("click", async () => { const t = VB.buildExportText(); document.getElementById("exportBox").value = t; try { await navigator.clipboard.writeText(t); VB.showToast("Copied list"); } catch {} });
@@ -651,9 +723,9 @@
       VB.applyTheme(state.theme || "amber"); FIN.checkIncomingRec();
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
       (async () => {
-        VB.renderDiscover([], "Loading trending picks...");
-        try { const h = await VB.fetchHotDiscover(); VB.renderDiscover(h.items, h.label); }
-        catch { VB.renderDiscover([], "Could not load Discover feed."); }
+        VB.renderDiscover([], "Loading trending picks...", false);
+        try { const h = await VB.fetchHotDiscover(1); VB.renderDiscover(h.items, h.label, h.hasMore); }
+        catch { VB.renderDiscover([], "Could not load Discover feed.", false); }
       })();
     })();
   </script>
