@@ -328,7 +328,7 @@
 
       <div class="panel-card">
         <h3>Book List Backup (Export Only)</h3>
-        <p>Copy your TBR and Finished book titles (one per line) as a simple safety list.</p>
+        <p>Copy your shelves separated into <strong>TBR:</strong> and <strong>Finished:</strong> sections.</p>
         <textarea id="exportBox" class="code-box" readonly placeholder="Tap Copy Book Names to generate your list..."></textarea>
         <div class="btn-row">
           <button class="btn btn-sm" id="copyNamesBtn">Copy Book Names</button>
@@ -547,6 +547,14 @@
         return `${formatShelf("TBR:", state.tbr)}\n\n${formatShelf("Finished:", state.finished)}`;
       }
 
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function renderCard(book, opts = {}) {
         const card = document.createElement("div");
         card.className = "book-card";
@@ -566,7 +574,7 @@
             ${badges.length ? `<div class="badge-row">${badges.join("")}</div>` : ""}
           </div>
         `;
-        card.addEventListener("click", () => openBookModal(book, opts.readOnlySource || null));
+        card.addEventListener("click", () => window.__VB.openBookModal(book, opts.readOnlySource || null));
         return card;
       }
 
@@ -584,7 +592,7 @@
             </div>
             <div class="spine-meta">${escapeHtml(meta)}</div>
           `;
-          row.addEventListener("click", () => openBookModal(book, readOnlySource));
+          row.addEventListener("click", () => window.__VB.openBookModal(book, readOnlySource));
           wrap.appendChild(row);
         });
         return wrap;
@@ -622,15 +630,6 @@
         items.forEach(b => grid.appendChild(renderCard(b)));
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      // Expose hook for Part 3 wiring
       window.__VB = {
         get state() { return state; },
         get activeBook() { return activeBook; },
@@ -809,6 +808,7 @@
 
         document.getElementById("bookModal").classList.add("open");
       }
+      VB.openBookModal = openBookModal;
 
       function closeBookModal() {
         document.getElementById("bookModal").classList.remove("open");
