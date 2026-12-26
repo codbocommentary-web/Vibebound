@@ -249,13 +249,40 @@
       background: var(--surface); border-top-left-radius: 20px; border-top-right-radius: 20px;
       border: 1px solid var(--border); padding: 16px;
     }
-    .modal-top { display: flex; gap: 12px; margin-bottom: 12px; }
+    .modal-top { display: flex; gap: 12px; margin-bottom: 10px; }
     .modal-cover {
       width: 88px; height: 132px; border-radius: 10px;
       background: var(--surface-2); object-fit: cover; flex-shrink: 0;
     }
     .modal-title { margin: 0 0 4px; font-size: 1.12rem; line-height: 1.25; }
     .modal-author { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
+    .modal-desc-wrap { margin: 6px 0 12px; }
+    .modal-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--muted);
+      white-space: pre-line;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .modal-desc.expanded {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+    .desc-toggle {
+      margin-top: 4px;
+      padding: 0;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .toll-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
     .toll-chip {
@@ -391,6 +418,10 @@
           <a id="modalLibraryLink" class="btn btn-ghost btn-sm" target="_blank" rel="noopener" style="display:inline-block; text-decoration:none;">West Sussex Lib</a>
         </div>
       </div>
+      <div class="modal-desc-wrap">
+        <p id="modalDescription" class="modal-desc">Loading description...</p>
+        <button type="button" id="toggleDescBtn" class="desc-toggle" style="display:none;">Read more</button>
+      </div>
       <div class="modal-actions">
         <button class="btn btn-sm" id="modalTbrBtn">Save to TBR</button>
         <button class="btn btn-ghost btn-sm" id="modalFinishBtn">Mark Finished</button>
@@ -455,6 +486,7 @@
       let vibeViewActive = false;
       let lastSearchState = { label: "Fresh Picks", items: [] };
       let draftTolls = new Set();
+      const descCache = new Map();
 
       function loadState() {
         try {
@@ -501,7 +533,7 @@
 
       function libraryUrl(book) {
         const q = encodeURIComponent(`${book.title || ""} ${book.author || ""}`.trim());
-        return `https://wscc.ent.sirsidynix.net.uk/client/en_GB/default/search/results?qu=${q}`;
+        return `https://libraries.westsussex.gov.uk/Search/Results?lookfor=${q}`;
       }
 
       function normalizeBook(raw) {
@@ -513,8 +545,35 @@
           subjects: Array.isArray(raw.subjects) ? raw.subjects.slice(0, 6) : [],
           verdict: raw.verdict || "",
           tolls: Array.isArray(raw.tolls) ? raw.tolls : [],
-          fromRecBy: raw.fromRecBy || ""
+          fromRecBy: raw.fromRecBy || "",
+          description: raw.description || ""
         };
+      }
+
+      function extractDescription(data) {
+        const raw = data && (
+          data.description ||
+          (Array.isArray(data.excerpts) && data.excerpts[0] && data.excerpts[0].excerpt)
+        );
+        if (!raw) return "";
+        const text = typeof raw === "string" ? raw : (raw.value || "");
+        return text.replace(/\[source[^\]]*\]/gi, "").replace(/\s+\n/g, "\n").trim();
+      }
+
+      async function fetchBookDescription(bookId) {
+        const cleanId = String(bookId || "").replace(/^\/works\//, "");
+        if (!cleanId || !cleanId.startsWith("OL")) return "";
+        if (descCache.has(cleanId)) return descCache.get(cleanId);
+        try {
+          const res = await fetch(`https://openlibrary.org/works/${cleanId}.json`);
+          if (!res.ok) return "";
+          const data = await res.json();
+          const desc = extractDescription(data);
+          descCache.set(cleanId, desc);
+          return desc;
+        } catch {
+          return "";
+        }
       }
 
       function pickStartupQuery() {
@@ -640,7 +699,7 @@
         get lastSearchState() { return lastSearchState; },
         setLastSearchState(s) { lastSearchState = s; },
         get discoverCache() { return discoverCache; },
-        MOODS, TOLLS, pickStartupQuery, fetchBooks, buildExportText,
+        MOODS, TOLLS, pickStartupQuery, fetchBooks, fetchBookDescription, buildExportText,
         renderShelf, renderDiscover, renderCard, saveState, showToast,
         applyTheme, normalizeBook, coverUrl, libraryUrl, escapeHtml
       };
@@ -774,6 +833,18 @@
         });
       }
 
+      function setModalDescriptionText(text) {
+        const descEl = document.getElementById("modalDescription");
+        const toggleBtn = document.getElementById("toggleDescBtn");
+        descEl.classList.remove("expanded");
+        descEl.textContent = text;
+        requestAnimationFrame(() => {
+          const isClamped = descEl.scrollHeight > descEl.clientHeight + 2;
+          toggleBtn.style.display = isClamped ? "inline-block" : "none";
+          toggleBtn.textContent = "Read more";
+        });
+      }
+
       function openBookModal(book, readOnlySource = null) {
         const storedFinished = state.finished.find(b => b.id === book.id);
         const storedTbr = state.tbr.find(b => b.id === book.id);
@@ -807,6 +878,17 @@
         }
 
         document.getElementById("bookModal").classList.add("open");
+
+        const token = (openBookModal._token = (openBookModal._token || 0) + 1);
+        if (merged.description) {
+          setModalDescriptionText(merged.description);
+        } else {
+          setModalDescriptionText("Loading description...");
+          VB.fetchBookDescription(merged.id).then(desc => {
+            if (openBookModal._token !== token) return;
+            setModalDescriptionText(desc || "No synopsis available on Open Library for this edition.");
+          });
+        }
       }
       VB.openBookModal = openBookModal;
 
@@ -880,6 +962,13 @@
       });
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("toggleDescBtn").addEventListener("click", () => {
+        const descEl = document.getElementById("modalDescription");
+        const btn = document.getElementById("toggleDescBtn");
+        const expanded = descEl.classList.toggle("expanded");
+        btn.textContent = expanded ? "Show less" : "Read more";
       });
 
       document.querySelectorAll(".view-toggle").forEach(toggle => {
@@ -1101,6 +1190,13 @@
       });
 
       // PWA back-swipe guard + More Like This popstate restore
+      if (!window.history.state || !window.history.state.vibeboundRoot) {
+        window.history.replaceState({ vibeboundRoot: true }, "");
+      }
+      window.addEventListener("popstate", () => {
+        if (document.getElementById("bookModal").classList.contains("open")) {
+          closeBookModal();
+               // PWA back-swipe guard + More Like This popstate restore
       if (!window.history.state || !window.history.state.vibeboundRoot) {
         window.history.replaceState({ vibeboundRoot: true }, "");
       }
