@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VibeBound</title>
+  <meta name="description" content="Discover books by vibe, track your TBR, finished & DNF shelves, and share recommendations with friends. No account needed." />
+  <meta property="og:title" content="VibeBound — Discover Books by Vibe" />
+  <meta property="og:description" content="Find your next read by mood or genre, track your shelves locally, and share VB1 friend codes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://codbocommentary-web.github.io/Vibebound/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="VibeBound — Discover Books by Vibe" />
+  <meta name="twitter:description" content="Find your next read by mood or genre, track your shelves locally, and share VB1 friend codes." />
   <meta name="theme-color" content="#0f0f11" />
   <link rel="manifest" href="manifest.json" />
   <style>
@@ -164,6 +172,7 @@
     <div class="btn-row"><button class="btn btn-sm" id="copyJsonBackupBtn">Copy Backup</button><button class="btn btn-ghost btn-sm" id="shareJsonBackupBtn">Share Backup</button><button class="btn btn-ghost btn-sm" id="restoreJsonBackupBtn">Restore</button></div><hr class="divider" />
     <label class="field-label" for="exportBox">Plain Text List</label><textarea id="exportBox" class="code-box" readonly></textarea>
     <div class="btn-row"><button class="btn btn-ghost btn-sm" id="copyNamesBtn">Copy List</button><button class="btn btn-ghost btn-sm" id="shareNamesBtn">Share List</button></div>
+    <p style="font-size:.76rem; color:var(--muted); margin:12px 0 0; line-height:1.4;"><strong>Privacy:</strong> Your shelves, tags, and friends stay on this device (localStorage). Save a JSON backup occasionally so you never lose your list.</p>
   </div></div>
   <div id="bookModal" class="modal-backdrop"><div class="modal-sheet">
     <div class="modal-top"><img id="modalCover" class="modal-cover" alt="" /><div style="min-width:0; flex:1;"><h2 id="modalTitle" class="modal-title"></h2><p id="modalAuthor" class="modal-author"></p><div class="btn-row"><a id="modalLibraryLink" class="btn btn-ghost btn-sm" rel="noopener" style="text-decoration:none;">West Sussex Lib</a><button type="button" id="copyTitleAuthorBtn" class="btn btn-ghost btn-sm">Copy</button></div></div></div>
