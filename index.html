@@ -496,7 +496,7 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],paint=n=>star
  im.onerror=()=>{clearTimeout(tm);res(null);};
  im.src=url;
  });
- const cid=cleanCoverId(f.coverId);
+ const cid=C.cleanCoverId(f.coverId);
  const coverImg=(cid&&await loadCover(`https://covers.openlibrary.org/b/id/${cid}-L.jpg`))||await loadCover(C.coverUrl(f.coverId));
  const renderCardCanvas=withCover=>{
  const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const g=cv.getContext("2d");
