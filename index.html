@@ -1696,7 +1696,7 @@ try {
  }
  render();
  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTimeout(render, 50)));
- setInterval(() => { if (document.getElementById("tab-recap")?.classList.contains("active")) { box.dataset.off = String(parseInt(box.dataset.off || "0", 10) + 5); box.style.transition = "opacity .45s"; box.style.opacity = "0.25"; setTimeout(() => { render(); box.style.opacity = "1"; }, 450); } }, 5000);
+ setInterval(() => { if (document.getElementById("tab-recap")?.classList.contains("active")) { box.dataset.off = String(parseInt(box.dataset.off || "0", 10) + 5); const row = box.querySelector("div > div"); if (row) { row.style.transition = "opacity .9s ease"; row.style.opacity = "0"; setTimeout(() => { render(); const r2 = box.querySelector("div > div"); if (r2) { r2.style.opacity = "0"; requestAnimationFrame(() => { r2.style.transition = "opacity .9s ease"; r2.style.opacity = "1"; }); } }, 900); } else render(); } }, 5000);
 })();
 </script>
 <style>
