@@ -529,7 +529,7 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
  document.getElementById("shareJsonBackupBtn").onclick=()=>{markBackedUp();shareTxt(JSON.stringify(C.state),"VibeBound Backup");};
  document.getElementById("restoreJsonBackupBtn").onclick=()=>{try{const p=JSON.parse(document.getElementById("jsonBackupBox").value.trim());if(!p||typeof p!=="object"||(!Array.isArray(p.tbr)&&!Array.isArray(p.finished)&&!Array.isArray(p.dnf)))throw 0;const d=C.defState(),cl=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==="object"&&x.title).map(C.norm):[],cf=a=>Array.isArray(a)?a.filter(f=>f&&f.name&&Array.isArray(f.finished)).map(f=>({name:String(f.name),finished:cl(f.finished)})):[];C.setState({...d,...p,theme:p.theme||d.theme,profileName:typeof p.profileName==="string"?p.profileName:d.profileName,genrePages:p.genrePages&&typeof p.genrePages==="object"?p.genrePages:{},viewModes:{...d.viewModes,...(p.viewModes||{})},reading:cl(p.reading),tbr:cl(p.tbr),finished:cl(p.finished),dnf:cl(p.dnf),friends:cf(p.friends),vibeTags:Array.isArray(p.vibeTags)?p.vibeTags:[],vibeAuto:p.vibeAuto!==false});document.getElementById("myDisplayName").value=C.state.profileName||"";C.save();C.applyTheme(C.state.theme||"amber");C.syncMyVibeUi();C.checkBackupBanner();refresh();C.toast("Restored!");}catch{C.toast("Invalid backup JSON");}};
  document.getElementById("copyNamesBtn").onclick=()=>shareTxt(C.buildExport(),"Book list");document.getElementById("shareNamesBtn").onclick=()=>shareTxt(C.buildExport(),"My VibeBound List");
- document.getElementById("shareShelfLinkBtn").onclick=()=>{const code=N.buildShelfCode();document.getElementById("myShelfCodeBox").value=code;shareTxt(N.buildShelfLink(code),"VibeBound Shelf Link");};
+ document.getElementById("shareShelfLinkBtn").onclick=()=>{const code=N.buildShelfCode(),link=N.buildShelfLink(code);document.getElementById("myShelfCodeBox").value=link;shareTxt(link,"VibeBound Shelf Link");};
  document.getElementById("copyShelfCodeBtn").onclick=()=>{const code=N.buildShelfCode();document.getElementById("myShelfCodeBox").value=code;shareTxt(code,"Shelf code");};
  document.getElementById("saveFriendBtn").onclick=()=>{try{const n=N.saveFriendCode(document.getElementById("friendCodeInput").value);if(!n)return;document.getElementById("friendCodeInput").value="";N.renderFriends();C.toast(`Saved ${n}`);}catch{C.toast("Invalid VB1 code or link");}};
  document.getElementById("myDisplayName").oninput=e=>{C.state.profileName=e.target.value.trim();C.save();};
@@ -675,8 +675,8 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
   yrBooks.forEach(b=>{const mo=+String(b.finishedAt||"").slice(5,7);if(mo>=1&&mo<=12)counts[mo-1]++;});
   const mx=Math.max(1,...counts),barsEl=$("recapBars");
   if(barsEl)barsEl.innerHTML=counts.map((c,i)=>`<div class="bar-col" title="${MONTHS[i]}: ${c}"><div class="bar-fill" style="height:${Math.round((c/mx)*42)}px;opacity:${c?1:0.2}"></div><div class="bar-lbl">${MONTHS[i][0]}</div></div>`).join("");
-  const titleEl=$("calMonthTitle"),grid=$("calGrid");if(!titleEl||!grid)return;
-  titleEl.textContent=`${MONTHS[calM]} ${calY}`;
+  const calTitleEl=$("calMonthTitle"),grid=$("calGrid");if(!calTitleEl||!grid)return;
+  calTitleEl.textContent=`${MONTHS[calM]} ${calY}`;
   grid.innerHTML=["M","T","W","T","F","S","S"].map(d=>`<div class="cal-dow">${d}</div>`).join("");
   const first=new Date(calY,calM,1),offset=(first.getDay()+6)%7,days=new Date(calY,calM+1,0).getDate();
   for(let i=0;i<offset;i++){const e=document.createElement("div");e.className="cal-cell empty";grid.appendChild(e);}
@@ -846,7 +846,7 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
   };
   sb.onclick=()=>{
    const cur=C.state.reading.find(x=>x.id===book.id);if(!cur)return;
-   const mins=Math.max(1,Math.round(timerSec/60));
+   if(timerSec<30){C.toast("Read at least 30s to log");return;}const mins=Math.max(1,Math.round(timerSec/60));
    stopTimer();timerSec=0;disp.textContent="00:00";
    cur.minutesRead=(+cur.minutesRead||0)+mins;
    const td=C.todayIso();
