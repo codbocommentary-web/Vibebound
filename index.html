@@ -277,7 +277,7 @@
  <input id="tbrSearchInput" class="shelf-search" type="search" placeholder="Filter TBR..." /><div id="tbrContainer"></div>
  </section>
  <section id="tab-finished" class="tab-panel">
- <div class="section-bar"><div class="section-title" id="finishedCount">Finished</div><div class="section-controls"><button type="button" id="importPhotoBtn" class="btn btn-ghost btn-sm">+ Import Photo</button><input type="file" id="importPhotoInput" accept="image/*" hidden /><button type="button" id="toggleRecapBtn" class="btn btn-ghost btn-sm">Recap</button><div class="view-toggle" data-shelf="finished"><button data-mode="grid" class="active">Grid</button><button data-mode="spines">Spines</button></div></div></div>
+ <div class="section-bar"><div class="section-title" id="finishedCount">Finished</div><div class="section-controls"><button type="button" id="importPhotoBtn" class="btn btn-ghost btn-sm">+ Import Photo</button><input type="file" id="importPhotoInput" accept="image/*" hidden /><div class="view-toggle" data-shelf="finished"><button data-mode="grid" class="active">Grid</button><button data-mode="spines">Spines</button></div></div></div>
  <input id="finishedSearchInput" class="shelf-search" type="search" placeholder="Filter Finished by title, author, verdict or note..." /><div class="chip-row" id="finishedTollFilters"></div><div id="finishedContainer"></div>
  </section>
  <section id="tab-recap" class="tab-panel">
@@ -346,7 +346,7 @@
    <li><strong>Track your shelves:</strong> TBR, Currently Reading (progress, timer, streak), Finished and DNF. Spin your TBR when you can't choose.</li>
    <li><strong>Rate your reads:</strong> Stars (tap again for half stars), a two-word verdict, vibe tags and spoiler-free Content Warnings.</li>
    <li><strong>Quotes:</strong> Save lines you loved on a finished book and share them as a quote card with the cover.</li>
-   <li><strong>Recap:</strong> In Finished, open <em>Recap</em> for your year in books, monthly cover calendar, reading goal, all your quotes, and shareable Year and Reading Log cards.</li>
+   <li><strong>Recap:</strong> Open the <em>Recap</em> tab for your year in books, monthly cover calendar, reading goal, all your quotes, and shareable Year and Reading Log cards.</li>
    <li><strong>Custom covers:</strong> Missing or wrong cover? Use ⋯ on a book to add your own photo, cropped to fit.</li>
    <li><strong>Friends &amp; sharing:</strong> Share a <em>Vibe Card</em>, swap <em>VB1</em> shelf codes in Friends, compare shelves and see shared reads.</li>
    <li><strong>Library &amp; shops:</strong> Pick your library or bookshop in Settings (⚙️) — the button on each book opens it there.</li>
@@ -632,7 +632,7 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
  document.querySelectorAll(".modal-backdrop").forEach(m=>m.onclick=e=>{if(e.target===m){if(m.id==="guideModal")markGuideSeen();else N.closeAll();}});
  document.querySelectorAll(".theme-btn").forEach(b=>b.onclick=()=>C.applyTheme(b.dataset.theme));document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>C.switchTab(b.dataset.tab));
  document.getElementById("toggleDescBtn").onclick=()=>{const d=document.getElementById("modalDescription");document.getElementById("toggleDescBtn").textContent=d.classList.toggle("expanded")?"Show less":"Read more";};
- document.getElementById("toggleRecapBtn").onclick=()=>C.switchTab("recap");
+ 
  document.querySelectorAll(".view-toggle").forEach(tg=>{const s=tg.dataset.shelf;tg.querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b.dataset.mode===(C.state.viewModes[s]||"grid"));b.onclick=()=>{C.state.viewModes[s]=b.dataset.mode;C.save();tg.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));refresh();};});});
  ["tbr","finished","dnf"].forEach(k=>{document.getElementById(`${k}SearchInput`).oninput=e=>{C.shelfQ[k]=e.target.value;C.renderShelf(k);};});
  document.getElementById("spinTbrBtn").onclick=()=>{const q=(C.shelfQ.tbr||"").trim().toLowerCase(),pool=q?C.state.tbr.filter(b=>[b.title,b.author,b.verdict,b.note].some(x=>(x||"").toLowerCase().includes(q))):C.state.tbr;if(!pool.length){C.toast(q?"No matching TBR books":"TBR is empty");return;}C.openBook(pool[Math.floor(Math.random()*pool.length)]);};
