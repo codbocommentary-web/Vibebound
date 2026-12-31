@@ -456,7 +456,7 @@
  const JUNK_RE = /\b(sermonum|persius|horace|proceedings|encyclopedia|grammar|latin|anthology|criticism|companion|soundtrack|score|sheet music|vocal score|piano|manga|graphic novel adaptation|cliffnotes|sparknotes|study guide)\b/i;
  const FOREIGN_TITLE_RE = /\b(der|die|das|und|ein|eine|el|la|los|las|para|con|por|del|le|les|des|une|dans|pour|avec|sur|przewodnik|powieść|wydanie|tom|księga|uitgave|bundel|edición|guerra|mundial|edição|tradução|romans)\b/i;
  const NON_LATIN_RE = /[^\u0000-\u024F\u2000-\u206F]/;
- const BUILD_VER = "2026.12.31-v9"; const defState = () => ({ build:BUILD_VER, theme:"amber", source:"westsussex", profileName:"", reading:[], tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, newPage:0, myVibePage:0, genrePages:{}, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastBackupAt:0, backupSnoozeAt:0, guideSeen:false, readDates:[] });
+ const BUILD_VER = "2026.12.31-v10"; const defState = () => ({ build:BUILD_VER, theme:"amber", source:"westsussex", profileName:"", reading:[], tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, newPage:0, myVibePage:0, genrePages:{}, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastBackupAt:0, backupSnoozeAt:0, guideSeen:false, readDates:[] });
  let state = load(), activeBook = null, discoverCache = [], vibeView = false, lastSearch = {label:"New Releases",items:[],paging:null}, draftTolls = new Set(), filterTolls = new Set(), shelfQ = {tbr:"",finished:"",dnf:""}, reqTok = 0;
  let paging = {mode:"new",query:NEW_QUERY,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label:`New ${curYear - 1}-${String(curYear).slice(-2)}`};
  const descCache = new Map(), fetchCache = new Map(), CACHE_TTL = 6 * 60 * 60 * 1000;
@@ -702,7 +702,7 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  if(withCover){
  const scale=Math.max(1080/withCover.width,1350/withCover.height);
  const dw=withCover.width*scale,dh=withCover.height*scale;
- const dx=(1080-dw)/2,dy=(1350-dh)/2;
+ const dx=(1080-dw)/2,dy=0;
  g.drawImage(withCover,dx,dy,dw,dh);
  const scrim=g.createLinearGradient(0,0,0,1350);
  scrim.addColorStop(0,"rgba(15,15,17,0.22)");
