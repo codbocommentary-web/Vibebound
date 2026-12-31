@@ -362,7 +362,7 @@
  <input id="finishedDateInput" class="date-compact" type="date" aria-label="Finish Date" />
  </div>
  <input id="verdictInput" class="text-input" type="text" placeholder="Two-word verdict (e.g. Twisted brilliance)" style="margin-bottom:8px;" />
- <input id="finishedNoteInput" class="text-input" type="text" placeholder="Private note (kept off Vibe Card)" style="margin-bottom:8px;" />
+ <input id="finishedNoteInput" class="text-input" type="text" placeholder="Private note (kept off Vibe Card)" style="display:none;" />
  <div class="selected-tags" id="selectedTolls"></div>
  <div class="toll-drawer" id="tollDrawer"><div id="tollGrid" class="toll-grid" style="margin:0;"></div></div>
  <div class="btn-row" style="margin-top:8px;"><button type="button" class="btn btn-sm" id="vibeCardBtn">Vibe Card</button><button type="button" class="btn btn-danger btn-sm" id="removeFinishedBtn">Remove</button></div>
@@ -1355,7 +1355,7 @@ try {
    <div id="vbQuoteList"></div>
    <textarea id="vbQuoteInput" rows="3" placeholder="Type a line you loved..." style="width:100%;box-sizing:border-box;"></textarea>
    <div class="btn-row" style="margin-top:8px;"><button type="button" id="vbQuoteAdd" class="btn btn-sm">Save Quote</button>
-   <button type="button" id="vbBecause" class="btn btn-ghost btn-sm">More Like This Vibe</button></div>`;
+   </div>`;
   fe.appendChild(quoteBox);
  }
  const renderQuotes = () => {
@@ -1375,13 +1375,25 @@ try {
    };
    d.querySelector("[data-share]").onclick = () => {
     const [cv, x] = cardBase("Quote");
-    x.fillStyle = "#F3EAD8"; x.font = "italic 52px Georgia, serif";
-    const endY = wrapText(x, "\u201C" + q.text + "\u201D", 540, 380, 860, 72);
-    x.font = "700 44px Georgia, serif"; x.fillStyle = "#F5A623";
-    wrapText(x, q.title, 540, Math.min(endY + 90, 1050), 860, 56);
-    x.font = "400 38px Georgia, serif"; x.fillStyle = "#C9BFA9";
-    x.fillText(q.author || "", 540, Math.min(endY + 160, 1120));
-    saveCanvas(cv, "vibebound-quote.png");
+    const book = [...st().finished, ...st().tbr, ...st().reading].find(y => y.id === q.bookId);
+    const coverSrc = q.cover || (book && (book.customCover || C.coverUrlFor(book))) || "";
+    const draw = (img) => {
+     let top = 340;
+     if (img) { const w = 300, hh = 450; x.drawImage(img, 540 - w / 2, 210, w, hh); top = 760; }
+     x.fillStyle = "#F3EAD8"; x.font = "italic 46px Georgia, serif";
+     const endY = wrapText(x, "\u201C" + q.text + "\u201D", 540, top, 860, 62);
+     x.font = "700 42px Georgia, serif"; x.fillStyle = "#F5A623";
+     wrapText(x, q.title, 540, Math.min(endY + 60, 1080), 860, 54);
+     x.font = "400 36px Georgia, serif"; x.fillStyle = "#C9BFA9";
+     x.fillText(q.author || "", 540, Math.min(endY + 125, 1150));
+     saveCanvas(cv, "vibebound-quote.png");
+    };
+    if (!coverSrc) { draw(null); return; }
+    const img = new Image();
+    if (!coverSrc.startsWith("data:")) img.crossOrigin = "anonymous";
+    img.onload = () => draw(img);
+    img.onerror = () => draw(null);
+    img.src = coverSrc;
    };
    list.appendChild(d);
   });
@@ -1389,7 +1401,7 @@ try {
  if ($("vbQuoteAdd")) $("vbQuoteAdd").onclick = () => {
   const b = C.activeBook, t = $("vbQuoteInput").value.trim();
   if (!b || !t) { C.toast("Type a quote first"); return; }
-  st().quotes.unshift({ id: "q_" + Date.now(), bookId: b.id, title: b.title, author: b.author, text: t, at: C.todayIso() });
+  st().quotes.unshift({ id: "q_" + Date.now(), bookId: b.id, title: b.title, author: b.author, text: t, at: C.todayIso(), cover: b.customCover || C.coverUrlFor(b) || "" });
   C.save(); $("vbQuoteInput").value = ""; renderQuotes(); C.toast("Quote saved");
  };
  if ($("vbBecause")) $("vbBecause").onclick = async () => {
