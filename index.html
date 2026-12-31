@@ -705,10 +705,16 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  pool=pool.filter(b=>!seen.has(b.id)).sort(()=>Math.random()-.5);
  const t=++turn;pick=null;$("blindTags").innerHTML="";$("blindText").textContent="Finding your date...";$("blindRevealBtn").disabled=true;
  $("blindModal").classList.add("open");N.pushLvl("blind");
- let b=pool[0],d="";
- for(const x of pool.slice(0,5)){const got=await C.fetchDesc(x.id);if(t!==turn)return;if(got){b=x;d=got;break;}}
+ let b=pool[0],d="",pages=0;
+ const pageCount=async x=>{try{const r=await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(x.title)}&author=${encodeURIComponent(x.author)}&limit=1&fields=number_of_pages_median`);const j=await r.json();return (j.docs&&j.docs[0]&&j.docs[0].number_of_pages_median)||0;}catch{return 0;}};
+ const scored=[];
+ for(const x of pool.slice(0,8)){const pc=await pageCount(x);if(t!==turn)return;scored.push({x,pc});if(pc&&pc<=300)break;}
+ scored.sort((a,z)=>((a.pc&&a.pc<=300)?0:1)-((z.pc&&z.pc<=300)?0:1));
+ for(const s of scored.slice(0,5)){const got=await C.fetchDesc(s.x.id);if(t!==turn)return;if(got){b=s.x;d=got;pages=s.pc;break;}}
+ if(!d&&scored.length){b=scored[0].x;pages=scored[0].pc;}
  pick=b;seen.add(b.id);
  const tags=[...new Set((b.subjects||[]).map(x=>String(x).trim()).filter(x=>x.length<24&&!/[:=(\/]|fiction|large type|accessible|protected|reading level/i.test(x)&&!b.title.toLowerCase().includes(x.toLowerCase())&&!b.author.toLowerCase().includes(x.toLowerCase())))].slice(0,4);
+ if(pages)tags.unshift(pages<=200?"Short & sharp":pages<=300?"A quick one":"A chunky one");
  tags.forEach(x=>{const el=document.createElement("span");el.className="mini-badge";el.textContent=x;$("blindTags").appendChild(el);});
  $("blindText").textContent=d?hide(d,b):"No description for this one. Trust the tags.";$("blindRevealBtn").disabled=false;
  }
