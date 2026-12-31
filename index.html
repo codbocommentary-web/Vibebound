@@ -359,6 +359,10 @@
   <button type="button" class="btn btn-sm" id="manualIsbnGoBtn">Search</button>
  </div>
  </div></div>
+ <div id="dayBooksModal" class="modal-backdrop"><div class="modal-sheet">
+ <div class="sheet-head"><h3 id="dayBooksTitle">Finished Books</h3><button type="button" class="btn btn-ghost btn-sm" id="closeDayBooksBtn">Close</button></div>
+ <div id="dayBooksList" class="spine-list"></div>
+ </div></div>
  <div id="toast" class="toast"></div>
  <script>
  (() => {
@@ -478,7 +482,7 @@ f.finished.forEach(b=>{
  g.appendChild(C.renderCard(cardBook,f.name,!!mine));
 });c.appendChild(g);w.appendChild(c);});w.querySelectorAll("[data-rf]").forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.rf,fr=st.friends[idx];if(!fr)return;st.friends.splice(idx,1);C.save();renderFriends();C.toast(`Removed ${fr.name}`,()=>{st.friends.splice(idx,0,fr);C.save();renderFriends();});});}
  function switchTab(tab,px=0,fromPop=false){document.querySelectorAll(".tab-panel").forEach(p=>{const on=p.id===`tab-${tab}`;if(on)p.style.setProperty("--slide-dir",`${px}px`);p.classList.toggle("active",on);});document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(["tbr","finished","dnf"].includes(tab))C.renderShelf(tab);if(tab==="friends"){document.getElementById("myDisplayName").value=C.state.profileName||"";renderFriends();}if(!fromPop&&tab!=="discover")pushLvl("tab-"+tab);}
- const closeAll=()=>["manualAddModal","settingsModal","bookModal","blindModal","guideModal","scanModal"].forEach(id=>document.getElementById(id).classList.remove("open"));
+ const closeAll=()=>["manualAddModal","settingsModal","bookModal","blindModal","guideModal","scanModal","dayBooksModal"].forEach(id=>document.getElementById(id).classList.remove("open"));
  const persistFinished=()=>{const b=C.activeBook;if(!b)return;const i=C.state.finished.findIndex(x=>x.id===b.id);if(i<0)return;C.state.finished[i]={...C.state.finished[i],finishedAt:document.getElementById("finishedDateInput").value||"",verdict:document.getElementById("verdictInput").value.trim().split(/\s+/).slice(0,2).join(" "),note:document.getElementById("finishedNoteInput").value.trim(),tolls:[...C.draftTolls]};C.save();if(C.refreshShelves)C.refreshShelves();};
  const renderSelectedTolls=()=>{const w=document.getElementById("selectedTolls"),dr=document.getElementById("tollDrawer");w.innerHTML="";[...C.draftTolls].forEach(t=>{const p=document.createElement("button");p.type="button";p.className="tag-pill";p.textContent=`${t} ×`;p.onclick=()=>{C.draftTolls.delete(t);renderSelectedTolls();renderTollsGrid();persistFinished();};w.appendChild(p);});const add=document.createElement("button");add.type="button";add.className="tag-add-btn";add.textContent=dr.classList.contains("open")?"Done":"＋ Add tags";add.onclick=()=>{dr.classList.toggle("open");add.textContent=dr.classList.contains("open")?"Done":"＋ Add tags";};w.appendChild(add);document.getElementById("cleanserBar").classList.toggle("open",[...C.draftTolls].some(x=>C.HEAVY.has(x)));};
  const renderTollsGrid=()=>{const g=document.getElementById("tollGrid");g.innerHTML="";C.TOLLS.forEach(t=>{const c=document.createElement("button");c.type="button";c.className="toll-chip"+(C.draftTolls.has(t)?" active":"");c.textContent=t;c.onclick=()=>{C.draftTolls.has(t)?C.draftTolls.delete(t):C.draftTolls.add(t);c.classList.toggle("active");renderSelectedTolls();persistFinished();};g.appendChild(c);});};
@@ -688,15 +692,32 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
    if(books.length){
     const top=books[0],cu=C.coverUrl(top.coverId);
     cell.innerHTML=`${cu?`<img src="${cu}" alt="" loading="lazy"/>`:`<div class="cal-fallback">${C.esc(top.title.slice(0,18))}</div>`}<span class="cal-day">${d}</span>${books.length>1?`<span class="cal-more">+${books.length-1}</span>`:""}`;
-    cell.onclick=()=>C.openBook(top);
+    cell.onclick=()=>{
+     if(books.length===1)return C.openBook(top);
+     const dm=$("dayBooksModal"),dt=$("dayBooksTitle"),dl=$("dayBooksList");
+     if(!dm||!dt||!dl)return C.openBook(top);
+     dt.textContent=`${d} ${MONTHS[calM]} ${calY} (${books.length})`;
+     dl.innerHTML="";
+     books.forEach(b=>{
+      const row=document.createElement("div");row.className="spine-row";
+      row.innerHTML=`<div class="spine-main"><div class="spine-title">${C.esc(b.title)}</div><div class="card-author">${C.esc(b.author)}</div></div><div class="spine-meta">${b.rating?C.fmtStars(b.rating):""}</div>`;
+      row.onclick=()=>{dm.classList.remove("open");C.openBook(b);};
+      dl.appendChild(row);
+     });
+     dm.classList.add("open");
+    };
    }else{
     cell.innerHTML=`<span class="cal-day">${d}</span>`;
    }
    grid.appendChild(cell);
   }
+  syncCalNav();
  }
  if($("calPrevBtn"))$("calPrevBtn").onclick=()=>{calM--;if(calM<0){calM=11;calY--;}window.__VB_CAL_YEAR=calY;renderRecapExtras();if(window.__VB_RENDER_VIBES)window.__VB_RENDER_VIBES();};
- if($("calNextBtn"))$("calNextBtn").onclick=()=>{calM++;if(calM>11){calM=0;calY++;}window.__VB_CAL_YEAR=calY;renderRecapExtras();if(window.__VB_RENDER_VIBES)window.__VB_RENDER_VIBES();};
+ const nowDate=new Date(),maxY=nowDate.getFullYear(),maxM=nowDate.getMonth();
+ const syncCalNav=()=>{if($("calNextBtn"))$("calNextBtn").disabled=(calY>maxY||(calY===maxY&&calM>=maxM));};
+ if($("calNextBtn"))$("calNextBtn").onclick=()=>{if(calY>maxY||(calY===maxY&&calM>=maxM))return;calM++;if(calM>11){calM=0;calY++;}window.__VB_CAL_YEAR=calY;renderRecapExtras();if(window.__VB_RENDER_VIBES)window.__VB_RENDER_VIBES();};
+ if($("closeDayBooksBtn"))$("closeDayBooksBtn").onclick=()=>$("dayBooksModal").classList.remove("open");
  if($("saveCalCardBtn"))$("saveCalCardBtn").onclick=async()=>{
   const cv=document.createElement("canvas");cv.width=1080;cv.height=1080;const g=cv.getContext("2d");
   g.fillStyle="#0f0f11";g.fillRect(0,0,1080,1080);
