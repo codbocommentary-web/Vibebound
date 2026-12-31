@@ -1478,30 +1478,69 @@ try {
   };
   new MutationObserver(paintGoal).observe(recap, { attributes: true, attributeFilter: ["class"] });
   paintGoal();
-  $("vbYearCard").onclick = () => {
+  $("vbYearCard").onclick = async () => {
    const yr = String(new Date().getFullYear());
    const done = st().finished.filter(b => String(b.finishedAt || "").startsWith(yr));
    const tollCount = {};
    done.forEach(b => (b.tolls || []).forEach(t => tollCount[t] = (tollCount[t] || 0) + 1));
-   const topVibes = Object.entries(tollCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e[0]).join(" · ");
-   const [cv, x] = cardBase("My " + yr + " in Books");
-   x.fillStyle = "#F3EAD8"; x.font = "700 150px Georgia, serif";
+   const topVibes = Object.entries(tollCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e[0]).join(" \u00B7 ");
+   const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
+   const x = cv.getContext("2d");
+   x.fillStyle = "#0f0f11"; x.fillRect(0, 0, 1080, 1350);
+   const loadImg = src => new Promise(res => {
+    if (!src) return res(null);
+    const im = new Image();
+    if (!src.startsWith("data:")) im.crossOrigin = "anonymous";
+    const tm = setTimeout(() => res(null), 3000);
+    im.onload = () => { clearTimeout(tm); res(im); };
+    im.onerror = () => { clearTimeout(tm); res(null); };
+    im.src = src;
+   });
+   const covers = (await Promise.all(done.slice(0, 24).map(b => loadImg(b.customCover || C.coverUrlFor(b))))).filter(Boolean);
+   if (covers.length) {
+    const cols = 4, cw = 1080 / cols, ch = cw * 1.5;
+    let i = 0;
+    for (let row = 0; row * ch < 1350; row++)
+     for (let col = 0; col < cols; col++) {
+      const img = covers[i++ % covers.length];
+      const scale = Math.max(cw / img.width, ch / img.height);
+      const dw = img.width * scale, dh = img.height * scale;
+      x.save(); x.beginPath(); x.rect(col * cw, row * ch, cw, ch); x.clip();
+      x.drawImage(img, col * cw + (cw - dw) / 2, row * ch + (ch - dh) / 2, dw, dh);
+      x.restore();
+     }
+    const scrim = x.createLinearGradient(0, 0, 0, 1350);
+    scrim.addColorStop(0, "rgba(15,15,17,0.55)");
+    scrim.addColorStop(0.5, "rgba(15,15,17,0.78)");
+    scrim.addColorStop(1, "rgba(15,15,17,0.96)");
+    x.fillStyle = scrim; x.fillRect(0, 0, 1080, 1350);
+   }
+   x.strokeStyle = "rgba(245,158,11,0.75)"; x.lineWidth = 6; x.strokeRect(32, 32, 1016, 1286);
+   x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,0.85)"; x.shadowBlur = 14;
+   x.fillStyle = "#f59e0b"; x.font = "700 58px -apple-system,Roboto,sans-serif";
+   x.fillText("My " + yr + " in Books", 540, 170);
+   x.fillStyle = "#f3f3f5"; x.font = "700 170px -apple-system,Roboto,sans-serif";
    x.fillText(String(done.length), 540, 430);
-   x.font = "400 44px Georgia, serif"; x.fillStyle = "#C9BFA9";
+   x.font = "400 46px -apple-system,Roboto,sans-serif"; x.fillStyle = "#e5e5ea";
    x.fillText("books finished", 540, 510);
    if (topVibes) {
-    x.fillStyle = "#F5A623"; x.font = "700 42px Georgia, serif";
-    x.fillText("Top vibes", 540, 660);
-    x.fillStyle = "#F3EAD8"; x.font = "400 44px Georgia, serif";
-    wrapText(x, topVibes, 540, 740, 860, 58);
+    x.fillStyle = "#f59e0b"; x.font = "700 44px -apple-system,Roboto,sans-serif";
+    x.fillText("Top vibes", 540, 670);
+    x.fillStyle = "#f3f3f5"; x.font = "400 46px -apple-system,Roboto,sans-serif";
+    wrapText(x, topVibes, 540, 750, 920, 60);
    }
    const best = [...done].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
    if (best && best.rating) {
-    x.fillStyle = "#F5A623"; x.font = "700 42px Georgia, serif";
-    x.fillText("Top rated", 540, 940);
-    x.fillStyle = "#F3EAD8"; x.font = "italic 44px Georgia, serif";
-    wrapText(x, best.title, 540, 1020, 860, 58);
+    x.fillStyle = "#f59e0b"; x.font = "700 44px -apple-system,Roboto,sans-serif";
+    x.fillText("Top rated", 540, 950);
+    x.fillStyle = "#f3f3f5"; x.font = "italic 46px -apple-system,Roboto,sans-serif";
+    wrapText(x, best.title, 540, 1030, 920, 60);
    }
+   x.shadowBlur = 0;
+   x.font = "700 44px -apple-system,Roboto,sans-serif"; x.fillStyle = "#f59e0b";
+   x.fillText("VibeBound", 540, 1225);
+   x.font = "400 28px -apple-system,Roboto,sans-serif"; x.fillStyle = "#d4d4d8";
+   x.fillText("codbocommentary-web.github.io/Vibebound", 540, 1272);
    saveCanvas(cv, "vibebound-year.png");
   };
   $("vbAllQuotes").onclick = () => {
