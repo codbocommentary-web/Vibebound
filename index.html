@@ -1759,5 +1759,70 @@ try {
  window.__vbAmbientNow = () => { const host = document.createElement("div"); host.innerHTML = scenes[i % scenes.length]; i++; const el = host.firstChild; document.body.appendChild(el); setTimeout(() => el.remove(), 10500); };
 })();
 </script>
+<script>
+(() => {
+ const C = window.__VB_CORE; if (!C) return;
+ const card = document.getElementById("recapCard");
+ if (!card || document.getElementById("vbStats")) return;
+ const box = document.createElement("div"); box.id = "vbStats";
+ card.appendChild(box);
+ const esc = s => String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ C.state.pageCounts = C.state.pageCounts || {};
+ async function fetchPages(done) {
+  let changed = false;
+  for (const b of done) {
+   if (C.state.pageCounts[b.id]) continue;
+   try {
+    const q = encodeURIComponent((b.title || "") + " " + (b.author || ""));
+    const r = await fetch("https://openlibrary.org/search.json?q=" + q + "&fields=number_of_pages_median&limit=1");
+    const j = await r.json();
+    const n = j.docs && j.docs[0] && j.docs[0].number_of_pages_median;
+    C.state.pageCounts[b.id] = n || 300; changed = true;
+   } catch (e) { C.state.pageCounts[b.id] = 300; changed = true; }
+  }
+  if (changed) { C.save(); render(); }
+ }
+ function render() {
+  const yr = String(new Date().getFullYear());
+  const done = (C.state.finished || []).filter(b => String(b.finishedAt || "").startsWith(yr))
+    .slice().sort((a,b) => String(a.finishedAt).localeCompare(String(b.finishedAt)));
+  if (!done.length) { box.innerHTML = ""; return; }
+  const dist = [5,4,3,2,1].map(s => done.filter(b => Math.round(b.rating || 0) === s).length);
+  const maxD = Math.max(1, ...dist);
+  const pages = done.reduce((t,b) => t + (C.state.pageCounts[b.id] || 300), 0);
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const mc = Array(12).fill(0);
+  done.forEach(b => { const d = new Date(b.finishedAt); if (!isNaN(d)) mc[d.getMonth()]++; });
+  const busy = months[mc.indexOf(Math.max(...mc))];
+  const days = [...new Set(done.map(b => String(b.finishedAt).slice(0,10)))].sort();
+  let streak = 1, run = 1;
+  for (let i = 1; i < days.length; i++) {
+   run = (new Date(days[i]) - new Date(days[i-1])) === 86400000 ? run + 1 : 1;
+   streak = Math.max(streak, run);
+  }
+  const first = done[0], last = done[done.length - 1];
+  const fmt = b => { const d = new Date(b.finishedAt); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", {day:"numeric", month:"short"}); };
+  const verdicts = done.map(b => b.verdict).filter(Boolean);
+  const tile = (k,v) => `<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;">${k}</div><div style="font-weight:800;margin-top:2px;">${v}</div></div>`;
+  const bookRow = (label,b) => `<div style="display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px;margin-bottom:8px;"><img src="${esc(C.coverUrlFor(b))}" alt="" style="width:40px;height:60px;object-fit:cover;border-radius:5px;flex:none;"><div><b>${label}: ${esc(b.title)}</b><div style="font-size:12px;opacity:.75;">${esc(b.author || "")} · ${fmt(b)}</div></div></div>`;
+  box.innerHTML = `
+   <h3 style="margin:16px 0 8px;">⭐ Rating distribution</h3>
+   ${dist.map((n,i) => `<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0;"><span style="width:34px;">${5-i}★</span><div style="flex:1;height:12px;border-radius:99px;background:var(--border);overflow:hidden;"><div style="height:100%;width:${Math.round(n/maxD*100)}%;background:var(--accent);"></div></div><b>${n}</b></div>`).join("")}
+   <h3 style="margin:16px 0 8px;">📖 Pages &amp; pace</h3>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    ${tile("Pages read", "~" + pages.toLocaleString("en-GB"))}
+    ${tile("Busiest month", busy)}
+    ${tile("Books / month", (done.length / 12).toFixed(1))}
+    ${tile("Finish streak", streak + (streak === 1 ? " day" : " days"))}
+   </div>
+   <h3 style="margin:16px 0 8px;">🏁 First &amp; last of ${yr}</h3>
+   ${bookRow("First", first)}${done.length > 1 ? bookRow("Latest", last) : ""}
+   ${verdicts.length ? `<h3 style="margin:16px 0 8px;">💬 Verdict wall</h3><div style="display:flex;flex-wrap:wrap;gap:6px;">${verdicts.map(v => `<span style="background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:5px 10px;font-size:12px;">${esc(v)}</span>`).join("")}</div>` : ""}`;
+  fetchPages(done);
+ }
+ render();
+ document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTimeout(render, 60)));
+})();
+</script>
 </body>
 </html>
