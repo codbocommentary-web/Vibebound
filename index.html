@@ -1651,5 +1651,52 @@ try {
  }
 })();
 </script>
+<script>
+(() => {
+ const C = window.__VB_CORE; if (!C) return;
+ const card = document.getElementById("recapCard"); if (!card || document.getElementById("vbCosy")) return;
+ const box = document.createElement("div"); box.id = "vbCosy";
+ card.insertBefore(box, card.firstChild);
+ const esc = s => String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ function render() {
+  const yr = String(new Date().getFullYear());
+  const done = (C.state.finished || []).filter(b => String(b.finishedAt || "").startsWith(yr));
+  const all = C.state.finished || [], dnf = C.state.dnf || [];
+  const authors = {}; done.forEach(b => { if (b.author) authors[b.author] = (authors[b.author] || 0) + 1; });
+  const topAuthor = Object.entries(authors).sort((a,b)=>b[1]-a[1])[0];
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const dayCount = [0,0,0,0,0,0,0];
+  done.forEach(b => { const d = new Date(b.finishedAt); if (!isNaN(d)) dayCount[d.getDay()]++; });
+  const topDay = dayCount.indexOf(Math.max(...dayCount));
+  const dnfRate = (all.length + dnf.length) ? Math.round(dnf.length / (all.length + dnf.length) * 100) : 0;
+  const five = done.filter(b => (b.rating || 0) >= 5).slice(0, 5);
+  const covers = done.slice(0, 6).map(b => C.coverUrlFor(b)).filter(Boolean);
+  const goal = C.state.readingGoal || 12;
+  const pct = Math.min(100, Math.round(done.length / goal * 100));
+  box.innerHTML = `
+   <div style="border-radius:16px;overflow:hidden;margin-bottom:12px;background:linear-gradient(135deg,#fde8d7,#f9d5e5 55%,#dbeafe);padding:14px;color:#5b3a29;">
+    <div style="display:flex;gap:6px;margin-bottom:10px;">${covers.map(u=>`<img src="${esc(u)}" alt="" style="flex:1;min-width:0;height:74px;object-fit:cover;border-radius:8px;">`).join("") || '<div style="font-size:28px;">📚</div>'}</div>
+    <div style="font-size:30px;font-weight:800;line-height:1;">${done.length} books</div>
+    <div style="font-size:13px;opacity:.85;margin:4px 0 10px;">${yr} so far · cosy progress</div>
+    <div style="height:12px;border-radius:99px;background:rgba(255,255,255,.65);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f59e0b,#ec4899);border-radius:99px;"></div></div>
+    <div style="font-size:12px;margin-top:6px;">Goal ${done.length} / ${goal} · ${pct}%</div>
+   </div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+    ${[["Most-read author", topAuthor ? esc(topAuthor[0]) + " ×" + topAuthor[1] : "—"],
+       ["Finish day", done.length ? days[topDay] : "—"],
+       ["DNF rate", dnfRate + "%"],
+       ["Quotes saved", String((C.state.quotes || []).length)]]
+      .map(([k,v])=>`<div style="background:linear-gradient(135deg,#fff7ed,#fdf2f8);border:1px solid #f5d0c5;border-radius:12px;padding:10px;color:#5b3a29;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;">${k}</div><div style="font-weight:800;margin-top:2px;">${v}</div></div>`).join("")}
+   </div>
+   ${five.length ? `<div style="margin-bottom:12px;"><div style="font-weight:800;margin-bottom:8px;">⭐ Top Shelf</div><div style="display:flex;gap:6px;">${five.map(b=>`<img data-vb-book="${esc(b.id)}" src="${esc(C.coverUrlFor(b))}" alt="${esc(b.title)}" title="${esc(b.title)}" style="flex:1;min-width:0;height:96px;object-fit:cover;border-radius:8px;cursor:pointer;">`).join("")}</div></div>` : ""}`;
+  box.querySelectorAll("[data-vb-book]").forEach(img => img.onclick = () => {
+   const b = all.find(x => x.id === img.dataset.vbBook); if (b && C.openBook) C.openBook(b);
+  });
+ }
+ render();
+ document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTimeout(render, 50)));
+ setInterval(() => { if (document.getElementById("tab-recap")?.classList.contains("active")) render(); }, 4000);
+})();
+</script>
 </body>
 </html>
