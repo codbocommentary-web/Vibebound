@@ -1,4 +1,4 @@
-const CACHE_NAME = "vibebound-v2026-12-31-v3";
+const CACHE_NAME = "vibebound-v2026-12-31-v4";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -25,6 +25,21 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+function fetchWithTimeout(request, ms = 3500) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    fetch(request)
+      .then((res) => {
+        clearTimeout(timer);
+        resolve(res);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -32,10 +47,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML / navigation so deploys are not stuck behind old shells
+  // Timed network-first for HTML / navigation so slow deploys fall back quickly to cached shell
   if (request.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
-      fetch(request)
+      fetchWithTimeout(request, 3500)
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
