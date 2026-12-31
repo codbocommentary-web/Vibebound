@@ -202,6 +202,12 @@
 .spine-row .spine-title,.spine-row .card-author{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9);}
 .spine-row .spine-meta{text-shadow:0 1px 6px rgba(0,0,0,.9);}
 </style>
+<style>
+.section-controls .btn{border:1.5px solid var(--accent)!important;color:var(--accent)!important;font-weight:700!important;background:color-mix(in srgb,var(--accent) 14%,transparent)!important;padding:8px 14px!important;}
+.section-controls .view-toggle{border:1.5px solid var(--accent)!important;}
+.section-controls .view-toggle button.active{background:var(--accent)!important;color:#111!important;font-weight:700;}
+.section-title{font-size:1.05rem;font-weight:800;}
+</style>
 </head>
 <body data-theme="amber">
  <header class="app-header">
@@ -212,7 +218,7 @@
  <button class="theme-btn" data-theme="slate" aria-label="Slate theme" style="background:#38bdf8"></button>
  <button class="theme-btn" data-theme="paper" aria-label="Paper theme" style="background:#f5f1e8"></button>
  </div>
- <button class="icon-btn" id="openSettingsBtn" aria-label="Settings and Backup" title="Settings & Backup">⚙️</button>
+ <button class="icon-btn" id="openSettingsBtn" aria-label="Settings and Backup" title="Settings & Backup">📖</button>
  </div>
  </header>
  <main>
@@ -1447,6 +1453,14 @@ try {
 
  // ---- Reading goal + Year card + mood forecast in Recap ----
  const recap = $("recapCard");
+ if (recap && !$("vbRecapClose")) {
+  const cb = document.createElement("button");
+  cb.type = "button"; cb.id = "vbRecapClose"; cb.className = "btn btn-ghost btn-sm";
+  cb.textContent = "Close Recap";
+  cb.style.cssText = "display:block;margin:12px auto 0;";
+  cb.onclick = () => recap.classList.remove("open");
+  setTimeout(() => recap.appendChild(cb), 0);
+ }
  if (recap && !$("vbGoal")) {
   const g = document.createElement("div");
   g.id = "vbGoal";
