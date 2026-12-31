@@ -13,8 +13,12 @@
  <meta name="twitter:title" content="VibeBound — Discover Books by Vibe" />
  <meta name="twitter:description" content="Find your next read by mood or genre, track your shelves locally, and share VB1 friend codes." />
  <meta name="theme-color" content="#0f0f11" />
+ <meta name="apple-mobile-web-app-capable" content="yes" />
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+ <meta name="apple-mobile-web-app-title" content="VibeBound" />
  <link rel="manifest" href="manifest.json" />
- <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png" />
+ <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+ <link rel="apple-touch-icon" href="icons/icon-192.png" />
  <style>
  :root { --bg:#0d0c0b; --surface:#171514; --surface-2:#23201d; --border:#2f2a25; --text:#f4efe6; --muted:#a39b8e; --accent:#f59e0b; --accent-soft:rgba(245,158,11,.15); --radius:14px; --serif:Georgia,"Newsreader","Lora",ui-serif,serif; }
  body[data-theme="slate"] { --bg:#0b1118; --surface:#131c26; --surface-2:#1c2937; --border:#2a3b4f; --text:#eef4fa; --muted:#91a6bc; --accent:#38bdf8; --accent-soft:rgba(56,189,248,.16); }
@@ -185,6 +189,13 @@
  .vibe-bar-cnt { text-align:right; font-weight:700; color:var(--text); }
  .scan-video { width:100%; max-height:300px; border-radius:12px; background:#000; object-fit:cover; display:block; margin-bottom:10px; }
 
+ 
+ .crop-stage { position:relative; width:100%; max-width:300px; aspect-ratio:2/3; margin:0 auto 12px; background:#000; border:2px solid var(--accent); border-radius:12px; overflow:hidden; touch-action:none; cursor:grab; }
+ .crop-stage:active { cursor:grabbing; }
+ .crop-stage img { position:absolute; left:50%; top:50%; transform-origin:center center; user-select:none; -webkit-user-drag:none; pointer-events:none; max-width:none; max-height:none; }
+ .crop-grid { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to right,transparent 33.2%,rgba(245,158,11,.35) 33.3%,rgba(245,158,11,.35) 33.6%,transparent 33.7%,transparent 66.2%,rgba(245,158,11,.35) 66.3%,rgba(245,158,11,.35) 66.6%,transparent 66.7%),linear-gradient(to bottom,transparent 33.2%,rgba(245,158,11,.35) 33.3%,rgba(245,158,11,.35) 33.6%,transparent 33.7%,transparent 66.2%,rgba(245,158,11,.35) 66.3%,rgba(245,158,11,.35) 66.6%,transparent 66.7%); }
+ .crop-controls { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+ .crop-controls input[type="range"] { flex:1; accent-color:var(--accent); }
  </style>
 </head>
 <body data-theme="amber">
@@ -380,13 +391,24 @@
  <div class="sheet-head"><h3 id="dayBooksTitle">Finished Books</h3><button type="button" class="btn btn-ghost btn-sm" id="closeDayBooksBtn">Close</button></div>
  <div id="dayBooksList" class="spine-list"></div>
  </div></div>
- <div id="photoImportModal" class="modal-backdrop"><div class="modal-sheet">
+ <div id="photoImportModal","cropCoverModal" class="modal-backdrop"><div class="modal-sheet">
  <div class="sheet-head"><h3>Import from Photo</h3><button type="button" class="btn btn-ghost btn-sm" id="closePhotoImportBtn">Close</button></div>
  <p id="photoImportStatus" style="margin:0 0 10px; font-size:.84rem; color:var(--muted);">Scanning photo...</p>
  <div id="photoImportList" style="max-height:50vh; overflow-y:auto; margin-bottom:12px;"></div>
  <div class="btn-row">
   <button type="button" class="btn" id="confirmPhotoImportBtn" style="flex:1;" disabled>Add Selected to Finished</button>
  </div>
+ </div></div>
+ <div id="cropCoverModal" class="modal-backdrop"><div class="modal-sheet">
+ <div class="sheet-head"><h3>Crop Cover</h3><button type="button" class="btn btn-ghost btn-sm" id="closeCropBtn">Cancel</button></div>
+ <p style="margin:0 0 10px; font-size:.82rem; color:var(--muted);">Drag and zoom to position your cover within the 2:3 frame.</p>
+ <div id="cropStage" class="crop-stage"><img id="cropImg" alt="" /><div class="crop-grid"></div></div>
+ <div class="crop-controls"><span style="color:var(--muted);font-size:.9rem;">−</span><input id="cropZoom" type="range" min="1" max="3" step="0.02" value="1" /><span style="color:var(--muted);font-size:.9rem;">+</span></div>
+ <div class="btn-row" style="margin-bottom:10px; justify-content:center;">
+  <button type="button" class="btn btn-ghost btn-sm" id="cropRotateBtn">↻ Rotate 90°</button>
+  <button type="button" class="btn btn-ghost btn-sm" id="cropResetBtn">Reset</button>
+ </div>
+ <button type="button" class="btn" id="cropSaveBtn" style="width:100%;">Snap &amp; Save Cover</button>
  </div></div>
  <div id="toast" class="toast"></div>
  <script>
@@ -434,7 +456,7 @@
  const JUNK_RE = /\b(sermonum|persius|horace|proceedings|encyclopedia|grammar|latin|anthology|criticism|companion|soundtrack|score|sheet music|vocal score|piano|manga|graphic novel adaptation|cliffnotes|sparknotes|study guide)\b/i;
  const FOREIGN_TITLE_RE = /\b(der|die|das|und|ein|eine|el|la|los|las|para|con|por|del|le|les|des|une|dans|pour|avec|sur|przewodnik|powieść|wydanie|tom|księga|uitgave|bundel|edición|guerra|mundial|edição|tradução|romans)\b/i;
  const NON_LATIN_RE = /[^\u0000-\u024F\u2000-\u206F]/;
- const BUILD_VER = "2026.12.31-v7"; const defState = () => ({ build:BUILD_VER, theme:"amber", source:"westsussex", profileName:"", reading:[], tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, newPage:0, myVibePage:0, genrePages:{}, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastBackupAt:0, backupSnoozeAt:0, guideSeen:false, readDates:[] });
+ const BUILD_VER = "2026.12.31-v9"; const defState = () => ({ build:BUILD_VER, theme:"amber", source:"westsussex", profileName:"", reading:[], tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, newPage:0, myVibePage:0, genrePages:{}, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastBackupAt:0, backupSnoozeAt:0, guideSeen:false, readDates:[] });
  let state = load(), activeBook = null, discoverCache = [], vibeView = false, lastSearch = {label:"New Releases",items:[],paging:null}, draftTolls = new Set(), filterTolls = new Set(), shelfQ = {tbr:"",finished:"",dnf:""}, reqTok = 0;
  let paging = {mode:"new",query:NEW_QUERY,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label:`New ${curYear - 1}-${String(curYear).slice(-2)}`};
  const descCache = new Map(), fetchCache = new Map(), CACHE_TTL = 6 * 60 * 60 * 1000;
@@ -687,8 +709,6 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  scrim.addColorStop(0.38,"rgba(15,15,17,0.62)");
  scrim.addColorStop(1,"rgba(15,15,17,0.97)");
  g.fillStyle=scrim;g.fillRect(0,0,1080,1350);
- g.fillStyle="rgba(13,12,11,0.78)";
- g.fillRect(56,560,968,610);
  }
  g.strokeStyle="rgba(245,158,11,0.75)";g.lineWidth=6;g.strokeRect(32,32,1016,1286);
  g.textAlign="center";g.shadowColor="rgba(0,0,0,0.8)";g.shadowBlur=14;
@@ -1011,33 +1031,101 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  C.NAV.closeAll=()=>{stopScanner();stopTimer();origCloseAll();};
 
 
- // --- 5. Custom Cover Photo Upload (compressed to ~320x480 JPEG) ---
- function compressCoverFile(file, maxW = 320, maxH = 480) {
-  return new Promise((resolve, reject) => {
-   const img = new Image();
-   const url = URL.createObjectURL(file);
-   img.onload = () => {
-    URL.revokeObjectURL(url);
-    const targetRatio = maxW / maxH;
-    const srcRatio = img.width / img.height;
-    let sx = 0, sy = 0, sw = img.width, sh = img.height;
-    if (srcRatio > targetRatio) {
-     sw = img.height * targetRatio;
-     sx = (img.width - sw) / 2;
-    } else if (srcRatio < targetRatio) {
-     sh = img.width / targetRatio;
-     sy = (img.height - sh) / 2;
-    }
-    const cv = document.createElement("canvas");
-    cv.width = maxW;
-    cv.height = maxH;
-    cv.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-    resolve(cv.toDataURL("image/jpeg", 0.75));
-   };
-   img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
-   img.src = url;
-  });
+ // --- 5. Custom Cover Photo Upload with Interactive 2:3 Crop Modal ---
+ let cropState = { img:null, url:"", scale:1, tx:0, ty:0, rot:0, book:null, cur:null, baseScale:1 };
+ function updateCropTransform(){
+  const im=$("cropImg"),st=$("cropStage");if(!im||!st||!cropState.img)return;
+  const w=st.clientWidth||300,h=st.clientHeight||450;
+  const iw=cropState.img.width,ih=cropState.img.height;
+  const swapped=cropState.rot%180!==0;
+  const rw=swapped?ih:iw,rh=swapped?iw:ih;
+  const base=Math.max(w/rw,h/rh);
+  cropState.baseScale=base;
+  const s=base*cropState.scale;
+  const maxX=Math.max(0,(rw*s-w)/2),maxY=Math.max(0,(rh*s-h)/2);
+  cropState.tx=Math.max(-maxX,Math.min(maxX,cropState.tx));
+  cropState.ty=Math.max(-maxY,Math.min(maxY,cropState.ty));
+  im.style.width=iw+"px";im.style.height=ih+"px";
+  im.style.transform=`translate(-50%,-50%) translate(${cropState.tx}px,${cropState.ty}px) rotate(${cropState.rot}deg) scale(${s})`;
  }
+ function openCropModal(file, book, cur){
+  if(cropState.url)URL.revokeObjectURL(cropState.url);
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+   cropState={img:im,url,scale:1,tx:0,ty:0,rot:0,book,cur,baseScale:1};
+   const ci=$("cropImg");if(ci)ci.src=url;
+   const zm=$("cropZoom");if(zm)zm.value="1";
+   $("cropCoverModal").classList.add("open");
+   C.NAV.pushLvl("cropCover");
+   requestAnimationFrame(updateCropTransform);
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);C.toast("Could not load image");};
+  im.src=url;
+ }
+ function closeCropModal(){
+  $("cropCoverModal").classList.remove("open");
+  if(cropState.url){URL.revokeObjectURL(cropState.url);cropState.url="";}
+  cropState.img=null;
+ }
+ (function wireCropUi(){
+  const st=$("cropStage"),zm=$("cropZoom");
+  if(!st)return;
+  let dragging=false,sx=0,sy=0,ox=0,oy=0,pinchDist=0,pinchScale=1;
+  st.addEventListener("pointerdown",e=>{
+   if(!cropState.img)return;
+   dragging=true;sx=e.clientX;sy=e.clientY;ox=cropState.tx;oy=cropState.ty;
+   st.setPointerCapture&&st.setPointerCapture(e.pointerId);
+  });
+  st.addEventListener("pointermove",e=>{
+   if(!dragging||!cropState.img)return;
+   cropState.tx=ox+(e.clientX-sx);cropState.ty=oy+(e.clientY-sy);
+   updateCropTransform();
+  });
+  const endDrag=()=>{dragging=false;};
+  st.addEventListener("pointerup",endDrag);st.addEventListener("pointercancel",endDrag);
+  st.addEventListener("touchstart",e=>{
+   if(e.touches.length===2&&cropState.img){
+    dragging=false;
+    pinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    pinchScale=cropState.scale;
+   }
+  },{passive:true});
+  st.addEventListener("touchmove",e=>{
+   if(e.touches.length===2&&pinchDist>0&&cropState.img){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    cropState.scale=Math.max(1,Math.min(3,pinchScale*(d/pinchDist)));
+    if(zm)zm.value=String(cropState.scale);
+    updateCropTransform();
+   }
+  },{passive:true});
+  if(zm)zm.oninput=()=>{cropState.scale=parseFloat(zm.value)||1;updateCropTransform();};
+  if($("cropRotateBtn"))$("cropRotateBtn").onclick=()=>{cropState.rot=(cropState.rot+90)%360;cropState.tx=0;cropState.ty=0;updateCropTransform();};
+  if($("cropResetBtn"))$("cropResetBtn").onclick=()=>{cropState.rot=0;cropState.scale=1;cropState.tx=0;cropState.ty=0;if(zm)zm.value="1";updateCropTransform();};
+  if($("closeCropBtn"))$("closeCropBtn").onclick=closeCropModal;
+  if($("cropSaveBtn"))$("cropSaveBtn").onclick=()=>{
+   if(!cropState.img||!cropState.cur)return;
+   const outW=320,outH=480;
+   const w=st.clientWidth||300,h=st.clientHeight||450;
+   const ratio=outW/w;
+   const cv=document.createElement("canvas");cv.width=outW;cv.height=outH;
+   const ctx=cv.getContext("2d");
+   ctx.fillStyle="#000";ctx.fillRect(0,0,outW,outH);
+   ctx.translate(outW/2+cropState.tx*ratio,outH/2+cropState.ty*ratio);
+   ctx.rotate(cropState.rot*Math.PI/180);
+   const s=cropState.baseScale*cropState.scale*ratio;
+   ctx.scale(s,s);
+   ctx.drawImage(cropState.img,-cropState.img.width/2,-cropState.img.height/2);
+   const dataUrl=cv.toDataURL("image/jpeg",0.8);
+   const cur=cropState.cur,book=cropState.book;
+   cur.customCover=dataUrl;book.customCover=dataUrl;
+   C.save();
+   const cov=$("modalCover");if(cov){cov.src=dataUrl;cov.style.display="block";}
+   const clr=$("clearCustomCoverBtn");if(clr)clr.style.display="inline-block";
+   if(C.refreshShelves)C.refreshShelves();
+   closeCropModal();
+   C.toast("Custom cover saved");
+  };
+ })();
  function syncCustomCoverUi(book) {
   const btn = $("customCoverBtn"), clr = $("clearCustomCoverBtn"), inp = $("customCoverInput");
   if (!btn || !inp) return;
@@ -1048,23 +1136,13 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
    if (!findOwned(book.id)) { C.toast("Save book to a shelf first"); return; }
    inp.click();
   };
-  inp.onchange = async e => {
+  inp.onchange = e => {
    const f = e.target.files && e.target.files[0];
    inp.value = "";
    if (!f) return;
    const cur = findOwned(book.id);
    if (!cur) { C.toast("Save book to a shelf first"); return; }
-   try {
-    const dataUrl = await compressCoverFile(f);
-    cur.customCover = dataUrl;
-    book.customCover = dataUrl;
-    C.save();
-    const cov = $("modalCover");
-    if (cov) { cov.src = dataUrl; cov.style.display = "block"; }
-    if (clr) clr.style.display = "inline-block";
-    if (C.refreshShelves) C.refreshShelves();
-    C.toast("Custom cover saved");
-   } catch { C.toast("Could not process image"); }
+   openCropModal(f, book, cur);
   };
   if (clr) {
    clr.onclick = () => {
