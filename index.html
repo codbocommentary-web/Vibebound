@@ -1670,12 +1670,12 @@ try {
   const topDay = dayCount.indexOf(Math.max(...dayCount));
   const dnfRate = (all.length + dnf.length) ? Math.round(dnf.length / (all.length + dnf.length) * 100) : 0;
   const five = done.filter(b => (b.rating || 0) >= 5).slice(0, 5);
-  const covers = done.slice(0, 6).map(b => C.coverUrlFor(b)).filter(Boolean);
+  const covers = done.slice(0, 12).map(b => C.coverUrlFor(b)).filter(Boolean);
   const goal = C.state.readingGoal || 12;
   const pct = Math.min(100, Math.round(done.length / goal * 100));
   box.innerHTML = `
    <div style="border-radius:16px;overflow:hidden;margin-bottom:12px;background:var(--surface);border:1px solid var(--border);padding:14px;color:var(--text);">
-    <div style="display:flex;gap:6px;margin-bottom:10px;">${covers.map(u=>`<img src="${esc(u)}" alt="" style="width:64px;height:96px;flex:none;object-fit:cover;border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.18);">`).join("") || '<div style="font-size:28px;">📚</div>'}</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">${covers.map(u=>`<img src="${esc(u)}" alt="" style="flex:1 1 0;min-width:0;max-width:64px;aspect-ratio:2/3;height:auto;object-fit:cover;border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.18);">`).join("") || '<div style="font-size:28px;">📚</div>'}</div>
     <div style="font-size:30px;font-weight:800;line-height:1;">${done.length} books</div>
     <div style="font-size:13px;opacity:.85;margin:4px 0 10px;">${yr} so far</div>
     <div style="height:12px;border-radius:99px;background:rgba(255,255,255,.65);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f59e0b,#ec4899);border-radius:99px;"></div></div>
