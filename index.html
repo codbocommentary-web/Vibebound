@@ -1817,5 +1817,81 @@ try {
  anchor.parentNode.insertBefore(b, anchor.nextSibling);
 })();
 </script>
+<script>
+(function(){try{
+const C=window.__VB_CORE; if(!C) return;
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* Reading personality (on-device, from your stats) */
+function personality(){
+ const fin=C.state.finished||[]; if(fin.length<3) return "";
+ const tolls={}; fin.forEach(b=>(b.tolls||[]).forEach(t=>tolls[t]=(tolls[t]||0)+1));
+ const top=Object.entries(tolls).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ const authors={}; fin.forEach(b=>authors[b.author]=(authors[b.author]||0)+1);
+ const topAuthor=Object.entries(authors).sort((a,b)=>b[1]-a[1])[0];
+ const rated=fin.filter(b=>b.rating>0);
+ const avg=rated.length?(rated.reduce((s,b)=>s+b.rating,0)/rated.length):0;
+ const heavy=top.some(t=>/bleak|haunting|wrecked|devastating|dark/i.test(t));
+ const cozy=top.some(t=>/cozy|comfort|warm|gentle/i.test(t));
+ let line="";
+ if(heavy&&topAuthor&&topAuthor[1]>=3) line=`You read like someone collecting emotional damage on purpose — ${topAuthor[1]} ${topAuthor[0]} palate cleansers between the ${String(top[0]||"heavy").toLowerCase()} stuff.`;
+ else if(heavy) line=`${fin.length} books deep and your top vibe is ${top[0]||"heavy"}. You don't read to relax, you read to feel something.`;
+ else if(cozy) line=`A comfort reader with standards: ${fin.length} finished, top vibe ${top[0]}, average ${avg?avg.toFixed(1):"—"} stars.`;
+ else line=`${fin.length} finished${top[0]?`, chasing ${String(top[0]).toLowerCase()} vibes`:""}${avg?`, averaging ${avg.toFixed(1)} stars`:""}. ${avg>=4.5?"Ruthless taste, or very lucky picks.":avg&&avg<3.5?"Hard to please — respect.":"Balanced. Suspiciously balanced."}`;
+ if(topAuthor&&topAuthor[1]>=4&&!line.includes(topAuthor[0])) line+=` Also: ${topAuthor[1]} by ${topAuthor[0]}. That's not reading, that's a relationship.`;
+ return line;
+}
+function renderPersonality(){
+ const body=$("recapBody"); if(!body) return;
+ let el=$("vbPersonality");
+ if(!el){el=document.createElement("p");el.id="vbPersonality";el.style.cssText="font-style:italic;opacity:.92;margin:8px 0 0;line-height:1.5;";body.after(el);}
+ const line=personality(); el.textContent=line?("✨ "+line):"";
+}
+setInterval(renderPersonality,1500); renderPersonality();
+
+/* Blind Date teaser (on-device templates from tags) */
+const teasers=[
+ t=>`Emotionally unavailable. ${t?`Big ${t.toLowerCase()} energy.`:""} Will ruin your week — and you'll thank them.`,
+ t=>`Looks innocent. Is not. ${t?`Expect ${t.toLowerCase()} complications.`:""} Swipe right at your own risk.`,
+ t=>`Quiet at first, then suddenly it's 2am and you're three chapters from devastated. ${t?`(${t}, obviously.)`:""}`,
+ t=>`No photo, no name, just vibes${t?`: ${t.toLowerCase()}`:""}. The kind of date you tell your friends about.`,
+ t=>`Will absolutely wreck your sleep schedule. ${t?`${t} and proud of it.`:""} 10/10, would get hurt again.`
+];
+const blindText=$("blindText");
+if(blindText){
+ new MutationObserver(()=>{
+   const txt=blindText.textContent.trim();
+   if(!txt||txt.startsWith("Finding")||txt.startsWith("💌")||blindText.dataset.teased===txt) return;
+   const tagEl=document.querySelector("#blindTags .mini-badge:nth-child(2)")||document.querySelector("#blindTags .mini-badge");
+   const tag=tagEl?tagEl.textContent.trim():"";
+   blindText.dataset.teased="💌 "+pick(teasers)(tag)+"\n\n"+txt;
+   blindText.textContent=blindText.dataset.teased;
+ }).observe(blindText,{childList:true,characterData:true,subtree:true});
+}
+
+/* Vibe search (on-device mood parser) */
+const MOODMAP={cozy:"subject:cozy",cosy:"subject:cozy",creepy:"subject:horror",scary:"subject:horror",horror:"subject:horror",bleak:"subject:dystopia",sad:"subject:literary fiction",cry:"subject:literary fiction",funny:"subject:humor",romance:"subject:romance",romantic:"subject:romance",thriller:"subject:thriller",twisty:"subject:thriller",mystery:"subject:mystery",fantasy:"subject:fantasy",magic:"subject:fantasy",space:"subject:science fiction",scifi:"subject:science fiction","sci-fi":"subject:science fiction",gothic:"subject:gothic",haunted:"subject:ghost stories",witch:"subject:witches",vampire:"subject:vampires",war:"subject:war fiction",historical:"subject:historical fiction",crime:"subject:crime",dark:"subject:horror",comfort:"subject:cozy",short:"",quick:"",chunky:"",long:""};
+const form=$("searchForm"),input=$("searchInput");
+if(form&&input&&!$("vbVibeSearchBtn")){
+ const btn=document.createElement("button");btn.type="button";btn.id="vbVibeSearchBtn";btn.className="btn btn-ghost";btn.textContent="✨ Vibe";btn.title="Describe a mood";
+ btn.style.cssText="flex-shrink:0;";
+ form.appendChild(btn);
+ btn.onclick=async()=>{
+   const q=input.value.trim().toLowerCase(); if(!q){C.toast("Describe a mood first, e.g. cozy but creepy");input.focus();return;}
+   const neg=/no romance|not romance|without romance/.test(q);
+   const parts=[];Object.keys(MOODMAP).forEach(k=>{if(new RegExp("\\b"+k.replace("-","\\-")+"\\b").test(q)&&MOODMAP[k])parts.push(MOODMAP[k]);});
+   const query=[...new Set(parts)].join(" ")||("subject:fiction "+q.replace(/[^a-z ]/g,""));
+   const tok=C.nextReq();
+   C.setPaging({mode:"usersearch",query,label:`✨ Vibe: "${q}"`,page:1,limit:30,hasMore:true,allowJuv:false});
+   C.renderDiscover([],"Finding your vibe...",false,false,false,true);
+   try{let items=await C.fetchBooks(query+" first_publish_year:[2000 TO 2026]",30,1,true,true);
+     if(neg)items=items.filter(b=>!/(romance|love story)/i.test((b.subjects||[]).join(" ")));
+     if(C.isReq(tok))C.renderDiscover(items,`✨ Vibe: "${q}"`,items.length>=8,false,true);
+   }catch(e){if(C.isReq(tok))C.renderDiscover([],"Vibe search failed. Try fewer words.",false,false,true);}
+ };
+}
+}catch(e){}})();
+</script>
 </body>
 </html>
