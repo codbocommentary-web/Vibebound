@@ -1674,10 +1674,10 @@ try {
   const goal = C.state.readingGoal || 12;
   const pct = Math.min(100, Math.round(done.length / goal * 100));
   box.innerHTML = `
-   <div style="border-radius:16px;overflow:hidden;margin-bottom:12px;background:linear-gradient(135deg,#fde8d7,#f9d5e5 55%,#dbeafe);padding:14px;color:#5b3a29;">
+   <div style="border-radius:16px;overflow:hidden;margin-bottom:12px;background:var(--surface);border:1px solid var(--border);padding:14px;color:var(--text);">
     <div style="display:flex;gap:6px;margin-bottom:10px;">${covers.map(u=>`<img src="${esc(u)}" alt="" style="flex:1;min-width:0;height:74px;object-fit:cover;border-radius:8px;">`).join("") || '<div style="font-size:28px;">📚</div>'}</div>
     <div style="font-size:30px;font-weight:800;line-height:1;">${done.length} books</div>
-    <div style="font-size:13px;opacity:.85;margin:4px 0 10px;">${yr} so far · cosy progress</div>
+    <div style="font-size:13px;opacity:.85;margin:4px 0 10px;">${yr} so far</div>
     <div style="height:12px;border-radius:99px;background:rgba(255,255,255,.65);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f59e0b,#ec4899);border-radius:99px;"></div></div>
     <div style="font-size:12px;margin-top:6px;">Goal ${done.length} / ${goal} · ${pct}%</div>
    </div>
@@ -1686,7 +1686,7 @@ try {
        ["Finish day", done.length ? days[topDay] : "—"],
        ["DNF rate", dnfRate + "%"],
        ["Quotes saved", String((C.state.quotes || []).length)]]
-      .map(([k,v])=>`<div style="background:linear-gradient(135deg,#fff7ed,#fdf2f8);border:1px solid #f5d0c5;border-radius:12px;padding:10px;color:#5b3a29;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;">${k}</div><div style="font-weight:800;margin-top:2px;">${v}</div></div>`).join("")}
+      .map(([k,v])=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;color:var(--text);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;">${k}</div><div style="font-weight:800;margin-top:2px;">${v}</div></div>`).join("")}
    </div>
    ${five.length ? `<div style="margin-bottom:12px;"><div style="font-weight:800;margin-bottom:8px;">⭐ Top Shelf</div><div style="display:flex;gap:6px;">${five.map(b=>`<img data-vb-book="${esc(b.id)}" src="${esc(C.coverUrlFor(b))}" alt="${esc(b.title)}" title="${esc(b.title)}" style="flex:1;min-width:0;height:96px;object-fit:cover;border-radius:8px;cursor:pointer;">`).join("")}</div></div>` : ""}`;
   box.querySelectorAll("[data-vb-book]").forEach(img => img.onclick = () => {
@@ -1696,6 +1696,23 @@ try {
  render();
  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTimeout(render, 50)));
  setInterval(() => { if (document.getElementById("tab-recap")?.classList.contains("active")) render(); }, 4000);
+})();
+</script>
+<script>
+(() => {
+ const card = document.getElementById("recapCard");
+ if (!card || document.getElementById("vbVines")) return;
+ card.style.position = "relative"; card.style.overflow = "hidden";
+ const leaf = (x,y,r,s) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 C -14 -6 -18 -22 -6 -34 C 8 -26 10 -10 0 0" fill="#4d7c4d" opacity=".85"/><path d="M0 0 C -4 -12 -5 -22 -6 -34" stroke="#2f5233" fill="none" stroke-width="1.6"/></g>`;
+ let leaves = "";
+ for (let i=0;i<9;i++) leaves += leaf(14, 40+i*150, i%2?38:-38, 1);
+ for (let i=0;i<9;i++) leaves += leaf(386, 110+i*150, i%2?-140:140, 1);
+ const svg = `<svg id="vbVines" viewBox="0 0 400 1400" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+  <path d="M14 0 C 40 220 -12 420 18 640 C 44 840 -10 1080 16 1400" fill="none" stroke="#3e6b3e" stroke-width="3" opacity=".7"/>
+  <path d="M386 0 C 360 240 412 460 382 700 C 356 900 410 1120 384 1400" fill="none" stroke="#3e6b3e" stroke-width="3" opacity=".7"/>
+  ${leaves}</svg>`;
+ card.insertAdjacentHTML("afterbegin", svg);
+ [...card.children].forEach(el => { if (el.id !== "vbVines") { el.style.position = "relative"; el.style.zIndex = "2"; } });
 })();
 </script>
 </body>
