@@ -1671,7 +1671,7 @@ try {
   const topDay = dayCount.indexOf(Math.max(...dayCount));
   const dnfRate = (all.length + dnf.length) ? Math.round(dnf.length / (all.length + dnf.length) * 100) : 0;
   const five = done.filter(b => (b.rating || 0) >= 5).slice(0, 5);
-  const covers = done.slice(0, 12).map(b => C.coverUrlFor(b)).filter(Boolean);
+  const off = done.length > 5 ? (parseInt(box.dataset.off || "0", 10) % done.length) : 0; const rotated = done.slice(off).concat(done.slice(0, off)); const covers = rotated.slice(0, 5).map(b => C.coverUrlFor(b)).filter(Boolean);
   const goal = C.state.readingGoal || 12;
   const pct = Math.min(100, Math.round(done.length / goal * 100));
   box.innerHTML = `
@@ -1696,7 +1696,7 @@ try {
  }
  render();
  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTimeout(render, 50)));
- setInterval(() => { if (document.getElementById("tab-recap")?.classList.contains("active")) render(); }, 4000);
+ setInterval(() => { if (document.getElementById("tab-recap")?.classList.contains("active")) { box.dataset.off = String(parseInt(box.dataset.off || "0", 10) + 5); box.style.transition = "opacity .45s"; box.style.opacity = "0.25"; setTimeout(() => { render(); box.style.opacity = "1"; }, 450); } }, 5000);
 })();
 </script>
 <style>
