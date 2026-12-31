@@ -1473,8 +1473,9 @@ try {
  if (recap && !$("vbRecapClose")) {
   const cb = document.createElement("button");
   cb.type = "button"; cb.id = "vbRecapClose"; cb.className = "btn btn-ghost btn-sm";
-  cb.textContent = "Close Recap";
-  cb.style.cssText = "display:block;margin:12px auto 0;";
+  cb.textContent = "\u2715 Close";
+  cb.style.cssText = "position:absolute;top:10px;right:10px;z-index:2;";
+  recap.style.position = "relative";
   cb.onclick = () => recap.classList.remove("open");
   setTimeout(() => recap.appendChild(cb), 0);
  }
