@@ -1860,10 +1860,25 @@ setInterval(renderPersonality,1500); renderPersonality();
 /* Blind Date teaser (on-device templates from tags) */
 const teasers=[
  t=>`Emotionally unavailable. ${t?`Big ${t.toLowerCase()} energy.`:""} Will ruin your week — and you'll thank them.`,
- t=>`Looks innocent. Is not. ${t?`Expect ${t.toLowerCase()} complications.`:""} Swipe right at your own risk.`,
+ t=>`Looks innocent. Is not. ${t?`Expect ${t.toLowerCase()} complications.`:""} Proceed at your own risk.`,
  t=>`Quiet at first, then suddenly it's 2am and you're three chapters from devastated. ${t?`(${t}, obviously.)`:""}`,
  t=>`No photo, no name, just vibes${t?`: ${t.toLowerCase()}`:""}. The kind of date you tell your friends about.`,
- t=>`Will absolutely wreck your sleep schedule. ${t?`${t} and proud of it.`:""} 10/10, would get hurt again.`
+ t=>`Will absolutely wreck your sleep schedule. ${t?`${t} and proud of it.`:""} 10/10, would get hurt again.`,
+ t=>`Red flags everywhere and somehow that's the appeal. ${t?`Very ${t.toLowerCase()}.`:""}`,
+ t=>`Starts as small talk. Ends with you staring at a wall. ${t?`Classic ${t.toLowerCase()} behaviour.`:""}`,
+ t=>`Your friends will ask why. You'll have no good answer. ${t?`${t} does that to people.`:""}`,
+ t=>`Low commitment, high consequences. ${t?`A ${t.toLowerCase()} situation through and through.`:""}`,
+ t=>`Charming in a way that should probably be illegal. ${t?`Blame the ${t.toLowerCase()}.`:""}`,
+ t=>`Not here for a long time, here to leave a mark. ${t?`${t}, no apologies.`:""}`,
+ t=>`The slow-burn type. Patience required, payoff questionable, impossible to put down. ${t?`(${t}.)`:""}`,
+ t=>`Has secrets. Several. ${t?`The ${t.toLowerCase()} kind you only find out about at midnight.`:""}`,
+ t=>`Will make you cancel plans. Twice. ${t?`That's ${t.toLowerCase()} for you.`:""}`,
+ t=>`Sweet on the surface, unhinged underneath. ${t?`Peak ${t.toLowerCase()}.`:""}`,
+ t=>`One sitting. That's all it asks. Then it lives in your head rent-free. ${t?`${t}, obviously.`:""}`,
+ t=>`Dangerous levels of "just one more chapter". ${t?`Blame ${t.toLowerCase()}.`:""}`,
+ t=>`Not your usual type — which is exactly why it works. ${t?`A little ${t.toLowerCase()} never hurt anyone. (It will.)`:""}`,
+ t=>`Mysterious, moody, and far too confident. ${t?`${t} energy, start to finish.`:""}`,
+ t=>`You will think about this one in the shower. ${t?`The ${t.toLowerCase()} ones always do that.`:""}`
 ];
 const blindText=$("blindText");
 if(blindText){
