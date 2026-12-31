@@ -1708,7 +1708,7 @@ try {
  if (!panel || document.getElementById("vbLeaves")) return;
  panel.style.position = "relative"; panel.style.overflow = "hidden";
  const wrap = document.createElement("div"); wrap.id = "vbLeaves";
- wrap.style.cssText = "position:absolute;top:0;left:0;right:0;height:calc(100dvh - 170px);min-height:520px;pointer-events:none;z-index:0;"; panel.style.minHeight = "calc(100dvh - 170px)";
+ wrap.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:64px;pointer-events:none;z-index:0;overflow:hidden;"; panel.style.minHeight = "calc(100dvh - 170px)";
  const glyphs = ["🍂","🍁","🍃","🍂","🍁"];
  for (let i = 0; i < 7; i++) {
   const s = document.createElement("span"); s.className = "vb-leaf";
