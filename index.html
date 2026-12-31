@@ -706,11 +706,12 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  $("blindRevealBtn").onclick=()=>{if(!pick)return;const b=pick;N.closeAll();C.openBook(b);};
  // Vibe Card: a shareable picture (your private note is left off)
  $("vibeCardBtn").onclick=async()=>{
- const b=C.activeBook,f=b&&C.state.finished.find(x=>x.id===b.id);if(!f)return;
+ const b=C.activeBook,f=(b&&C.state.finished.find(x=>x.id===b.id))||b;if(!f){C.toast("Open a finished book first");return;}
+ C.toast("Making your Vibe Card...");
  const loadCover=url=>new Promise(res=>{
  if(!url)return res(null);
  const im=new Image();im.crossOrigin="anonymous";
- const tm=setTimeout(()=>res(null),3500);
+ const tm=setTimeout(()=>res(null),1800);
  im.onload=()=>{clearTimeout(tm);res(im);};
  im.onerror=()=>{clearTimeout(tm);res(null);};
  im.src=url;
