@@ -474,23 +474,30 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],paint=n=>star
  const renderCardCanvas=withCover=>{
  const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const g=cv.getContext("2d");
  const font=(px,w=700)=>g.font=`${w} ${px}px -apple-system,Roboto,sans-serif`;
- g.fillStyle="#0f0f11";g.fillRect(0,0,1080,1350);g.strokeStyle="#f59e0b";g.lineWidth=8;g.strokeRect(40,40,1000,1270);g.textAlign="center";
- const lines=(text,y,px,color,max)=>{font(px);g.fillStyle=color;const out=[];let cur="";String(text).split(/\s+/).forEach(w=>{const n=cur?cur+" "+w:w;if(cur&&g.measureText(n).width>900){out.push(cur);cur=w;}else cur=n;});out.push(cur);if(out.length>max){out.length=max;out[max-1]+="…";}out.forEach(l=>{g.fillText(l,540,y,900);y+=px*1.2;});return y;};
- let y=withCover?150:230;
+ g.fillStyle="#0f0f11";g.fillRect(0,0,1080,1350);
  if(withCover){
- const cw=260,ch=390,cx=(1080-cw)/2,cy=125;
- g.save();g.beginPath();g.roundRect(cx,cy,cw,ch,18);g.clip();
- g.drawImage(withCover,cx,cy,cw,ch);g.restore();
- g.strokeStyle="rgba(245,158,11,.55)";g.lineWidth=4;g.beginPath();g.roundRect(cx,cy,cw,ch,18);g.stroke();
- y=cy+ch+72;
+ const scale=Math.max(1080/withCover.width,1350/withCover.height);
+ const dw=withCover.width*scale,dh=withCover.height*scale;
+ const dx=(1080-dw)/2,dy=(1350-dh)/2;
+ g.drawImage(withCover,dx,dy,dw,dh);
+ const scrim=g.createLinearGradient(0,0,0,1350);
+ scrim.addColorStop(0,"rgba(15,15,17,0.18)");
+ scrim.addColorStop(0.45,"rgba(15,15,17,0.45)");
+ scrim.addColorStop(1,"rgba(15,15,17,0.94)");
+ g.fillStyle=scrim;g.fillRect(0,0,1080,1350);
  }
- y=lines(f.title,y,withCover?68:84,"#f3f3f5",3);
- y=lines(f.author,y+8,withCover?38:44,"#9a9aa6",2);
- if(f.rating)y=lines("★".repeat(f.rating)+"☆".repeat(5-f.rating),y+(withCover?56:90),withCover?74:90,"#f59e0b",1);
+ g.strokeStyle="rgba(245,158,11,0.75)";g.lineWidth=6;g.strokeRect(32,32,1016,1286);
+ g.textAlign="center";g.shadowColor="rgba(0,0,0,0.8)";g.shadowBlur=14;
+ const lines=(text,y,px,color,max)=>{font(px);g.fillStyle=color;const out=[];let cur="";String(text).split(/\s+/).forEach(w=>{const n=cur?cur+" "+w:w;if(cur&&g.measureText(n).width>920){out.push(cur);cur=w;}else cur=n;});out.push(cur);if(out.length>max){out.length=max;out[max-1]+="…";}out.forEach(l=>{g.fillText(l,540,y,920);y+=px*1.2;});return y;};
+ let y=withCover?680:240;
+ y=lines(f.title,y,withCover?70:84,"#f3f3f5",3);
+ y=lines(f.author,y+10,withCover?40:44,"#e5e5ea",2);
+ if(f.rating)y=lines("★".repeat(f.rating)+"☆".repeat(5-f.rating),y+54,70,"#f59e0b",1);
  const v=$("verdictInput").value.trim().split(/\s+/).slice(0,2).join(" ");
- if(v)y=lines(`“${v}”`,y+(withCover?38:60),withCover?58:72,"#f3f3f5",2);
- if(C.draftTolls.size)lines([...C.draftTolls].slice(0,4).join(" · "),y+(withCover?34:50),withCover?38:44,"#f59e0b",2);
- lines("VibeBound",1220,48,"#f59e0b",1);lines("codbocommentary-web.github.io/Vibebound",1270,30,"#9a9aa6",1);
+ if(v)y=lines(`“${v}”`,y+42,56,"#f3f3f5",2);
+ if(C.draftTolls.size)lines([...C.draftTolls].slice(0,4).join(" · "),y+36,38,"#fbbf24",2);
+ g.shadowBlur=0;
+ lines("VibeBound",1225,44,"#f59e0b",1);lines("codbocommentary-web.github.io/Vibebound",1272,28,"#d4d4d8",1);
  return cv;
  };
  const exportBlob=cv=>new Promise((res,rej)=>{try{cv.toBlob(blob=>blob?res(blob):rej(new Error("blob")),"image/png");}catch(e){rej(e);}});
