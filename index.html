@@ -1324,25 +1324,26 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
    const existingKeys = new Set(
     [...C.state.reading, ...C.state.tbr, ...C.state.finished, ...C.state.dnf].map(C.bookKey)
    );
-   let added = 0;
+   let added = 0, done = 0;
    const today = C.todayIso();
-   for (const b of checked) {
+   const jobs = checked.map(b => async () => {
     const title = String(b.title || "").trim();
     const author = String(b.author || "Unknown Author").trim() || "Unknown Author";
-    let bookObj = C.norm({
-     id: `photo_${Date.now()}_${added}`,
-     title,
-     author,
-     finishedAt: today
-    });
-    if (existingKeys.has(C.bookKey(bookObj))) continue;
+    let bookObj = C.norm({ id: `photo_${Date.now()}_${title}`, title, author, finishedAt: today });
     try {
      const q = author !== "Unknown Author" ? `${title} ${author}` : title;
      const hits = await C.fetchBooks(q, 3, 1, false, false, false, true);
-     if (hits && hits[0]) {
-      bookObj = C.norm({ ...hits[0], finishedAt: today });
-     }
+     if (hits && hits[0]) bookObj = C.norm({ ...hits[0], finishedAt: today });
     } catch {}
+    done++;
+    statusEl.textContent = `Adding books... ${done} of ${checked.length}`;
+    return bookObj;
+   });
+   const results = [];
+   for (let k = 0; k < jobs.length; k += 8) {
+    results.push(...await Promise.all(jobs.slice(k, k + 8).map(f => f())));
+   }
+   for (const bookObj of results) {
     if (existingKeys.has(C.bookKey(bookObj))) continue;
     C.state.finished.unshift(bookObj);
     existingKeys.add(C.bookKey(bookObj));
