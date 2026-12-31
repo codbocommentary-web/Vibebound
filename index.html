@@ -1815,7 +1815,7 @@ try {
     ${tile("Books / month", (done.length / 12).toFixed(1))}
     ${tile("Finish streak", streak + (streak === 1 ? " day" : " days"))}
    </div>
-   <h3 style="margin:16px 0 8px;">🏁 First &amp; last of ${yr}</h3>
+   <h3 style="margin:16px 0 8px;">First &amp; last of ${yr}</h3>
    ${bookRow("First", first)}${done.length > 1 ? bookRow("Latest", last) : ""}
    ${verdicts.length ? `<h3 style="margin:16px 0 8px;">💬 Verdict wall</h3><div style="display:flex;flex-wrap:wrap;gap:6px;">${verdicts.map(v => `<span style="background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:5px 10px;font-size:12px;">${esc(v)}</span>`).join("")}</div>` : ""}`;
   fetchPages(done);
