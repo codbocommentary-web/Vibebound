@@ -1282,7 +1282,7 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
    confirmBtn.disabled = true;
    statusEl.textContent = "Resizing & scanning photo...";
    try {
-    const dataUrl = await resizeImageToDataUrl(file, 1024);
+    const dataUrl = await resizeImageToDataUrl(file, 1600);
     const res = await fetch(VISION_URL, {
      method: "POST",
      headers: { "Content-Type": "application/json" },
