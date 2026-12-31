@@ -249,7 +249,7 @@
  <div class="btn-row"><button type="button" id="shareRecapBtn" class="btn btn-ghost btn-sm">Share Recap</button><button type="button" id="saveCalCardBtn" class="btn btn-sm">Share Calendar</button></div>
  <p style="margin:10px 0 0; font-size:.76rem; color:var(--muted);">Enjoying VibeBound? <a href="https://ko-fi.com/vibebound" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; text-decoration:none;">Say thanks by buying me a book →</a></p>
 </div>
- <div class="section-bar"><div class="section-title" id="finishedCount">Finished</div><div class="section-controls"><button type="button" id="toggleRecapBtn" class="btn btn-ghost btn-sm">Recap</button><div class="view-toggle" data-shelf="finished"><button data-mode="grid" class="active">Grid</button><button data-mode="spines">Spines</button></div></div></div>
+ <div class="section-bar"><div class="section-title" id="finishedCount">Finished</div><div class="section-controls"><button type="button" id="importPhotoBtn" class="btn btn-ghost btn-sm">+ Import Photo</button><input type="file" id="importPhotoInput" accept="image/*" hidden /><button type="button" id="toggleRecapBtn" class="btn btn-ghost btn-sm">Recap</button><div class="view-toggle" data-shelf="finished"><button data-mode="grid" class="active">Grid</button><button data-mode="spines">Spines</button></div></div></div>
  <input id="finishedSearchInput" class="shelf-search" type="search" placeholder="Filter Finished by title, author, verdict or note..." /><div class="chip-row" id="finishedTollFilters"></div><div id="finishedContainer"></div>
  </section>
  <section id="tab-dnf" class="tab-panel">
@@ -378,6 +378,14 @@
  <div id="dayBooksModal" class="modal-backdrop"><div class="modal-sheet">
  <div class="sheet-head"><h3 id="dayBooksTitle">Finished Books</h3><button type="button" class="btn btn-ghost btn-sm" id="closeDayBooksBtn">Close</button></div>
  <div id="dayBooksList" class="spine-list"></div>
+ </div></div>
+ <div id="photoImportModal" class="modal-backdrop"><div class="modal-sheet">
+ <div class="sheet-head"><h3>Import from Photo</h3><button type="button" class="btn btn-ghost btn-sm" id="closePhotoImportBtn">Close</button></div>
+ <p id="photoImportStatus" style="margin:0 0 10px; font-size:.84rem; color:var(--muted);">Scanning photo...</p>
+ <div id="photoImportList" style="max-height:50vh; overflow-y:auto; margin-bottom:12px;"></div>
+ <div class="btn-row">
+  <button type="button" class="btn" id="confirmPhotoImportBtn" style="flex:1;" disabled>Add Selected to Finished</button>
+ </div>
  </div></div>
  <div id="toast" class="toast"></div>
  <script>
@@ -525,7 +533,7 @@ f.finished.forEach(b=>{
  g.appendChild(C.renderCard(cardBook,f.name,!!mine));
 });c.appendChild(g);w.appendChild(c);});w.querySelectorAll("[data-rf]").forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.rf,fr=st.friends[idx];if(!fr)return;st.friends.splice(idx,1);C.save();renderFriends();C.toast(`Removed ${fr.name}`,()=>{st.friends.splice(idx,0,fr);C.save();renderFriends();});});}
  function switchTab(tab,px=0,fromPop=false){document.querySelectorAll(".tab-panel").forEach(p=>{const on=p.id===`tab-${tab}`;if(on)p.style.setProperty("--slide-dir",`${px}px`);p.classList.toggle("active",on);});document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(["tbr","finished","dnf"].includes(tab))C.renderShelf(tab);if(tab==="friends"){document.getElementById("myDisplayName").value=C.state.profileName||"";renderFriends();}if(!fromPop&&tab!=="discover")pushLvl("tab-"+tab);}
- const closeAll=()=>["manualAddModal","settingsModal","bookModal","blindModal","guideModal","scanModal","dayBooksModal"].forEach(id=>document.getElementById(id).classList.remove("open"));
+ const closeAll=()=>["manualAddModal","settingsModal","bookModal","blindModal","guideModal","scanModal","dayBooksModal","photoImportModal"].forEach(id=>document.getElementById(id).classList.remove("open"));
  const persistFinished=()=>{const b=C.activeBook;if(!b)return;const i=C.state.finished.findIndex(x=>x.id===b.id);if(i<0)return;const di=document.getElementById("finishedDateInput"),td=C.todayIso(),fDate=di.value&&di.value>td?td:(di.value||"");if(di.value!==fDate)di.value=fDate;const vi=document.getElementById("verdictInput"),vClean=vi.value.trim().split(/\s+/).filter(Boolean).slice(0,2).join(" ");vi.value=vClean;C.state.finished[i]={...C.state.finished[i],finishedAt:fDate,verdict:vClean,note:document.getElementById("finishedNoteInput").value.trim(),tolls:[...C.draftTolls]};C.save();if(C.refreshShelves)C.refreshShelves();};
  const renderSelectedTolls=()=>{const w=document.getElementById("selectedTolls"),dr=document.getElementById("tollDrawer");w.innerHTML="";[...C.draftTolls].forEach(t=>{const p=document.createElement("button");p.type="button";p.className="tag-pill";p.textContent=`${t} ×`;p.onclick=()=>{C.draftTolls.delete(t);renderSelectedTolls();renderTollsGrid();persistFinished();};w.appendChild(p);});const add=document.createElement("button");add.type="button";add.className="tag-add-btn";add.textContent=dr.classList.contains("open")?"Done":"＋ Add tags";add.onclick=()=>{dr.classList.toggle("open");add.textContent=dr.classList.contains("open")?"Done":"＋ Add tags";};w.appendChild(add);document.getElementById("cleanserBar").classList.toggle("open",[...C.draftTolls].some(x=>C.HEAVY.has(x)));};
  const renderTollsGrid=()=>{const g=document.getElementById("tollGrid");g.innerHTML="";C.TOLLS.forEach(t=>{const c=document.createElement("button");c.type="button";c.className="toll-chip"+(C.draftTolls.has(t)?" active":"");c.textContent=t;c.onclick=()=>{C.draftTolls.has(t)?C.draftTolls.delete(t):C.draftTolls.add(t);c.classList.toggle("active");renderSelectedTolls();persistFinished();};g.appendChild(c);});};
@@ -1002,5 +1010,131 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  })();
  </script>
 
+
+ <script>
+ (() => {
+ const C = window.__VB_CORE, $ = id => document.getElementById(id);
+ const VISION_URL = "https://vibebound.codbocommentary.workers.dev/vision-import";
+ const importBtn = $("importPhotoBtn");
+ const importInput = $("importPhotoInput");
+ const modal = $("photoImportModal");
+ const statusEl = $("photoImportStatus");
+ const listEl = $("photoImportList");
+ const confirmBtn = $("confirmPhotoImportBtn");
+ const closeBtn = $("closePhotoImportBtn");
+ let pendingBooks = [];
+
+ function resizeImageToDataUrl(file, maxWidth = 1024) {
+  return new Promise((resolve, reject) => {
+   const img = new Image();
+   const objUrl = URL.createObjectURL(file);
+   img.onload = () => {
+    URL.revokeObjectURL(objUrl);
+    const scale = Math.min(1, maxWidth / img.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    resolve(canvas.toDataURL("image/jpeg", 0.8));
+   };
+   img.onerror = (e) => {
+    URL.revokeObjectURL(objUrl);
+    reject(e);
+   };
+   img.src = objUrl;
+  });
+ }
+
+ if (importBtn && importInput) {
+  importBtn.onclick = () => importInput.click();
+  importInput.onchange = async (e) => {
+   const file = e.target.files && e.target.files[0];
+   if (!file) return;
+   importInput.value = "";
+   modal.classList.add("open");
+   C.NAV.pushLvl("photoImport");
+   listEl.innerHTML = "";
+   confirmBtn.disabled = true;
+   statusEl.textContent = "Resizing & scanning photo...";
+   try {
+    const dataUrl = await resizeImageToDataUrl(file, 1024);
+    const res = await fetch(VISION_URL, {
+     method: "POST",
+     headers: { "Content-Type": "application/json" },
+     body: JSON.stringify({ image: dataUrl })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
+    pendingBooks = Array.isArray(data.books)
+     ? data.books.filter(b => b && String(b.title || "").trim())
+     : [];
+    if (!pendingBooks.length) {
+     statusEl.textContent = "No books detected. Try a brighter or closer photo.";
+     return;
+    }
+    statusEl.textContent = `Found ${pendingBooks.length} book${pendingBooks.length === 1 ? "" : "s"}. Uncheck any you don't want:`;
+    listEl.innerHTML = pendingBooks.map((b, i) => `
+     <label style="display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border);cursor:pointer;">
+      <input type="checkbox" data-idx="${i}" checked style="width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;" />
+      <span style="font-size:.88rem;line-height:1.3;"><strong>${C.esc(b.title)}</strong>${b.author ? `<br><span style="color:var(--muted);font-size:.78rem;">${C.esc(b.author)}</span>` : ""}</span>
+     </label>
+    `).join("");
+    confirmBtn.disabled = false;
+   } catch (err) {
+    statusEl.textContent = `Error: ${err.message || "Scan failed"}`;
+   }
+  };
+ }
+
+ if (closeBtn) closeBtn.onclick = () => modal.classList.remove("open");
+
+ if (confirmBtn) {
+  confirmBtn.onclick = async () => {
+   const checked = [...listEl.querySelectorAll("input[type='checkbox']:checked")]
+    .map(cb => pendingBooks[Number(cb.dataset.idx)])
+    .filter(Boolean);
+   if (!checked.length) return;
+   confirmBtn.disabled = true;
+   statusEl.textContent = `Adding ${checked.length} book${checked.length === 1 ? "" : "s"} to Finished...`;
+   const existingKeys = new Set(
+    [...C.state.reading, ...C.state.tbr, ...C.state.finished, ...C.state.dnf].map(C.bookKey)
+   );
+   let added = 0;
+   const today = C.todayIso();
+   for (const b of checked) {
+    const title = String(b.title || "").trim();
+    const author = String(b.author || "Unknown Author").trim() || "Unknown Author";
+    let bookObj = C.norm({
+     id: `photo_${Date.now()}_${added}`,
+     title,
+     author,
+     finishedAt: today
+    });
+    if (existingKeys.has(C.bookKey(bookObj))) continue;
+    try {
+     const q = author !== "Unknown Author" ? `${title} ${author}` : title;
+     const hits = await C.fetchBooks(q, 3, 1, false, false, false, true);
+     if (hits && hits[0]) {
+      bookObj = C.norm({ ...hits[0], finishedAt: today });
+     }
+    } catch {}
+    if (existingKeys.has(C.bookKey(bookObj))) continue;
+    C.state.finished.unshift(bookObj);
+    existingKeys.add(C.bookKey(bookObj));
+    added++;
+   }
+   if (added) {
+    C.save();
+    C.checkBackupBanner();
+    C.renderShelf("finished");
+    C.toast(`Added ${added} book${added === 1 ? "" : "s"} to Finished!`);
+   } else {
+    C.toast("All selected books were already on your shelves.");
+   }
+   modal.classList.remove("open");
+  };
+ }
+ })();
+ </script>
 </body>
 </html>
