@@ -501,8 +501,8 @@
  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
  const toast = (msg,undoFn=null) => { const el=document.getElementById("toast"); el.innerHTML=""; const span=document.createElement("span"); span.textContent=msg; el.appendChild(span); if(undoFn){const u=document.createElement("button");u.type="button";u.className="toast-undo";u.textContent="Undo";u.onclick=()=>{el.classList.remove("show");undoFn();};el.appendChild(u);} el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),undoFn?4200:1800); };
  const applyTheme = t => { state.theme=t; document.body.setAttribute("data-theme",t); document.querySelectorAll(".theme-btn").forEach(b=>b.classList.toggle("active",b.dataset.theme===t)); save(); };
- const getSource = () => SOURCES.find(s=>s.id===state.source)||SOURCES[0], coverUrl = id => { const c=cleanCoverId(id); return c?`https://images.weserv.nl/?url=covers.openlibrary.org/b/id/${c}-M.jpg`:""; }, coverUrlFor = b => (b&&b.customCover)?b.customCover:coverUrl(b&&b.coverId);
- const norm = r => ({ id:String(r.id||r.key||`${r.title}-${r.author||""}`).replace(/^\/works\//,""), title:r.title||"Untitled", author:r.author||"Unknown Author", coverId:cleanCoverId(r.coverId||r.cover_i), subjects:Array.isArray(r.subjects)?r.subjects.slice(0,40):[], languages:Array.isArray(r.languages)?r.languages:[], vibeHits:Array.isArray(r.vibeHits)?r.vibeHits:[], verdict:r.verdict||"", note:r.note||"", tolls:Array.isArray(r.tolls)?r.tolls:[], finishedAt:r.finishedAt||"", why:r.why||"", description:r.description||"", rating:Math.min(5,Math.max(0,Math.round((+r.rating||0)*2)/2)), reread:!!r.reread, minutesRead:Math.max(0,Math.round(+r.minutesRead||0)), cw:Array.isArray(r.cw)?r.cw:[], progress:Math.min(100,Math.max(0,Math.round(+r.progress||0))), reason:String(r.reason||"").slice(0,200), customCover:typeof r.customCover==="string"&&/^data:image\/(jpeg|jpg|png|webp);base64,/.test(r.customCover)?r.customCover:"" });
+ const getSource = () => SOURCES.find(s=>s.id===state.source)||SOURCES[0], coverUrl = id => { const c=cleanCoverId(id); return c?`https://images.weserv.nl/?url=covers.openlibrary.org/b/id/${c}-M.jpg`:""; }, coverUrlFor = b => (b&&b.customCover)?b.customCover:((b&&b.coverUrl)||coverUrl(b&&b.coverId));
+ const norm = r => ({ id:String(r.id||r.key||`${r.title}-${r.author||""}`).replace(/^\/works\//,""), title:r.title||"Untitled", author:r.author||"Unknown Author", coverId:cleanCoverId(r.coverId||r.cover_i), subjects:Array.isArray(r.subjects)?r.subjects.slice(0,40):[], languages:Array.isArray(r.languages)?r.languages:[], vibeHits:Array.isArray(r.vibeHits)?r.vibeHits:[], verdict:r.verdict||"", note:r.note||"", tolls:Array.isArray(r.tolls)?r.tolls:[], finishedAt:r.finishedAt||"", why:r.why||"", description:r.description||"", rating:Math.min(5,Math.max(0,Math.round((+r.rating||0)*2)/2)), reread:!!r.reread, minutesRead:Math.max(0,Math.round(+r.minutesRead||0)), cw:Array.isArray(r.cw)?r.cw:[], progress:Math.min(100,Math.max(0,Math.round(+r.progress||0))), reason:String(r.reason||"").slice(0,200), coverUrl:typeof r.coverUrl==="string"&&/^https:\/\//.test(r.coverUrl)?r.coverUrl:"", customCover:typeof r.customCover==="string"&&/^data:image\/(jpeg|jpg|png|webp);base64,/.test(r.customCover)?r.customCover:"" });
  const capPerAuthor = (items,max=2) => { const counts=new Map(),out=[]; for(const b of items){ const k=(b.author||"").toLowerCase().trim(),n=counts.get(k)||0; if(k&&k!=="unknown author"&&n>=max)continue; counts.set(k,n+1); out.push(b); } return out; };
  const pickMoreLikeQuery = b => { const subs=Array.isArray(b.subjects)?b.subjects:[],low=subs.map(s=>String(s||"").toLowerCase()),hit=GENRE_HITS.find(g=>low.some(s=>s.includes(g))); if(hit)return { query:`subject:"${hit}" language:eng -juvenile`, reason:`Subject: ${hit}` }; if(b.author&&b.author!=="Unknown Author")return { query:`author:"${b.author.replace(/"/g,"")}" language:eng`, reason:`Author: ${b.author}` }; return { query:`${b.title} language:eng`, reason:b.title }; };
  const isForeignLang = b => { const langs=(b.languages||[]).map(x=>String(x).toLowerCase()); if(langs.length&&!langs.includes("eng")&&!langs.includes("en"))return true; return FOREIGN_TITLE_RE.test(b.title||""); };
@@ -1905,6 +1905,34 @@ if(blindText){
  }).observe(blindText,{childList:true,characterData:true,subtree:true});
 }
 
+}catch(e){}})();
+</script>
+
+<script>
+(function(){try{
+ const C=window.__VB_CORE;if(!C)return;
+ const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent="Popular";
+ const host=document.getElementById("moodChips");if(!host)return;host.appendChild(chip);
+ chip.onclick=async()=>{
+  document.querySelectorAll("#moodChips .chip, #genreChips .chip, #feelChips .chip").forEach(x=>x.classList.remove("active"));
+  chip.classList.add("active");C.setVibeView(false);
+  const back=document.getElementById("backToSearchBtn");if(back)back.style.display="none";
+  C.setPaging({mode:"popular",query:"",url:"",page:1,limit:30,hasMore:false,authorFallback:false,label:"Popular right now"});
+  C.renderDiscover([],"Loading popular books...",false,false,false,true);
+  try{
+   const r=await fetch("https://thunder.api.overdrive.com/v2/libraries/westsussexuk/media?sortBy=popularity&perPage=30&mediaTypes=ebook");
+   const d=await r.json();
+   const seen=new Set(),items=[];
+   for(const it of d.items||[]){
+    const author=((it.creators||[]).find(c=>c.role==="Author")||{}).name||"Unknown Author";
+    const key=(it.title+"|"+author).toLowerCase();if(seen.has(key))continue;seen.add(key);
+    const cov=it.covers&&((it.covers.cover300Wide||{}).href||(it.covers.cover150Wide||{}).href)||"";
+    const why=it.isAvailable?"Available now":(it.holdsCount?it.holdsCount+" holds":"");
+    items.push(C.norm({id:"od-"+it.reserveId,title:it.title,author,coverUrl:cov,subjects:(it.subjects||[]).map(s=>s.name),why,description:String(it.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,1200)}));
+   }
+   C.renderDiscover(items,"Popular right now",false);
+  }catch(e){C.renderDiscover([],"Could not load popular books.",false);}
+ };
 }catch(e){}})();
 </script>
 </body>
