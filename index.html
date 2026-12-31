@@ -1508,13 +1508,47 @@ try {
   };
   new MutationObserver(paintGoal).observe(recap, { attributes: true, attributeFilter: ["class"] });
   paintGoal();
-  $("vbYearCard").onclick = () => {
+  $("vbYearCard").onclick = async () => {
    const yr = String(new Date().getFullYear());
    const done = st().finished.filter(b => String(b.finishedAt || "").startsWith(yr));
    const tollCount = {};
    done.forEach(b => (b.tolls || []).forEach(t => tollCount[t] = (tollCount[t] || 0) + 1));
    const topVibes = Object.entries(tollCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e[0]).join(" · ");
    const [cv, x] = cardBase("My " + yr + " in Books");
+   const loadImg = src => new Promise(res => {
+    if (!src) return res(null);
+    const im = new Image();
+    if (!src.startsWith("data:")) im.crossOrigin = "anonymous";
+    const tm = setTimeout(() => res(null), 4000);
+    im.onload = () => { clearTimeout(tm); res(im); };
+    im.onerror = () => { clearTimeout(tm); res(null); };
+    im.src = src;
+   });
+   const covers = (await Promise.all(done.slice(0, 24).map(b => loadImg((C.coverUrlFor(b) || "").replace("-M.jpg", "-L.jpg"))))).filter(Boolean);
+   if (covers.length) {
+    const cols = 4, cw = 1080 / cols, ch = cw * 1.5;
+    let i = 0;
+    for (let row = 0; row * ch < 1350; row++)
+     for (let col = 0; col < cols; col++) {
+      const img = covers[i++ % covers.length];
+      const scale = Math.max(cw / img.width, ch / img.height);
+      const dw = img.width * scale, dh = img.height * scale;
+      x.save(); x.beginPath(); x.rect(col * cw, row * ch, cw, ch); x.clip();
+      x.drawImage(img, col * cw + (cw - dw) / 2, row * ch + (ch - dh) / 2, dw, dh);
+      x.restore();
+     }
+    const scrim = x.createLinearGradient(0, 0, 0, 1350);
+    scrim.addColorStop(0, "rgba(18,16,14,0.62)");
+    scrim.addColorStop(0.5, "rgba(18,16,14,0.82)");
+    scrim.addColorStop(1, "rgba(18,16,14,0.97)");
+    x.fillStyle = scrim; x.fillRect(0, 0, 1080, 1350);
+    x.strokeStyle = "#F5A623"; x.lineWidth = 6; x.strokeRect(48, 48, 984, 1254);
+    x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,0.85)"; x.shadowBlur = 12;
+    x.fillStyle = "#F5A623"; x.font = "700 54px Georgia, serif";
+    x.fillText("My " + yr + " in Books", 540, 150);
+    x.font = "400 34px Georgia, serif"; x.fillStyle = "#C9BFA9";
+    x.fillText("VibeBound", 540, 1240);
+   }
    x.fillStyle = "#F3EAD8"; x.font = "700 150px Georgia, serif";
    x.fillText(String(done.length), 540, 430);
    x.font = "400 44px Georgia, serif"; x.fillStyle = "#C9BFA9";
