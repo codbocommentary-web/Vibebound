@@ -1707,6 +1707,7 @@ try {
 <script>
 (() => {
  const panel = document.getElementById("tab-dnf");
+ const C = window.__VB_CORE;
  if (!panel || document.getElementById("vbLeaves")) return;
  panel.style.position = "relative"; panel.style.overflow = "hidden";
  const wrap = document.createElement("div"); wrap.id = "vbLeaves";
@@ -1722,6 +1723,8 @@ try {
   wrap.appendChild(s);
  }
  panel.insertBefore(wrap, panel.firstChild);
+ const syncLeaves = () => { wrap.style.display = (C && C.state.ambient === false) ? "none" : ""; };
+ syncLeaves(); setInterval(syncLeaves, 800);
  [...panel.children].forEach(el => { if (el.id !== "vbLeaves") { el.style.position = "relative"; el.style.zIndex = "1"; } });
 })();
 </script>
@@ -1790,6 +1793,19 @@ try {
  }
  render();
  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTimeout(render, 60)));
+})();
+</script>
+<script>
+(() => {
+ const C = window.__VB_CORE; if (!C) return;
+ const anchor = document.getElementById("openFriendsBtn");
+ if (!anchor || document.getElementById("vbAmbientToggle")) return;
+ const b = document.createElement("button");
+ b.id = "vbAmbientToggle"; b.className = anchor.className; b.style.marginTop = "8px";
+ const label = () => b.textContent = "Ambient animations: " + (C.state.ambient === false ? "Off" : "On");
+ label();
+ b.onclick = () => { C.state.ambient = C.state.ambient === false ? true : false; C.saveState(); label(); };
+ anchor.parentNode.insertBefore(b, anchor.nextSibling);
 })();
 </script>
 </body>
