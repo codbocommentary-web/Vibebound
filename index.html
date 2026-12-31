@@ -14,6 +14,7 @@
  <meta name="twitter:description" content="Find your next read by mood or genre, track your shelves locally, and share VB1 friend codes." />
  <meta name="theme-color" content="#0f0f11" />
  <link rel="manifest" href="manifest.json" />
+ <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png" />
  <style>
  :root { --bg:#0d0c0b; --surface:#171514; --surface-2:#23201d; --border:#2f2a25; --text:#f4efe6; --muted:#a39b8e; --accent:#f59e0b; --accent-soft:rgba(245,158,11,.15); --radius:14px; --serif:Georgia,"Newsreader","Lora",ui-serif,serif; }
  body[data-theme="slate"] { --bg:#0b1118; --surface:#131c26; --surface-2:#1c2937; --border:#2a3b4f; --text:#eef4fa; --muted:#91a6bc; --accent:#38bdf8; --accent-soft:rgba(56,189,248,.16); }
@@ -433,7 +434,7 @@
  const JUNK_RE = /\b(sermonum|persius|horace|proceedings|encyclopedia|grammar|latin|anthology|criticism|companion|soundtrack|score|sheet music|vocal score|piano|manga|graphic novel adaptation|cliffnotes|sparknotes|study guide)\b/i;
  const FOREIGN_TITLE_RE = /\b(der|die|das|und|ein|eine|el|la|los|las|para|con|por|del|le|les|des|une|dans|pour|avec|sur|przewodnik|powieść|wydanie|tom|księga|uitgave|bundel|edición|guerra|mundial|edição|tradução|romans)\b/i;
  const NON_LATIN_RE = /[^\u0000-\u024F\u2000-\u206F]/;
- const BUILD_VER = "2026.12.31-v5"; const defState = () => ({ build:BUILD_VER, theme:"amber", source:"westsussex", profileName:"", reading:[], tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, newPage:0, myVibePage:0, genrePages:{}, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastBackupAt:0, backupSnoozeAt:0, guideSeen:false, readDates:[] });
+ const BUILD_VER = "2026.12.31-v7"; const defState = () => ({ build:BUILD_VER, theme:"amber", source:"westsussex", profileName:"", reading:[], tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, newPage:0, myVibePage:0, genrePages:{}, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastBackupAt:0, backupSnoozeAt:0, guideSeen:false, readDates:[] });
  let state = load(), activeBook = null, discoverCache = [], vibeView = false, lastSearch = {label:"New Releases",items:[],paging:null}, draftTolls = new Set(), filterTolls = new Set(), shelfQ = {tbr:"",finished:"",dnf:""}, reqTok = 0;
  let paging = {mode:"new",query:NEW_QUERY,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label:`New ${curYear - 1}-${String(curYear).slice(-2)}`};
  const descCache = new Map(), fetchCache = new Map(), CACHE_TTL = 6 * 60 * 60 * 1000;
@@ -529,7 +530,7 @@
  function renderFriends(){const st=C.state,w=document.getElementById("friendsList");w.innerHTML="";if(!st.friends.length){w.innerHTML=`<div class="empty">No friends saved yet.</div>`;return;}const myKeys=new Set(st.finished.map(C.bookKey));st.friends.forEach((f,i)=>{const friendKeys=new Set(f.finished.map(C.bookKey));const shared=[...friendKeys].filter(k=>myKeys.has(k)).length,c=document.createElement("div");c.className="friend-card";const pct=f.finished.length?Math.min(100,Math.round((shared/f.finished.length)*100)):0;const av=C.esc((f.name||"F").trim().charAt(0).toUpperCase());c.innerHTML=`<div class="friend-head"><div class="friend-name"><span class="friend-avatar">${av}</span>${C.esc(f.name)} (${f.finished.length})</div><button class="btn btn-ghost btn-sm" data-rf="${i}">Remove</button></div>${shared?`<div class="shared-pill">${shared} shared read${shared===1?"":"s"} with you (${pct}%)</div><div class="overlap-bar"><div class="overlap-fill" style="width:${pct}%"></div></div>`:""}`;const g=document.createElement("div");g.className="book-grid";const myByKey=new Map(st.finished.map(b=>[C.bookKey(b),b]));
 f.finished.forEach(b=>{
  const k=C.bookKey(b),mine=myByKey.get(k);
- const cardBook=mine?{...b,coverId:b.coverId||mine.coverId}:b;
+ const cardBook=mine?{...b,coverId:b.coverId||mine.coverId,customCover:b.customCover||mine.customCover||""}:b;
  g.appendChild(C.renderCard(cardBook,f.name,!!mine));
 });c.appendChild(g);w.appendChild(c);});w.querySelectorAll("[data-rf]").forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.rf,fr=st.friends[idx];if(!fr)return;st.friends.splice(idx,1);C.save();renderFriends();C.toast(`Removed ${fr.name}`,()=>{st.friends.splice(idx,0,fr);C.save();renderFriends();});});}
  function switchTab(tab,px=0,fromPop=false){document.querySelectorAll(".tab-panel").forEach(p=>{const on=p.id===`tab-${tab}`;if(on)p.style.setProperty("--slide-dir",`${px}px`);p.classList.toggle("active",on);});document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(["tbr","finished","dnf"].includes(tab))C.renderShelf(tab);if(tab==="friends"){document.getElementById("myDisplayName").value=C.state.profileName||"";renderFriends();}if(!fromPop&&tab!=="discover")pushLvl("tab-"+tab);}
@@ -560,9 +561,13 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
  document.getElementById("guideDoneBtn").onclick=markGuideSeen;
  let guideFromSettings=false;document.getElementById("openGuideBtn").onclick=()=>{guideFromSettings=true;document.getElementById("settingsModal").classList.remove("open");document.getElementById("guideModal").classList.add("open");N.pushLvl("guide");};
  let deferredInstall=null;
+ const isStandalone=window.matchMedia("(display-mode:standalone)").matches||window.navigator.standalone===true;
+ const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+ const showIosHint=()=>{if(isStandalone||!isIos)return;const b1=document.getElementById("installAppBtn"),b2=document.getElementById("guideInstallBtn");if(b1){b1.textContent="Add to Home Screen";b1.style.display="inline-block";}if(b2){b2.textContent="Add to Home Screen";b2.style.display="inline-block";}};
+ if(isIos&&!isStandalone){document.addEventListener("DOMContentLoaded",showIosHint);setTimeout(showIosHint,0);}
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;document.getElementById("installAppBtn").style.display="inline-block";document.getElementById("guideInstallBtn").style.display="inline-block";});
  window.addEventListener("appinstalled",()=>{deferredInstall=null;document.getElementById("installAppBtn").style.display="none";document.getElementById("guideInstallBtn").style.display="none";C.toast("VibeBound installed!");});
- const runInstall=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice;}catch{}deferredInstall=null;document.getElementById("installAppBtn").style.display="none";document.getElementById("guideInstallBtn").style.display="none";};
+ const runInstall=async()=>{if(!deferredInstall){if(isIos&&!isStandalone){C.toast("Tap Share → Add to Home Screen in Safari");}return;}deferredInstall.prompt();try{await deferredInstall.userChoice;}catch{}deferredInstall=null;document.getElementById("installAppBtn").style.display="none";document.getElementById("guideInstallBtn").style.display="none";};
  document.getElementById("installAppBtn").onclick=runInstall;
  document.getElementById("guideInstallBtn").onclick=runInstall;
  document.getElementById("manualFallbackBtn").onclick=()=>{document.getElementById("manualTitleInput").value=document.getElementById("searchInput").value.trim();document.getElementById("manualAuthorInput").value="";document.getElementById("manualNoteInput").value="";document.getElementById("manualAddModal").classList.add("open");N.pushLvl("manual");};
@@ -664,7 +669,10 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  im.src=url;
  });
  const cid=C.cleanCoverId(f.coverId);
- const coverImg=(cid&&await loadCover(`https://covers.openlibrary.org/b/id/${cid}-L.jpg`))||await loadCover(C.coverUrl(f.coverId));
+ const primaryUrl=C.coverUrlFor(f);
+ const coverImg=(primaryUrl&&primaryUrl.startsWith("data:")?await loadCover(primaryUrl):null)
+  ||(cid&&await loadCover(`https://covers.openlibrary.org/b/id/${cid}-L.jpg`))
+  ||await loadCover(primaryUrl||C.coverUrl(f.coverId));
  const renderCardCanvas=withCover=>{
  const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const g=cv.getContext("2d");
  const font=(px,w=700)=>g.font=`${w} ${px}px -apple-system,Roboto,sans-serif`;
@@ -675,21 +683,24 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  const dx=(1080-dw)/2,dy=(1350-dh)/2;
  g.drawImage(withCover,dx,dy,dw,dh);
  const scrim=g.createLinearGradient(0,0,0,1350);
- scrim.addColorStop(0,"rgba(15,15,17,0.18)");
- scrim.addColorStop(0.45,"rgba(15,15,17,0.45)");
- scrim.addColorStop(1,"rgba(15,15,17,0.94)");
+ scrim.addColorStop(0,"rgba(15,15,17,0.22)");
+ scrim.addColorStop(0.38,"rgba(15,15,17,0.62)");
+ scrim.addColorStop(1,"rgba(15,15,17,0.97)");
  g.fillStyle=scrim;g.fillRect(0,0,1080,1350);
+ g.fillStyle="rgba(13,12,11,0.78)";
+ g.fillRect(56,560,968,610);
  }
  g.strokeStyle="rgba(245,158,11,0.75)";g.lineWidth=6;g.strokeRect(32,32,1016,1286);
  g.textAlign="center";g.shadowColor="rgba(0,0,0,0.8)";g.shadowBlur=14;
  const lines=(text,y,px,color,max)=>{font(px);g.fillStyle=color;const out=[];let cur="";String(text).split(/\s+/).forEach(w=>{const n=cur?cur+" "+w:w;if(cur&&g.measureText(n).width>920){out.push(cur);cur=w;}else cur=n;});out.push(cur);if(out.length>max){out.length=max;out[max-1]+="…";}out.forEach(l=>{g.fillText(l,540,y,920);y+=px*1.2;});return y;};
- let y=withCover?680:240;
+ let y=withCover?645:240;
  y=lines(f.title,y,withCover?70:84,"#f3f3f5",3);
  y=lines(f.author,y+10,withCover?40:44,"#e5e5ea",2);
  if(f.rating){const fl=Math.floor(f.rating),hf=f.rating%1===0.5,em=Math.max(0,5-fl-(hf?1:0));y=lines("★".repeat(fl)+(hf?"½":"")+"☆".repeat(em),y+54,70,"#f59e0b",1);}
- const v=$("verdictInput").value.trim().split(/\s+/).slice(0,2).join(" ");
- if(v)y=lines(`“${v}”`,y+42,56,"#f3f3f5",2);
- if(C.draftTolls.size)lines([...C.draftTolls].slice(0,4).join(" · "),y+36,38,"#fbbf24",2);
+ const v=($("verdictInput").value||f.verdict||"").trim().split(/\s+/).filter(Boolean).slice(0,2).join(" ");
+ if(v)y=lines(`“${v}”`,y+42,54,"#f3f3f5",2);
+ const tolls=C.draftTolls.size?[...C.draftTolls]:(f.tolls||[]);
+ if(tolls.length)lines(tolls.slice(0,4).join(" · "),Math.min(y+36,1135),36,"#fbbf24",2);
  g.shadowBlur=0;
  lines("VibeBound",1225,44,"#f59e0b",1);lines("codbocommentary-web.github.io/Vibebound",1272,28,"#d4d4d8",1);
  return cv;
@@ -742,7 +753,7 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
    const cell=document.createElement("div");cell.className="cal-cell";
    const books=byDay[d]||[];
    if(books.length){
-    const top=books[0],cu=C.coverUrl(top.coverId);
+    const top=books[0],cu=C.coverUrlFor(top);
     const hasRating=books.some(x=>+x.rating>0);cell.innerHTML=`${cu?`<img src="${cu}" alt="" loading="lazy"/>`:`<div class="cal-fallback">${C.esc(top.title.slice(0,18))}</div>`}<span class="cal-day">${d}</span>${hasRating?`<span class="cal-dot" title="Rated"></span>`:""}${books.length>1?`<span class="cal-more">+${books.length-1}</span>`:""}`;
     cell.onclick=()=>{
      if(books.length===1)return C.openBook(top);
@@ -1007,11 +1018,20 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
    const url = URL.createObjectURL(file);
    img.onload = () => {
     URL.revokeObjectURL(url);
-    const scale = Math.min(1, maxW / img.width, maxH / img.height);
+    const targetRatio = maxW / maxH;
+    const srcRatio = img.width / img.height;
+    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (srcRatio > targetRatio) {
+     sw = img.height * targetRatio;
+     sx = (img.width - sw) / 2;
+    } else if (srcRatio < targetRatio) {
+     sh = img.width / targetRatio;
+     sy = (img.height - sh) / 2;
+    }
     const cv = document.createElement("canvas");
-    cv.width = Math.max(1, Math.round(img.width * scale));
-    cv.height = Math.max(1, Math.round(img.height * scale));
-    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    cv.width = maxW;
+    cv.height = maxH;
+    cv.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
     resolve(cv.toDataURL("image/jpeg", 0.75));
    };
    img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
