@@ -1822,7 +1822,7 @@ try {
  b.id = "vbAmbientToggle"; b.className = anchor.className; b.style.marginTop = "8px";
  const label = () => b.textContent = "Ambient animations: " + (C.state.ambient === false ? "Off" : "On");
  label();
- b.onclick = () => { C.state.ambient = C.state.ambient === false ? true : false; C.saveState(); label(); };
+ b.onclick = () => { C.state.ambient = C.state.ambient === false ? true : false; C.save(); label(); };
  anchor.parentNode.insertBefore(b, anchor.nextSibling);
 })();
 </script>
