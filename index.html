@@ -1917,7 +1917,7 @@ if(blindText){
   document.querySelectorAll("#moodChips .chip, #genreChips .chip, #feelChips .chip").forEach(x=>x.classList.remove("active"));
   chip.classList.add("active");C.setVibeView(false);
   const back=document.getElementById("backToSearchBtn");if(back)back.style.display="none";
-  C.setPaging({mode:"popular",query:"",url:"",page:1,limit:30,hasMore:false,authorFallback:false,label:"Popular right now"});
+  C.setPaging({mode:"popular",query:"",url:"",page:1,limit:30,hasMore:false,authorFallback:true,label:"Popular right now"});
   C.renderDiscover([],"Loading popular books...",false,false,false,true);
   try{
    const r=await fetch("https://thunder.api.overdrive.com/v2/libraries/westsussexuk/media?sortBy=popularity&perPage=30&mediaTypes=ebook");
