@@ -826,6 +826,12 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  if($("saveCalCardBtn"))$("saveCalCardBtn").onclick=async()=>{
   const cv=document.createElement("canvas");cv.width=1080;cv.height=1080;const g=cv.getContext("2d");
   g.fillStyle="#0f0f11";g.fillRect(0,0,1080,1080);
+  const prefix0=`${calY}-${String(calM+1).padStart(2,"0")}-`;
+  const monthBooks=(C.state.finished||[]).filter(b=>String(b.finishedAt||"").startsWith(prefix0));
+  const loadIm=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();if(!src.startsWith("data:"))im.crossOrigin="anonymous";const tm=setTimeout(()=>res(null),4000);im.onload=()=>{clearTimeout(tm);res(im);};im.onerror=()=>{clearTimeout(tm);res(null);};im.src=src;});
+  const covs=(await Promise.all(monthBooks.slice(0,16).map(b=>loadIm((C.coverUrlFor(b)||"").replace("-M.jpg","-L.jpg"))))).filter(Boolean);
+  if(covs.length){const cols=4,cw=1080/cols,ch=cw*1.5;let i=0;for(let row=0;row*ch<1080;row++)for(let col=0;col<cols;col++){const img=covs[i++%covs.length];const sc=Math.max(cw/img.width,ch/img.height);const dw=img.width*sc,dh=img.height*sc;g.save();g.beginPath();g.rect(col*cw,row*ch,cw,ch);g.clip();g.drawImage(img,col*cw+(cw-dw)/2,row*ch+(ch-dh)/2,dw,dh);g.restore();}
+  const scr=g.createLinearGradient(0,0,0,1080);scr.addColorStop(0,"rgba(15,15,17,0.72)");scr.addColorStop(1,"rgba(15,15,17,0.95)");g.fillStyle=scr;g.fillRect(0,0,1080,1080);}
   g.strokeStyle="rgba(245,158,11,0.7)";g.lineWidth=6;g.strokeRect(24,24,1032,1032);
   g.fillStyle="#f3f3f5";g.textAlign="center";g.font="800 54px -apple-system,Roboto,sans-serif";
   g.fillText(`${MONTHS[calM]} ${calY} Reading Log`,540,105);
