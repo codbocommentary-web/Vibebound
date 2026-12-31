@@ -1698,5 +1698,30 @@ try {
  setInterval(() => { if (document.getElementById("tab-recap")?.classList.contains("active")) render(); }, 4000);
 })();
 </script>
+<style>
+@keyframes vbLeafFall{0%{transform:translate(0,-40px) rotate(0)}50%{transform:translate(-52px,46vh) rotate(190deg)}100%{transform:translate(22px,96vh) rotate(380deg)}}
+.vb-leaf{position:absolute;top:-40px;z-index:0;pointer-events:none;opacity:.9;animation:vbLeafFall 7s linear infinite;}
+</style>
+<script>
+(() => {
+ const panel = document.getElementById("tab-dnf");
+ if (!panel || document.getElementById("vbLeaves")) return;
+ panel.style.position = "relative"; panel.style.overflow = "hidden";
+ const wrap = document.createElement("div"); wrap.id = "vbLeaves";
+ wrap.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:0;";
+ const glyphs = ["🍂","🍁","🍂","🍁"];
+ for (let i = 0; i < 16; i++) {
+  const s = document.createElement("span"); s.className = "vb-leaf";
+  s.textContent = glyphs[i % glyphs.length];
+  s.style.left = (Math.random() * 94) + "%";
+  s.style.fontSize = (15 + Math.random() * 17) + "px";
+  s.style.animationDuration = (5.5 + Math.random() * 4.5) + "s";
+  s.style.animationDelay = (-Math.random() * 8) + "s";
+  wrap.appendChild(s);
+ }
+ panel.insertBefore(wrap, panel.firstChild);
+ [...panel.children].forEach(el => { if (el.id !== "vbLeaves") { el.style.position = "relative"; el.style.zIndex = "1"; } });
+})();
+</script>
 </body>
 </html>
