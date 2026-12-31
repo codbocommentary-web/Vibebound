@@ -205,6 +205,7 @@
  <div class="btn-row"><button class="btn btn-sm" id="copyJsonBackupBtn">Copy Backup</button><button class="btn btn-ghost btn-sm" id="shareJsonBackupBtn">Share Backup</button><button class="btn btn-ghost btn-sm" id="restoreJsonBackupBtn">Restore</button></div><hr class="divider" />
  <label class="field-label" for="exportBox">Plain Text List</label><textarea id="exportBox" class="code-box" readonly></textarea>
  <div class="btn-row"><button class="btn btn-ghost btn-sm" id="copyNamesBtn">Copy List</button><button class="btn btn-ghost btn-sm" id="shareNamesBtn">Share List</button></div>
+    <p class="vibe-meta" style="color:var(--muted); font-weight:500;">Visits are counted anonymously with GoatCounter, without cookies. Your shelves are not sent to it.</p>
  <hr class="divider" />
  <div class="btn-row">
    <button type="button" class="btn btn-sm" id="installAppBtn" style="display:none;">Install App</button>
@@ -540,5 +541,7 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],paint=n=>star
  };
  })();
  </script>
+  <script>window.goatcounter={path:location.pathname,referrer:(document.referrer||"").split("?")[0]};</script>
+  <script data-goatcounter="https://triggy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
