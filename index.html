@@ -1598,5 +1598,31 @@ try {
 })();
 
 </script>
+<script>
+(() => {
+ const row = document.querySelector("#bookModal .modal-top .btn-row");
+ if (!row || document.getElementById("vbMoreBtn")) return;
+ const wrap = document.createElement("span");
+ wrap.style.cssText = "position:relative;display:inline-block;";
+ const btn = document.createElement("button");
+ btn.type = "button"; btn.id = "vbMoreBtn"; btn.className = "btn btn-ghost btn-sm";
+ btn.textContent = "\u22EF"; btn.setAttribute("aria-label", "More actions");
+ const menu = document.createElement("div");
+ menu.id = "vbMoreMenu";
+ menu.style.cssText = "display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:190px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.35);flex-direction:column;gap:2px;";
+ wrap.appendChild(btn); wrap.appendChild(menu); row.appendChild(wrap);
+ ["copyTitleAuthorBtn","modalSendRecBtn","customCoverBtn","clearCustomCoverBtn","rereadToggleBtn"].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = "btn btn-ghost btn-sm";
+  el.style.cssText += "display:block;width:100%;text-align:left;";
+  if (id === "rereadToggleBtn") el.textContent = "Reread";
+  menu.appendChild(el);
+ });
+ btn.onclick = e => { e.stopPropagation(); menu.style.display = menu.style.display === "flex" ? "none" : "flex"; };
+ menu.addEventListener("click", () => { menu.style.display = "none"; });
+ document.addEventListener("click", e => { if (!wrap.contains(e.target)) menu.style.display = "none"; });
+})();
+</script>
 </body>
 </html>
