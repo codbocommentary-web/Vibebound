@@ -1442,6 +1442,14 @@ try {
 
  // ---- Reading goal + Year card + mood forecast in Recap ----
  const recap = $("recapCard");
+ if (recap && !$("vbRecapClose")) {
+  const cb = document.createElement("button");
+  cb.type = "button"; cb.id = "vbRecapClose"; cb.className = "btn btn-ghost btn-sm";
+  cb.textContent = "Close Recap";
+  cb.style.cssText = "display:block;margin:12px auto 0;";
+  cb.onclick = () => recap.classList.remove("open");
+  recap.appendChild(cb);
+ }
  if (recap && !$("vbGoal")) {
   const g = document.createElement("div");
   g.id = "vbGoal";
