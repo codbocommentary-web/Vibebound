@@ -1332,8 +1332,18 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
     let bookObj = C.norm({ id: `photo_${Date.now()}_${title}`, title, author, finishedAt: today });
     try {
      const q = author !== "Unknown Author" ? `${title} ${author}` : title;
-     const hits = await C.fetchBooks(q, 3, 1, false, false, false, true);
-     if (hits && hits[0]) bookObj = C.norm({ ...hits[0], finishedAt: today });
+     const hits = await C.fetchBooks(q, 8, 1, false, false, false, true);
+     const words = s => new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !["the","and","with","from"].includes(w)));
+     const tw = words(title), aw = words(author);
+     let best = null, bestScore = 0;
+     for (const hit of hits || []) {
+      const hw = words(hit.title);
+      const overlap = [...tw].filter(w => hw.has(w)).length;
+      let score = tw.size ? overlap / tw.size : 0;
+      if (author !== "Unknown Author" && [...aw].some(w => words(hit.author).has(w))) score += 0.5;
+      if (score > bestScore) { bestScore = score; best = hit; }
+     }
+     if (best && bestScore >= 0.6) bookObj = C.norm({ ...best, finishedAt: today });
     } catch {}
     done++;
     statusEl.textContent = `Adding books... ${done} of ${checked.length}`;
