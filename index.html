@@ -1911,16 +1911,16 @@ if(blindText){
 <script>
 (function(){try{
  const C=window.__VB_CORE;if(!C)return;
- const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent="Popular";
+ const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent="What's New";
  const host=document.getElementById("moodChips");if(!host)return;host.appendChild(chip);
  chip.onclick=async()=>{
   document.querySelectorAll("#moodChips .chip, #genreChips .chip, #feelChips .chip").forEach(x=>x.classList.remove("active"));
   chip.classList.add("active");C.setVibeView(false);
   const back=document.getElementById("backToSearchBtn");if(back)back.style.display="none";
-  C.setPaging({mode:"popular",query:"",url:"",page:1,limit:30,hasMore:false,authorFallback:true,label:"Popular right now"});
-  C.renderDiscover([],"Loading popular books...",false,false,false,true);
+  C.setPaging({mode:"popular",query:"",url:"",page:1,limit:30,hasMore:false,authorFallback:true,label:"What's new"});
+  C.renderDiscover([],"Loading new books...",false,false,false,true);
   try{
-   const r=await fetch("https://thunder.api.overdrive.com/v2/libraries/westsussexuk/media?sortBy=popularity&perPage=30&mediaTypes=ebook");
+   const r=await fetch("https://thunder.api.overdrive.com/v2/libraries/westsussexuk/media?sortBy=newlyadded&perPage=30&mediaTypes=ebook");
    const d=await r.json();
    const seen=new Set(),items=[];
    for(const it of d.items||[]){
@@ -1930,8 +1930,8 @@ if(blindText){
     const why=it.isAvailable?"Available now":(it.holdsCount?it.holdsCount+" holds":"");
     items.push(C.norm({id:"od-"+it.reserveId,title:it.title,author,coverUrl:cov,subjects:(it.subjects||[]).map(s=>s.name),why,description:String(it.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,1200)}));
    }
-   C.renderDiscover(items,"Popular right now",false);
-  }catch(e){C.renderDiscover([],"Could not load popular books.",false);}
+   C.renderDiscover(items,"What's new",false);
+  }catch(e){C.renderDiscover([],"Could not load new books.",false);}
  };
 }catch(e){}})();
 </script>
