@@ -1846,7 +1846,7 @@ function renderPersonality(){
  const body=$("recapBody"); if(!body) return;
  let el=$("vbPersonality");
  if(!el){el=document.createElement("p");el.id="vbPersonality";el.style.cssText="font-style:italic;opacity:.92;margin:8px 0 0;line-height:1.5;";body.after(el);}
- const line=personality(); el.textContent=line?("✨ "+line):"";
+ const line=personality(); el.textContent=line||"";
 }
 setInterval(renderPersonality,1500); renderPersonality();
 
@@ -1862,10 +1862,10 @@ const blindText=$("blindText");
 if(blindText){
  new MutationObserver(()=>{
    const txt=blindText.textContent.trim();
-   if(!txt||txt.startsWith("Finding")||txt.startsWith("💌")||blindText.dataset.teased===txt) return;
+   if(!txt||txt.startsWith("Finding")||txt.startsWith("Your date:")||blindText.dataset.teased===txt) return;
    const tagEl=document.querySelector("#blindTags .mini-badge:nth-child(2)")||document.querySelector("#blindTags .mini-badge");
    const tag=tagEl?tagEl.textContent.trim():"";
-   blindText.dataset.teased="💌 "+pick(teasers)(tag)+"\n\n"+txt;
+   blindText.dataset.teased="Your date: "+pick(teasers)(tag)+"\n\n"+txt;
    blindText.textContent=blindText.dataset.teased;
  }).observe(blindText,{childList:true,characterData:true,subtree:true});
 }
@@ -1874,7 +1874,7 @@ if(blindText){
 const MOODMAP={cozy:"subject:cozy",cosy:"subject:cozy",creepy:"subject:horror",scary:"subject:horror",horror:"subject:horror",bleak:"subject:dystopia",sad:"subject:literary fiction",cry:"subject:literary fiction",funny:"subject:humor",romance:"subject:romance",romantic:"subject:romance",thriller:"subject:thriller",twisty:"subject:thriller",mystery:"subject:mystery",fantasy:"subject:fantasy",magic:"subject:fantasy",space:"subject:science fiction",scifi:"subject:science fiction","sci-fi":"subject:science fiction",gothic:"subject:gothic",haunted:"subject:ghost stories",witch:"subject:witches",vampire:"subject:vampires",war:"subject:war fiction",historical:"subject:historical fiction",crime:"subject:crime",dark:"subject:horror",comfort:"subject:cozy",short:"",quick:"",chunky:"",long:""};
 const form=$("searchForm"),input=$("searchInput");
 if(form&&input&&!$("vbVibeSearchBtn")){
- const btn=document.createElement("button");btn.type="button";btn.id="vbVibeSearchBtn";btn.className="btn btn-ghost";btn.textContent="✨ Vibe";btn.title="Describe a mood";
+ const btn=document.createElement("button");btn.type="button";btn.id="vbVibeSearchBtn";btn.className="btn btn-ghost";btn.textContent="Vibe";btn.title="Describe a mood";
  btn.style.cssText="flex-shrink:0;";
  form.appendChild(btn);
  btn.onclick=async()=>{
@@ -1883,11 +1883,11 @@ if(form&&input&&!$("vbVibeSearchBtn")){
    const parts=[];Object.keys(MOODMAP).forEach(k=>{if(new RegExp("\\b"+k.replace("-","\\-")+"\\b").test(q)&&MOODMAP[k])parts.push(MOODMAP[k]);});
    const uniq=[...new Set(parts)];const query=uniq.length?uniq[uniq.length-1]:"subject:fiction";
    const tok=C.nextReq();
-   C.setPaging({mode:"usersearch",query,label:`✨ Vibe: "${q}"`,page:1,limit:30,hasMore:true,allowJuv:false});
+   C.setPaging({mode:"usersearch",query,label:`Vibe: "${q}"`,page:1,limit:30,hasMore:true,allowJuv:false});
    C.renderDiscover([],"Finding your vibe...",false,false,false,true);
    try{let items=await C.fetchBooks(query+" first_publish_year:[2000 TO 2026]",30,1,true,true);if(items.length<6)items=await C.fetchBooks("subject:fiction first_publish_year:[2015 TO 2026]",30,1+Math.floor(Math.random()*4),true,true);
      if(neg)items=items.filter(b=>!/(romance|love story)/i.test((b.subjects||[]).join(" ")));
-     if(C.isReq(tok))C.renderDiscover(items,`✨ Vibe: "${q}"`,items.length>=8,false,true);
+     if(C.isReq(tok))C.renderDiscover(items,`Vibe: "${q}"`,items.length>=8,false,true);
    }catch(e){if(C.isReq(tok))C.renderDiscover([],"Vibe search failed. Try fewer words.",false,false,true);}
  };
 }
