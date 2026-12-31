@@ -88,6 +88,7 @@
  .nav-btn { background:transparent; border:none; color:var(--muted); padding:8px 2px; font-size:.72rem; font-weight:700; cursor:pointer; border-radius:10px; }
  .nav-btn.active { color:var(--accent); background:var(--accent-soft); }
  .modal-backdrop { position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.72); display:none; align-items:flex-end; justify-content:center; }
+ #dayBooksModal { z-index:45; }
  .modal-backdrop.open { display:flex; }
  .modal-sheet { width:100%; max-width:640px; max-height:90vh; overflow-y:auto; background:var(--surface); border-top-left-radius:20px; border-top-right-radius:20px; border:1px solid var(--border); padding:16px; position:relative; }
  .modal-x { position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; background:var(--surface-2); color:var(--muted); border:1px solid var(--border); font-size:1.1rem; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
@@ -154,7 +155,7 @@
  .cw-toggle.has-cw { color:#fbbf24; }
  .cw-body { display:none; padding:0 10px 10px; }
  .cw-body.open { display:block; }
- .cw-chip { background:var(--surface); color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:4px 9px; font-size:.72rem; font-weight:600; cursor:pointer; }
+ .cw-chip { background:var(--surface); color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:6px 11px; font-size:.75rem; font-weight:600; cursor:pointer; margin:2px; }
  .cw-chip.active { background:rgba(245,158,11,.18); color:var(--accent); border-color:var(--accent); }
  .timer-row { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:10px; flex-wrap:wrap; }
  .timer-display { font-variant-numeric:tabular-nums; font-size:1.05rem; font-weight:800; color:var(--accent); min-width:54px; }
@@ -257,6 +258,11 @@
  </div></div>
  <div id="settingsModal" class="modal-backdrop"><div class="modal-sheet">
  <div class="sheet-head"><h3>Settings & Backup</h3><button class="btn btn-ghost btn-sm" id="closeSettingsBtn">Done</button></div>
+ <p style="font-size:.82rem; color:var(--muted); margin:0 0 8px; line-height:1.4;">VibeBound is free and ad-free. If it's helped you find a great read, you can buy me a book to say thanks.</p>
+ <div class="btn-row" style="margin-bottom:10px;">
+   <a class="btn btn-sm" href="https://ko-fi.com/vibebound" target="_blank" rel="noopener" style="text-decoration:none;">📚 Buy me a book</a>
+ </div>
+ <hr class="divider" />
  <label class="field-label" for="sourceSelect">Default Library / Store</label><select id="sourceSelect" class="select-input"></select><hr class="divider" />
  <label class="field-label" for="csvImportInput">Import Goodreads / StoryGraph CSV</label><input id="csvImportInput" class="text-input" type="file" accept=".csv,text/csv" style="margin-bottom:6px;" /><div id="csvImportStatus" class="vibe-meta" style="margin:2px 0 8px;"></div><hr class="divider" />
  <label class="field-label" for="jsonBackupBox">JSON Backup / Restore</label><textarea id="jsonBackupBox" class="code-box"></textarea>
@@ -269,11 +275,6 @@
    <button type="button" class="btn btn-sm" id="installAppBtn" style="display:none;">Install App</button>
    <button type="button" class="btn btn-ghost btn-sm" id="openGuideBtn">Quick Guide</button>
    <a class="btn btn-ghost btn-sm" href="https://github.com/codbocommentary-web/Vibebound/issues/new" target="_blank" rel="noopener" style="text-decoration:none;">Send Feedback</a>
- </div>
- <hr class="divider" />
- <p style="font-size:.82rem; color:var(--muted); margin:0 0 8px; line-height:1.4;">VibeBound is free and ad-free. If it's helped you find a great read, you can buy me a book to say thanks.</p>
- <div class="btn-row">
-   <a class="btn btn-sm" href="https://ko-fi.com/vibebound" target="_blank" rel="noopener" style="text-decoration:none;">📚 Buy me a book</a>
  </div>
  <p style="font-size:.76rem; color:var(--muted); margin:12px 0 0; line-height:1.4;"><strong>Privacy:</strong> Your shelves, tags, and friends stay on this device (localStorage). Save a JSON backup occasionally so you never lose your list.</p>
  </div></div>
@@ -304,7 +305,7 @@
   </button>
   <div id="cwBody" class="cw-body">
    <div id="cwAutoLine" class="timer-meta" style="margin-bottom:6px; display:none;"></div>
-   <div id="cwChipGrid" class="toll-grid" style="margin:0;"></div>
+   <div id="cwChipGrid" class="toll-grid" style="margin:0; gap:8px; padding-top:4px;"></div>
   </div>
  </div>
  <div class="shelf-seg" role="group" aria-label="Shelf">
@@ -475,7 +476,7 @@
  const buildShelfCode=()=>{const st=C.state,name=(document.getElementById("myDisplayName").value||st.profileName||"Friend").trim();st.profileName=name;C.save();const seen=new Set();return enc({k:"s",n:name,f:st.finished.filter(b=>!seen.has(b.id)&&seen.add(b.id)).slice(0,60).map(pack)});};
  const buildShelfLink=code=>`${location.origin}${location.pathname.replace(/index\.html$/,"")}?f=${code}`;
  function saveFriendCode(raw,skipConfirm=false){const p=dec(raw),list=p&&(p.f||p.finished);if(!Array.isArray(list))throw new Error();const n=(p.n||"Friend").trim(),entry={name:n,finished:list.map(x=>C.norm({id:x.i||x.id,title:x.t||x.title,author:x.a||x.author,coverId:x.c||x.coverId,verdict:x.v||x.verdict,tolls:x.x||x.tolls,cw:x.w||x.cw}))};const i=C.state.friends.findIndex(f=>f.name.toLowerCase()===n.toLowerCase());if(i>=0)C.state.friends[i]=entry;else C.state.friends.push(entry);C.save();return n;}
- function renderFriends(){const st=C.state,w=document.getElementById("friendsList");w.innerHTML="";if(!st.friends.length){w.innerHTML=`<div class="empty">No friends saved yet.</div>`;return;}const myKeys=new Set(st.finished.map(C.bookKey));st.friends.forEach((f,i)=>{const shared=f.finished.filter(b=>myKeys.has(C.bookKey(b))).length,c=document.createElement("div");c.className="friend-card";c.innerHTML=`<div class="friend-head"><div class="friend-name">${C.esc(f.name)} (${f.finished.length})</div><button class="btn btn-ghost btn-sm" data-rf="${i}">Remove</button></div>${shared?`<div class="shared-pill">${shared} shared read${shared===1?"":"s"} with you</div>`:""}`;const g=document.createElement("div");g.className="book-grid";const myByKey=new Map(st.finished.map(b=>[C.bookKey(b),b]));
+ function renderFriends(){const st=C.state,w=document.getElementById("friendsList");w.innerHTML="";if(!st.friends.length){w.innerHTML=`<div class="empty">No friends saved yet.</div>`;return;}const myKeys=new Set(st.finished.map(C.bookKey));st.friends.forEach((f,i)=>{const friendKeys=new Set(f.finished.map(C.bookKey));const shared=[...friendKeys].filter(k=>myKeys.has(k)).length,c=document.createElement("div");c.className="friend-card";c.innerHTML=`<div class="friend-head"><div class="friend-name">${C.esc(f.name)} (${f.finished.length})</div><button class="btn btn-ghost btn-sm" data-rf="${i}">Remove</button></div>${shared?`<div class="shared-pill">${shared} shared read${shared===1?"":"s"} with you</div>`:""}`;const g=document.createElement("div");g.className="book-grid";const myByKey=new Map(st.finished.map(b=>[C.bookKey(b),b]));
 f.finished.forEach(b=>{
  const k=C.bookKey(b),mine=myByKey.get(k);
  const cardBook=mine?{...b,coverId:b.coverId||mine.coverId}:b;
