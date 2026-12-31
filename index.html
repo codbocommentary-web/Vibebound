@@ -226,6 +226,7 @@
 #tab-recap .recap-card{display:block!important;}
 #vbRecapClose{display:none!important;}
 </style>
+<style>html,body{overflow-x:hidden;} .modal-sheet{overflow-x:hidden;}</style>
 </head>
 <body data-theme="amber">
  <header class="app-header">
@@ -1618,7 +1619,7 @@ try {
  btn.textContent = "\u22EF"; btn.setAttribute("aria-label", "More actions");
  const menu = document.createElement("div");
  menu.id = "vbMoreMenu";
- menu.style.cssText = "display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:50;min-width:190px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.35);flex-direction:column;gap:2px;";
+ menu.style.cssText = "display:none;position:absolute;right:0;left:auto;top:calc(100% + 6px);max-width:calc(100vw - 32px);z-index:50;min-width:190px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.35);flex-direction:column;gap:2px;";
  wrap.appendChild(btn); wrap.appendChild(menu); row.appendChild(wrap);
  ["copyTitleAuthorBtn","modalSendRecBtn","customCoverBtn","clearCustomCoverBtn","rereadToggleBtn"].forEach(id => {
   const el = document.getElementById(id);
