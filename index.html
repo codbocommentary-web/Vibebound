@@ -1910,28 +1910,31 @@ if(blindText){
 
 <script>
 (function(){try{
- const C=window.__VB_CORE;if(!C)return;
- const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent="What's New";
- const host=document.getElementById("moodChips");if(!host)return;host.appendChild(chip);
- chip.onclick=async()=>{
-  document.querySelectorAll("#moodChips .chip, #genreChips .chip, #feelChips .chip").forEach(x=>x.classList.remove("active"));
-  chip.classList.add("active");C.setVibeView(false);
-  const back=document.getElementById("backToSearchBtn");if(back)back.style.display="none";
-  C.setPaging({mode:"popular",query:"",url:"",page:1,limit:30,hasMore:false,authorFallback:true,label:"What's new"});
-  C.renderDiscover([],"Loading new books...",false,false,false,true);
-  try{
-   const r=await fetch("https://thunder.api.overdrive.com/v2/libraries/westsussexuk/media?sortBy=newlyadded&perPage=30&mediaTypes=ebook");
-   const d=await r.json();
-   const seen=new Set(),items=[];
-   for(const it of d.items||[]){
-    const author=((it.creators||[]).find(c=>c.role==="Author")||{}).name||"Unknown Author";
-    const key=(it.title+"|"+author).toLowerCase();if(seen.has(key))continue;seen.add(key);
-    const cov=it.covers&&((it.covers.cover300Wide||{}).href||(it.covers.cover150Wide||{}).href)||"";
-    const why=it.isAvailable?"Available now":(it.holdsCount?it.holdsCount+" holds":"");
-    items.push(C.norm({id:"od-"+it.reserveId,title:it.title,author,coverUrl:cov,subjects:(it.subjects||[]).map(s=>s.name),why,description:String(it.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,1200)}));
-   }
-   C.renderDiscover(items,"What's new",false);
-  }catch(e){C.renderDiscover([],"Could not load new books.",false);}
+ const C=window.__VB_CORE;if(!C||!C.renderDiscover)return;
+ const orig=C.renderDiscover;
+ let libbyCache=null;
+ async function libbyNew(){
+  if(libbyCache)return libbyCache;
+  const r=await fetch("https://thunder.api.overdrive.com/v2/libraries/westsussexuk/media?sortBy=newlyadded&perPage=20&mediaTypes=ebook");
+  const d=await r.json();const seen=new Set(),items=[];
+  for(const it of d.items||[]){
+   const author=((it.creators||[]).find(c=>c.role==="Author")||{}).name||"Unknown Author";
+   const key=(it.title+"|"+author).toLowerCase();if(seen.has(key))continue;seen.add(key);
+   const cov=it.covers&&((it.covers.cover300Wide||{}).href||(it.covers.cover150Wide||{}).href)||"";
+   items.push(C.norm({id:"od-"+it.reserveId,title:it.title,author,coverUrl:cov,subjects:(it.subjects||[]).map(s=>s.name),why:it.isAvailable?"Available now":(it.holdsCount?it.holdsCount+" holds":""),description:String(it.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,1200)}));
+  }
+  libbyCache=items;return items;
+ }
+ C.renderDiscover=function(items,label,hasMore,append,showManual,loading){
+  orig(items,label,hasMore,append,showManual,loading);
+  if(loading||append||!items||!items.length)return;
+  if(!/^New \d{4}/.test(label||""))return;
+  libbyNew().then(extra=>{
+   if(document.getElementById("discoverLabel").textContent!==label)return;
+   const have=new Set(items.map(b=>(b.title+"|"+b.author).toLowerCase()));
+   const fresh=extra.filter(b=>!have.has((b.title+"|"+b.author).toLowerCase()));
+   if(fresh.length)orig([...fresh,...items],label,hasMore,false,showManual,false);
+  }).catch(()=>{});
  };
 }catch(e){}})();
 </script>
