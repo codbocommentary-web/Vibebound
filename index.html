@@ -1374,18 +1374,35 @@ try {
     st().quotes = st().quotes.filter(x => x.id !== q.id); C.save(); renderQuotes(); C.toast("Quote deleted");
    };
    d.querySelector("[data-share]").onclick = () => {
-    const [cv, x] = cardBase("Quote");
+    const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
+    const x = cv.getContext("2d");
     const book = [...st().finished, ...st().tbr, ...st().reading].find(y => y.id === q.bookId);
     const coverSrc = q.cover || (book && (book.customCover || C.coverUrlFor(book))) || "";
     const draw = (img) => {
-     let top = 340;
-     if (img) { const w = 300, hh = 450; x.drawImage(img, 540 - w / 2, 210, w, hh); top = 760; }
-     x.fillStyle = "#F3EAD8"; x.font = "italic 46px Georgia, serif";
-     const endY = wrapText(x, "\u201C" + q.text + "\u201D", 540, top, 860, 62);
-     x.font = "700 42px Georgia, serif"; x.fillStyle = "#F5A623";
-     wrapText(x, q.title, 540, Math.min(endY + 60, 1080), 860, 54);
-     x.font = "400 36px Georgia, serif"; x.fillStyle = "#C9BFA9";
-     x.fillText(q.author || "", 540, Math.min(endY + 125, 1150));
+     x.fillStyle = "#0f0f11"; x.fillRect(0, 0, 1080, 1350);
+     if (img) {
+      const scale = Math.max(1080 / img.width, 1350 / img.height);
+      const dw = img.width * scale, dh = img.height * scale;
+      x.drawImage(img, (1080 - dw) / 2, 0, dw, dh);
+      const scrim = x.createLinearGradient(0, 0, 0, 1350);
+      scrim.addColorStop(0, "rgba(15,15,17,0.22)");
+      scrim.addColorStop(0.38, "rgba(15,15,17,0.62)");
+      scrim.addColorStop(1, "rgba(15,15,17,0.97)");
+      x.fillStyle = scrim; x.fillRect(0, 0, 1080, 1350);
+     }
+     x.strokeStyle = "rgba(245,158,11,0.75)"; x.lineWidth = 6; x.strokeRect(32, 32, 1016, 1286);
+     x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,0.8)"; x.shadowBlur = 14;
+     x.fillStyle = "#f3f3f5"; x.font = "italic 700 58px -apple-system,Roboto,sans-serif";
+     const endY = wrapText(x, "\u201C" + q.text + "\u201D", 540, 645, 920, 72);
+     x.font = "700 70px -apple-system,Roboto,sans-serif"; x.fillStyle = "#f3f3f5";
+     const ty = wrapText(x, q.title, 540, Math.min(endY + 70, 1020), 920, 84);
+     x.font = "400 40px -apple-system,Roboto,sans-serif"; x.fillStyle = "#e5e5ea";
+     x.fillText(q.author || "", 540, Math.min(ty + 10, 1100));
+     x.shadowBlur = 0;
+     x.font = "700 44px -apple-system,Roboto,sans-serif"; x.fillStyle = "#f59e0b";
+     x.fillText("VibeBound", 540, 1225);
+     x.font = "400 28px -apple-system,Roboto,sans-serif"; x.fillStyle = "#d4d4d8";
+     x.fillText("codbocommentary-web.github.io/Vibebound", 540, 1272);
      saveCanvas(cv, "vibebound-quote.png");
     };
     if (!coverSrc) { draw(null); return; }
