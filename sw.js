@@ -1,54 +1,65 @@
-const CACHE = "vibebound-v2";
-const SHELL = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "vibebound-v2026-12-31-v3";
+const SHELL_ASSETS = ["./", "./index.html", "./manifest.json"];
 
-self.addEventListener("install", e => {
-  e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener("activate", e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith("vibebound-") && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
 
-  // Never cache Open Library API calls or cover CDN failures
-  if (url.hostname.includes("openlibrary.org")) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML and static JSON feeds so updates arrive immediately
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.includes("/feeds/")) {
-    e.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => c.put(req, copy));
+  // Network-first for HTML / navigation so deploys are not stuck behind old shells
+  if (request.mode === "navigate" || url.pathname.endsWith(".html")) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
           }
-          return res;
+          return response;
         })
-        .catch(() => caches.match(req).then(m => m || caches.match("./index.html")))
+        .catch(() => caches.match(request).then((r) => r || caches.match("./index.html")))
     );
     return;
   }
 
-  // Cache-first for other static same-origin assets
-  if (url.origin === location.origin) {
-    e.respondWith(
-      caches.match(req).then(cached => cached || fetch(req).then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
-        }
-        return res;
-      }))
-    );
-  }
+  // Cache-first for same-origin static assets (manifest, icons, etc.)
+  event.respondWith(
+    caches.match(request).then(
+      (cached) =>
+        cached ||
+        fetch(request).then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+    )
+  );
 });
