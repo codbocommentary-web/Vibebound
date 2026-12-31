@@ -1736,8 +1736,6 @@ try {
 })();
 </script>
 <style>
-@keyframes vbLeafFall{0%{transform:translate(0,-60px) rotate(0)}25%{transform:translate(-38px,24vh) rotate(95deg)}50%{transform:translate(14px,48vh) rotate(190deg)}75%{transform:translate(-30px,72vh) rotate(285deg)}100%{transform:translate(18px,98vh) rotate(380deg)}}
-.vb-leaf{position:absolute;top:-40px;z-index:0;pointer-events:none;opacity:.9;animation:vbLeafFall 7s linear infinite;}
 </style>
 <script>
 (() => {
@@ -1749,7 +1747,6 @@ try {
  wrap.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:64px;pointer-events:none;z-index:0;overflow:hidden;"; panel.style.minHeight = "calc(100dvh - 170px)";
  const glyphs = ["🍂","🍁","🍃","🍂","🍁"];
  for (let i = 0; i < 7; i++) {
-  const s = document.createElement("span"); s.className = "vb-leaf";
   s.textContent = glyphs[i % glyphs.length];
   s.style.left = (Math.random() * 94) + "%";
   s.style.fontSize = (14 + Math.random() * 14) + "px"; s.style.opacity = (0.55 + Math.random() * 0.4);
@@ -1834,9 +1831,7 @@ try {
 (() => {
  const C = window.__VB_CORE; if (!C) return;
  const anchor = document.getElementById("openFriendsBtn");
- if (!anchor || document.getElementById("vbAmbientToggle")) return;
  const b = document.createElement("button");
- b.id = "vbAmbientToggle"; b.className = anchor.className; b.style.marginTop = "8px";
  const label = () => b.textContent = "Ambient animations: " + (C.state.ambient === false ? "Off" : "On");
  label();
  b.onclick = () => { C.state.ambient = C.state.ambient === false ? true : false; C.save(); label(); };
