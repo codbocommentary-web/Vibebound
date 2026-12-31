@@ -1300,5 +1300,199 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  }
  })();
  </script>
+<script>
+(() => {
+try {
+ const C = window.__VB_CORE; if (!C) return;
+ const $ = id => document.getElementById(id);
+ const st = () => C.state;
+ if (!Array.isArray(st().quotes)) st().quotes = [];
+ if (!st().readingGoal) st().readingGoal = 12;
+
+ const wrapText = (ctx, text, x, y, maxW, lh) => {
+  const words = String(text).split(/\s+/); let line = "", yy = y;
+  for (const w of words) {
+   const t = line ? line + " " + w : w;
+   if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; }
+   else line = t;
+  }
+  if (line) ctx.fillText(line, x, yy);
+  return yy + lh;
+ };
+ const saveCanvas = (canvas, name) => {
+  canvas.toBlob(async blob => {
+   if (!blob) return;
+   const file = new File([blob], name, { type: "image/png" });
+   if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "VibeBound" }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+   }
+   const a = document.createElement("a");
+   a.href = URL.createObjectURL(blob); a.download = name; a.click();
+   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+   C.toast("Card saved");
+  }, "image/png");
+ };
+ const cardBase = (title) => {
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#12100E"; x.fillRect(0, 0, 1080, 1350);
+  x.strokeStyle = "#F5A623"; x.lineWidth = 6; x.strokeRect(48, 48, 984, 1254);
+  x.fillStyle = "#F5A623"; x.font = "700 54px Georgia, serif"; x.textAlign = "center";
+  x.fillText(title, 540, 150);
+  x.font = "400 34px Georgia, serif"; x.fillStyle = "#C9BFA9";
+  x.fillText("VibeBound", 540, 1240);
+  return [cv, x];
+ };
+
+ // ---- Quotes (typed for now; OCR later) ----
+ const fe = $("finishedEditor");
+ let quoteBox = null;
+ if (fe && !$("vbQuotes")) {
+  quoteBox = document.createElement("div");
+  quoteBox.id = "vbQuotes";
+  quoteBox.style.cssText = "border-top:1px solid var(--border);margin-top:12px;padding-top:12px;";
+  quoteBox.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">Quotes</div>
+   <div id="vbQuoteList"></div>
+   <textarea id="vbQuoteInput" rows="3" placeholder="Type a line you loved..." style="width:100%;box-sizing:border-box;"></textarea>
+   <div class="btn-row" style="margin-top:8px;"><button type="button" id="vbQuoteAdd" class="btn btn-sm">Save Quote</button>
+   <button type="button" id="vbBecause" class="btn btn-ghost btn-sm">More Like This Vibe</button></div>`;
+  fe.appendChild(quoteBox);
+ }
+ const renderQuotes = () => {
+  const list = $("vbQuoteList"); if (!list) return;
+  const b = C.activeBook; if (!b) { list.innerHTML = ""; return; }
+  const qs = st().quotes.filter(q => q.bookId === b.id);
+  list.innerHTML = qs.length ? "" : `<div style="color:var(--muted);font-size:.85rem;margin-bottom:8px;">No quotes saved yet.</div>`;
+  qs.forEach(q => {
+   const d = document.createElement("div");
+   d.style.cssText = "border-left:3px solid var(--accent);padding:6px 10px;margin-bottom:8px;font-style:italic;";
+   d.innerHTML = `<div></div><div class="btn-row" style="margin-top:6px;">
+     <button type="button" class="btn btn-ghost btn-sm" data-share>Share Quote</button>
+     <button type="button" class="btn btn-ghost btn-sm" data-del>Delete</button></div>`;
+   d.firstElementChild.textContent = "\u201C" + q.text + "\u201D";
+   d.querySelector("[data-del]").onclick = () => {
+    st().quotes = st().quotes.filter(x => x.id !== q.id); C.save(); renderQuotes(); C.toast("Quote deleted");
+   };
+   d.querySelector("[data-share]").onclick = () => {
+    const [cv, x] = cardBase("Quote");
+    x.fillStyle = "#F3EAD8"; x.font = "italic 52px Georgia, serif";
+    const endY = wrapText(x, "\u201C" + q.text + "\u201D", 540, 380, 860, 72);
+    x.font = "700 44px Georgia, serif"; x.fillStyle = "#F5A623";
+    wrapText(x, q.title, 540, Math.min(endY + 90, 1050), 860, 56);
+    x.font = "400 38px Georgia, serif"; x.fillStyle = "#C9BFA9";
+    x.fillText(q.author || "", 540, Math.min(endY + 160, 1120));
+    saveCanvas(cv, "vibebound-quote.png");
+   };
+   list.appendChild(d);
+  });
+ };
+ if ($("vbQuoteAdd")) $("vbQuoteAdd").onclick = () => {
+  const b = C.activeBook, t = $("vbQuoteInput").value.trim();
+  if (!b || !t) { C.toast("Type a quote first"); return; }
+  st().quotes.unshift({ id: "q_" + Date.now(), bookId: b.id, title: b.title, author: b.author, text: t, at: C.todayIso() });
+  C.save(); $("vbQuoteInput").value = ""; renderQuotes(); C.toast("Quote saved");
+ };
+ if ($("vbBecause")) $("vbBecause").onclick = async () => {
+  const b = C.activeBook; if (!b) return;
+  const tolls = (st().finished.find(x => x.id === b.id) || {}).tolls || [];
+  const q = tolls.length ? tolls.slice(0, 2).join(" ") + " fiction" : (b.author || b.title);
+  C.toast("Finding more like this vibe...");
+  try {
+   const hits = await C.fetchBooks(q, 12, 1, false, false, false, true);
+   const owned = new Set([...st().tbr, ...st().finished, ...st().dnf, ...st().reading].map(C.bookKey));
+   const fresh = (hits || []).filter(h => !owned.has(C.bookKey(h)));
+   if (!fresh.length) { C.toast("Nothing new found for this vibe"); return; }
+   let added = 0;
+   fresh.slice(0, 5).forEach(h => { st().tbr.unshift(C.norm(h)); added++; });
+   C.save(); C.toast(`Added ${added} to TBR — because you finished ${b.title}`);
+  } catch { C.toast("Search failed, try again"); }
+ };
+ const bookModal = $("bookModal");
+ if (bookModal) new MutationObserver(() => { if (bookModal.classList.contains("open")) renderQuotes(); })
+  .observe(bookModal, { attributes: true, attributeFilter: ["class"] });
+
+ // ---- Reading goal + Year card + mood forecast in Recap ----
+ const recap = $("recapCard");
+ if (recap && !$("vbGoal")) {
+  const g = document.createElement("div");
+  g.id = "vbGoal";
+  g.style.cssText = "border-top:1px solid var(--border);margin-top:12px;padding-top:12px;";
+  g.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Reading Goal</div>
+   <div id="vbGoalText" style="font-size:.9rem;margin-bottom:6px;"></div>
+   <div style="height:12px;border-radius:6px;background:var(--border);overflow:hidden;margin-bottom:10px;">
+     <div id="vbGoalBar" style="height:100%;width:0;background:var(--accent);transition:width .4s;"></div></div>
+   <label style="font-size:.85rem;">Goal for ${new Date().getFullYear()}:
+     <input id="vbGoalInput" type="number" min="1" max="365" style="width:70px;"> books</label>
+   <div id="vbMood" style="margin-top:10px;font-size:.9rem;"></div>
+   <div class="btn-row" style="margin-top:10px;">
+     <button type="button" id="vbYearCard" class="btn btn-sm">Share Year Card</button>
+     <button type="button" id="vbAllQuotes" class="btn btn-ghost btn-sm">All Quotes</button></div>
+   <div id="vbAllQuoteList" style="margin-top:10px;"></div>`;
+  recap.appendChild(g);
+  const paintGoal = () => {
+   const yr = String(new Date().getFullYear());
+   const done = st().finished.filter(b => String(b.finishedAt || "").startsWith(yr)).length;
+   const goal = Math.max(1, +st().readingGoal || 12);
+   $("vbGoalInput").value = goal;
+   $("vbGoalText").textContent = `${done} of ${goal} books finished in ${yr}${done >= goal ? " — goal smashed!" : ""}`;
+   $("vbGoalBar").style.width = Math.min(100, Math.round(done / goal * 100)) + "%";
+   const recent = [...st().finished].filter(b => b.finishedAt)
+    .sort((a, b) => String(b.finishedAt).localeCompare(String(a.finishedAt))).slice(0, 3);
+   const heavy = recent.filter(b => (b.tolls || []).some(t => C.HEAVY && C.HEAVY.has(t))).length;
+   $("vbMood").textContent = recent.length === 3 && heavy === 3
+    ? "Mood forecast: three heavy reads in a row. Palate cleanser strongly advised."
+    : "";
+  };
+  $("vbGoalInput").onchange = e => {
+   st().readingGoal = Math.max(1, Math.min(365, +e.target.value || 12));
+   C.save(); paintGoal();
+  };
+  new MutationObserver(paintGoal).observe(recap, { attributes: true, attributeFilter: ["class"] });
+  paintGoal();
+  $("vbYearCard").onclick = () => {
+   const yr = String(new Date().getFullYear());
+   const done = st().finished.filter(b => String(b.finishedAt || "").startsWith(yr));
+   const tollCount = {};
+   done.forEach(b => (b.tolls || []).forEach(t => tollCount[t] = (tollCount[t] || 0) + 1));
+   const topVibes = Object.entries(tollCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e[0]).join(" · ");
+   const [cv, x] = cardBase("My " + yr + " in Books");
+   x.fillStyle = "#F3EAD8"; x.font = "700 150px Georgia, serif";
+   x.fillText(String(done.length), 540, 430);
+   x.font = "400 44px Georgia, serif"; x.fillStyle = "#C9BFA9";
+   x.fillText("books finished", 540, 510);
+   if (topVibes) {
+    x.fillStyle = "#F5A623"; x.font = "700 42px Georgia, serif";
+    x.fillText("Top vibes", 540, 660);
+    x.fillStyle = "#F3EAD8"; x.font = "400 44px Georgia, serif";
+    wrapText(x, topVibes, 540, 740, 860, 58);
+   }
+   const best = [...done].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
+   if (best && best.rating) {
+    x.fillStyle = "#F5A623"; x.font = "700 42px Georgia, serif";
+    x.fillText("Top rated", 540, 940);
+    x.fillStyle = "#F3EAD8"; x.font = "italic 44px Georgia, serif";
+    wrapText(x, best.title, 540, 1020, 860, 58);
+   }
+   saveCanvas(cv, "vibebound-year.png");
+  };
+  $("vbAllQuotes").onclick = () => {
+   const list = $("vbAllQuoteList");
+   if (list.innerHTML) { list.innerHTML = ""; return; }
+   if (!st().quotes.length) { list.innerHTML = `<div style="color:var(--muted);font-size:.85rem;">No quotes saved yet. Open a finished book to add one.</div>`; return; }
+   list.innerHTML = "";
+   st().quotes.forEach(q => {
+    const d = document.createElement("div");
+    d.style.cssText = "border-left:3px solid var(--accent);padding:6px 10px;margin-bottom:8px;";
+    d.innerHTML = `<div style="font-style:italic;"></div><div style="color:var(--muted);font-size:.8rem;margin-top:4px;"></div>`;
+    d.children[0].textContent = "\u201C" + q.text + "\u201D";
+    d.children[1].textContent = `${q.title} — ${q.author || ""}`;
+    list.appendChild(d);
+   });
+  };
+ }
+} catch (e) { /* extras must never break the app */ }
+})();
+
+</script>
 </body>
 </html>
