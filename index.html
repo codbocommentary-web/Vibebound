@@ -222,6 +222,10 @@
 <style>
 #recapCard{padding-top:52px!important;}
 </style>
+<style>
+#tab-recap .recap-card{display:block!important;}
+#vbRecapClose{display:none!important;}
+</style>
 </head>
 <body data-theme="amber">
  <header class="app-header">
@@ -271,7 +275,11 @@
  <input id="tbrSearchInput" class="shelf-search" type="search" placeholder="Filter TBR..." /><div id="tbrContainer"></div>
  </section>
  <section id="tab-finished" class="tab-panel">
- <div id="recapCard" class="recap-card">
+ <div class="section-bar"><div class="section-title" id="finishedCount">Finished</div><div class="section-controls"><button type="button" id="importPhotoBtn" class="btn btn-ghost btn-sm">+ Import Photo</button><input type="file" id="importPhotoInput" accept="image/*" hidden /><button type="button" id="toggleRecapBtn" class="btn btn-ghost btn-sm">Recap</button><div class="view-toggle" data-shelf="finished"><button data-mode="grid" class="active">Grid</button><button data-mode="spines">Spines</button></div></div></div>
+ <input id="finishedSearchInput" class="shelf-search" type="search" placeholder="Filter Finished by title, author, verdict or note..." /><div class="chip-row" id="finishedTollFilters"></div><div id="finishedContainer"></div>
+ </section>
+ <section id="tab-recap" class="tab-panel">
+<div id="recapCard" class="recap-card">
  <h3 id="recapTitle">Year in Books</h3>
  <p id="recapBody"></p>
  <div id="recapStats" class="stats-grid"></div>
@@ -286,8 +294,6 @@
  <div class="btn-row"><button type="button" id="shareRecapBtn" class="btn btn-ghost btn-sm">Share Recap</button><button type="button" id="saveCalCardBtn" class="btn btn-sm">Share Calendar</button></div>
  <p style="margin:10px 0 0; font-size:.76rem; color:var(--muted);">Enjoying VibeBound? <a href="https://ko-fi.com/vibebound" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; text-decoration:none;">Say thanks by buying me a book →</a></p>
 </div>
- <div class="section-bar"><div class="section-title" id="finishedCount">Finished</div><div class="section-controls"><button type="button" id="importPhotoBtn" class="btn btn-ghost btn-sm">+ Import Photo</button><input type="file" id="importPhotoInput" accept="image/*" hidden /><button type="button" id="toggleRecapBtn" class="btn btn-ghost btn-sm">Recap</button><div class="view-toggle" data-shelf="finished"><button data-mode="grid" class="active">Grid</button><button data-mode="spines">Spines</button></div></div></div>
- <input id="finishedSearchInput" class="shelf-search" type="search" placeholder="Filter Finished by title, author, verdict or note..." /><div class="chip-row" id="finishedTollFilters"></div><div id="finishedContainer"></div>
  </section>
  <section id="tab-dnf" class="tab-panel">
  <div class="section-bar"><div class="section-title" id="dnfCount">DNF</div><div class="view-toggle" data-shelf="dnf"><button data-mode="grid" class="active">Grid</button><button data-mode="spines">Spines</button></div></div>
@@ -300,7 +306,7 @@
  </section>
  </main>
  <nav class="bottom-nav">
- <button class="nav-btn active" data-tab="discover">Discover</button><button class="nav-btn" data-tab="tbr">TBR</button><button class="nav-btn" data-tab="finished">Finished</button><button class="nav-btn" data-tab="dnf">DNF</button><button class="nav-btn" data-tab="friends">Friends</button>
+ <button class="nav-btn active" data-tab="discover">Discover</button><button class="nav-btn" data-tab="tbr">TBR</button><button class="nav-btn" data-tab="finished">Finished</button><button class="nav-btn" data-tab="dnf">DNF</button><button class="nav-btn" data-tab="recap">Recap</button>
  </nav>
  <div id="manualAddModal" class="modal-backdrop"><div class="modal-sheet">
  <div class="sheet-head"><h3>Manual Add Book</h3><button class="btn btn-ghost btn-sm" id="closeManualAddBtn">Cancel</button></div>
@@ -325,7 +331,7 @@
  <hr class="divider" />
  <div class="btn-row">
    <button type="button" class="btn btn-sm" id="installAppBtn" style="display:none;">Install App</button>
-   <button type="button" class="btn btn-ghost btn-sm" id="openGuideBtn">Quick Guide</button>
+   <button type="button" class="btn btn-ghost btn-sm" id="openFriendsBtn">Friends &amp; Sharing</button><button type="button" class="btn btn-ghost btn-sm" id="openGuideBtn">Quick Guide</button>
    <a class="btn btn-ghost btn-sm" href="https://github.com/codbocommentary-web/Vibebound/issues/new" target="_blank" rel="noopener" style="text-decoration:none;">Send Feedback</a>
  </div>
  <p style="font-size:.76rem; color:var(--muted); margin:12px 0 0; line-height:1.4;"><strong>Privacy:</strong> Your shelves, tags, and friends stay on this device (localStorage). Save a JSON backup occasionally so you never lose your list.</p>
@@ -583,7 +589,7 @@ f.finished.forEach(b=>{
  const cardBook=mine?{...b,coverId:b.coverId||mine.coverId,customCover:b.customCover||mine.customCover||""}:b;
  g.appendChild(C.renderCard(cardBook,f.name,!!mine));
 });c.appendChild(g);w.appendChild(c);});w.querySelectorAll("[data-rf]").forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.rf,fr=st.friends[idx];if(!fr)return;st.friends.splice(idx,1);C.save();renderFriends();C.toast(`Removed ${fr.name}`,()=>{st.friends.splice(idx,0,fr);C.save();renderFriends();});});}
- function switchTab(tab,px=0,fromPop=false){document.querySelectorAll(".tab-panel").forEach(p=>{const on=p.id===`tab-${tab}`;if(on)p.style.setProperty("--slide-dir",`${px}px`);p.classList.toggle("active",on);});document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(["tbr","finished","dnf"].includes(tab))C.renderShelf(tab);if(tab==="friends"){document.getElementById("myDisplayName").value=C.state.profileName||"";renderFriends();}if(!fromPop&&tab!=="discover")pushLvl("tab-"+tab);}
+ function switchTab(tab,px=0,fromPop=false){document.querySelectorAll(".tab-panel").forEach(p=>{const on=p.id===`tab-${tab}`;if(on)p.style.setProperty("--slide-dir",`${px}px`);p.classList.toggle("active",on);});document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(["tbr","finished","dnf"].includes(tab))C.renderShelf(tab);if(tab==="recap")C.renderShelf("finished");if(tab==="friends"){document.getElementById("myDisplayName").value=C.state.profileName||"";renderFriends();}if(!fromPop&&tab!=="discover")pushLvl("tab-"+tab);}
  const closeAll=()=>["manualAddModal","settingsModal","bookModal","blindModal","guideModal","scanModal","dayBooksModal","photoImportModal"].forEach(id=>document.getElementById(id).classList.remove("open"));
  const persistFinished=()=>{const b=C.activeBook;if(!b)return;const i=C.state.finished.findIndex(x=>x.id===b.id);if(i<0)return;const di=document.getElementById("finishedDateInput"),td=C.todayIso(),fDate=di.value&&di.value>td?td:(di.value||"");if(di.value!==fDate)di.value=fDate;const vi=document.getElementById("verdictInput"),vClean=vi.value.trim().split(/\s+/).filter(Boolean).slice(0,2).join(" ");vi.value=vClean;C.state.finished[i]={...C.state.finished[i],finishedAt:fDate,verdict:vClean,note:document.getElementById("finishedNoteInput").value.trim(),tolls:[...C.draftTolls]};C.save();if(C.refreshShelves)C.refreshShelves();};
  const renderSelectedTolls=()=>{const w=document.getElementById("selectedTolls"),dr=document.getElementById("tollDrawer");w.innerHTML="";[...C.draftTolls].forEach(t=>{const p=document.createElement("button");p.type="button";p.className="tag-pill";p.textContent=`${t} ×`;p.onclick=()=>{C.draftTolls.delete(t);renderSelectedTolls();renderTollsGrid();persistFinished();};w.appendChild(p);});const add=document.createElement("button");add.type="button";add.className="tag-add-btn";add.textContent=dr.classList.contains("open")?"Done":"＋ Add tags";add.onclick=()=>{dr.classList.toggle("open");add.textContent=dr.classList.contains("open")?"Done":"＋ Add tags";};w.appendChild(add);document.getElementById("cleanserBar").classList.toggle("open",[...C.draftTolls].some(x=>C.HEAVY.has(x)));};
@@ -624,7 +630,7 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
  document.querySelectorAll(".modal-backdrop").forEach(m=>m.onclick=e=>{if(e.target===m){if(m.id==="guideModal")markGuideSeen();else N.closeAll();}});
  document.querySelectorAll(".theme-btn").forEach(b=>b.onclick=()=>C.applyTheme(b.dataset.theme));document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>C.switchTab(b.dataset.tab));
  document.getElementById("toggleDescBtn").onclick=()=>{const d=document.getElementById("modalDescription");document.getElementById("toggleDescBtn").textContent=d.classList.toggle("expanded")?"Show less":"Read more";};
- document.getElementById("toggleRecapBtn").onclick=()=>document.getElementById("recapCard").classList.toggle("open");
+ document.getElementById("toggleRecapBtn").onclick=()=>C.switchTab("recap");
  document.querySelectorAll(".view-toggle").forEach(tg=>{const s=tg.dataset.shelf;tg.querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b.dataset.mode===(C.state.viewModes[s]||"grid"));b.onclick=()=>{C.state.viewModes[s]=b.dataset.mode;C.save();tg.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));refresh();};});});
  ["tbr","finished","dnf"].forEach(k=>{document.getElementById(`${k}SearchInput`).oninput=e=>{C.shelfQ[k]=e.target.value;C.renderShelf(k);};});
  document.getElementById("spinTbrBtn").onclick=()=>{const q=(C.shelfQ.tbr||"").trim().toLowerCase(),pool=q?C.state.tbr.filter(b=>[b.title,b.author,b.verdict,b.note].some(x=>(x||"").toLowerCase().includes(q))):C.state.tbr;if(!pool.length){C.toast(q?"No matching TBR books":"TBR is empty");return;}C.openBook(pool[Math.floor(Math.random()*pool.length)]);};
@@ -672,7 +678,7 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  const ft=document.createElement("button");ft.type="button";ft.className="chip";ft.textContent="Feelings ▾";ft.onclick=()=>{gw.style.display="none";fw.style.display=fw.style.display==="none"?"flex":"none";};cw.appendChild(ft);const gt=document.createElement("button");gt.type="button";gt.className="chip";gt.textContent="Genres ▾";gt.onclick=()=>{fw.style.display="none";gw.style.display=gw.style.display==="none"?"flex":"none";};cw.insertBefore(gt,ft);
  document.getElementById("searchForm").onsubmit=async e=>{e.preventDefault();const q=document.getElementById("searchInput").value.trim();if(!q)return;vbPanel.classList.remove("open");editVibeBtn.style.display="none";C.setVibeView(false);document.getElementById("backToSearchBtn").style.display="none";const tok=C.nextReq();C.setPaging({mode:"usersearch",query:q,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label:`Results for "${q}"`,allowJuv:true});C.renderDiscover([],"Searching...",false,false,false,true);try{const items=await C.fetchBooks(q,30,1,false,false,false,true);if(C.isReq(tok))C.renderDiscover(items,`Results for "${q}"`,items.length>=8,false,true);}catch(err){if(C.isReq(tok))C.renderDiscover([],`Search failed (${err.message||"error"}).`,false,false,true);}};
  document.getElementById("loadMoreBtn").onclick=async()=>{const pg=C.paging,np=(pg.page||1)+1,tok=C.nextReq();C.updateMore(true,true);try{if(pg.mode==="myvibe"){const plan=C.buildMyVibePlan();if(!plan){C.updateMore(false);return;}const raw=await C.fetchMyVibeBooks(plan,np);if(C.isReq(tok)){pg.page=np;C.renderDiscover(C.rankForMyVibe(raw,plan),plan.label,raw.length>=6,true);}}else{const reqCov=pg.mode!=="usersearch",items=await C.fetchBooks(pg.query,pg.limit||30,np,pg.mode!=="usersearch",reqCov,reqCov,!!pg.allowJuv);if(C.isReq(tok)){pg.page=np;C.renderDiscover(items,pg.label,items.length>=6,true,!reqCov);}}}catch{if(C.isReq(tok)){C.updateMore(true,false);C.toast("Couldn't load more");}}};
- const TABS=["discover","tbr","finished","dnf","friends"];let sw=null;
+ const TABS=["discover","tbr","finished","dnf","recap"];let sw=null;
  document.addEventListener("touchstart",e=>{if(e.touches.length!==1||document.querySelector(".modal-backdrop.open")||e.target.closest("input,textarea,select,.chip-row,.view-toggle,.bottom-nav"))return;sw={x:e.touches[0].clientX,y:e.touches[0].clientY,ok:false};},{passive:true});
  document.addEventListener("touchmove",e=>{if(!sw||!e.touches.length)return;const dx=e.touches[0].clientX-sw.x,dy=e.touches[0].clientY-sw.y;if(!sw.ok&&Math.hypot(dx,dy)>14)sw.ok=Math.abs(dx)>Math.abs(dy)*1.25;if(sw.ok&&Math.abs(dx)>=52){const cur=document.querySelector(".nav-btn.active")?.dataset.tab||"discover",i=TABS.indexOf(cur),ni=dx<0?Math.min(4,i+1):Math.max(0,i-1);sw=null;if(ni!==i)C.switchTab(TABS[ni],dx<0?28:-28);}},{passive:true});
  document.addEventListener("touchend",()=>sw=null,{passive:true});
@@ -1625,6 +1631,24 @@ try {
  btn.onclick = e => { e.stopPropagation(); menu.style.display = menu.style.display === "flex" ? "none" : "flex"; };
  menu.addEventListener("click", () => { menu.style.display = "none"; });
  document.addEventListener("click", e => { if (!wrap.contains(e.target)) menu.style.display = "none"; });
+})();
+</script>
+<script>
+(() => {
+ const b = document.getElementById("openFriendsBtn");
+ if (b) b.onclick = () => {
+  document.getElementById("settingsModal").classList.remove("open");
+  if (window.__VB_CORE && window.__VB_CORE.switchTab) window.__VB_CORE.switchTab("friends");
+ };
+ const recap = document.getElementById("tab-recap");
+ if (recap && !document.getElementById("vbFriendsLink")) {
+  const a = document.createElement("button");
+  a.type = "button"; a.id = "vbFriendsLink"; a.className = "btn btn-ghost btn-sm";
+  a.textContent = "Compare with a friend \u2192";
+  a.style.cssText = "display:block;margin:4px auto 12px;";
+  a.onclick = () => window.__VB_CORE.switchTab("friends");
+  recap.appendChild(a);
+ }
 })();
 </script>
 </body>
