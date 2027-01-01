@@ -1775,6 +1775,7 @@ try {
     <div style="height:12px;border-radius:99px;background:rgba(255,255,255,.65);overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f59e0b,#ec4899);border-radius:99px;"></div></div>
     <div style="font-size:12px;margin-top:6px;">Goal ${done.length} / ${goal} · ${pct}%</div>
    </div>
+   ${(C.state.quotes||[]).length?`<div id="vbQuoteWall" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;color:var(--text);"><div style="font-weight:800;margin-bottom:8px;">Quote Wall</div>${(C.state.quotes||[]).slice(0,6).map((q,i)=>`<div style="background:#f5edd8;color:#333;border-radius:4px;padding:10px;margin:8px 0;transform:rotate(${i%2?1.2:-1.5}deg);box-shadow:0 4px 10px rgba(0,0,0,.35);font-style:italic;">“${esc(q.text)}”<div style="font-style:normal;font-size:12px;margin-top:4px;">— ${esc(q.title||'')}${q.author?', '+esc(q.author):''}</div></div>`).join('')}<button id="vbAddQuote" style="margin-top:8px;">+ Add a quote</button></div>`:''}
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
     ${[["Most-read author", topAuthor ? esc(topAuthor[0]) + " ×" + topAuthor[1] : "—"],
        ["Finish day", done.length ? days[topDay] : "—"],
