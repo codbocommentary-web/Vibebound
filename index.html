@@ -487,7 +487,7 @@ button:disabled{opacity:.45!important}
  <div class="sheet-head"><h3 id="dayBooksTitle">Finished Books</h3><button type="button" class="btn btn-ghost btn-sm" id="closeDayBooksBtn">Close</button></div>
  <div id="dayBooksList" class="spine-list"></div>
  </div></div>
- <div id="photoImportModal","cropCoverModal" class="modal-backdrop"><div class="modal-sheet">
+ <div id="photoImportModal" class="modal-backdrop"><div class="modal-sheet">
  <div class="sheet-head"><h3>Import from Photo</h3><button type="button" class="btn btn-ghost btn-sm" id="closePhotoImportBtn">Close</button></div>
  <p id="photoImportStatus" style="margin:0 0 10px; font-size:.84rem; color:var(--muted);">Scanning photo...</p>
  <div id="photoImportList" style="max-height:50vh; overflow-y:auto; margin-bottom:12px;"></div>
@@ -653,7 +653,7 @@ f.finished.forEach(b=>{
  g.appendChild(C.renderCard(cardBook,f.name,!!mine));
 });c.appendChild(g);w.appendChild(c);});w.querySelectorAll("[data-rf]").forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.rf,fr=st.friends[idx];if(!fr)return;st.friends.splice(idx,1);C.save();renderFriends();C.toast(`Removed ${fr.name}`,()=>{st.friends.splice(idx,0,fr);C.save();renderFriends();});});}
  function switchTab(tab,px=0,fromPop=false){document.querySelectorAll(".tab-panel").forEach(p=>{const on=p.id===`tab-${tab}`;if(on)p.style.setProperty("--slide-dir",`${px}px`);p.classList.toggle("active",on);});document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(["tbr","finished","dnf"].includes(tab))C.renderShelf(tab);if(tab==="recap")C.renderShelf("finished");if(tab==="friends"){document.getElementById("myDisplayName").value=C.state.profileName||"";renderFriends();}if(!fromPop&&tab!=="discover")pushLvl("tab-"+tab);}
- const closeAll=()=>["manualAddModal","settingsModal","bookModal","blindModal","guideModal","scanModal","dayBooksModal","photoImportModal"].forEach(id=>document.getElementById(id).classList.remove("open"));
+ const closeAll=()=>["manualAddModal","settingsModal","bookModal","blindModal","guideModal","scanModal","dayBooksModal","photoImportModal","cropCoverModal"].forEach(id=>document.getElementById(id).classList.remove("open"));
  const persistFinished=()=>{const b=C.activeBook;if(!b)return;const i=C.state.finished.findIndex(x=>x.id===b.id);if(i<0)return;const di=document.getElementById("finishedDateInput"),td=C.todayIso(),fDate=di.value&&di.value>td?td:(di.value||"");if(di.value!==fDate)di.value=fDate;const vi=document.getElementById("verdictInput"),vClean=vi.value.trim().split(/\s+/).filter(Boolean).slice(0,2).join(" ");vi.value=vClean;C.state.finished[i]={...C.state.finished[i],finishedAt:fDate,verdict:vClean,note:document.getElementById("finishedNoteInput").value.trim(),tolls:[...C.draftTolls]};C.save();if(C.refreshShelves)C.refreshShelves();};
  const renderSelectedTolls=()=>{const w=document.getElementById("selectedTolls"),dr=document.getElementById("tollDrawer");w.innerHTML="";[...C.draftTolls].forEach(t=>{const p=document.createElement("button");p.type="button";p.className="tag-pill";p.textContent=`${t} ×`;p.onclick=()=>{C.draftTolls.delete(t);renderSelectedTolls();renderTollsGrid();persistFinished();};w.appendChild(p);});const add=document.createElement("button");add.type="button";add.className="tag-add-btn";add.textContent=dr.classList.contains("open")?"Done":"＋ Add tags";add.onclick=()=>{dr.classList.toggle("open");add.textContent=dr.classList.contains("open")?"Done":"＋ Add tags";};w.appendChild(add);document.getElementById("cleanserBar").classList.toggle("open",[...C.draftTolls].some(x=>C.HEAVY.has(x)));};
  const renderTollsGrid=()=>{const g=document.getElementById("tollGrid");g.innerHTML="";C.TOLLS.forEach(t=>{const c=document.createElement("button");c.type="button";c.className="toll-chip"+(C.draftTolls.has(t)?" active":"");c.textContent=t;c.onclick=()=>{C.draftTolls.has(t)?C.draftTolls.delete(t):C.draftTolls.add(t);c.classList.toggle("active");renderSelectedTolls();persistFinished();};g.appendChild(c);});};
@@ -912,10 +912,10 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
   }
   syncCalNav();
  }
- if($("calPrevBtn"))$("calPrevBtn").onclick=()=>{calM--;if(calM<0){calM=11;calY--;}window.__VB_CAL_YEAR=calY;renderRecapExtras();if(window.__VB_RENDER_VIBES)window.__VB_RENDER_VIBES();};
+ if($("calPrevBtn"))$("calPrevBtn").onclick=()=>{calM--;if(calM<0){calM=11;calY--;}window.__VB_CAL_YEAR=calY;renderRecapExtras();if(window.__VB_RENDER_VIBES)window.__VB_RENDER_VIBES();if(window.__VB_RENDER_PERSONALITY)window.__VB_RENDER_PERSONALITY();};
  const nowDate=new Date(),maxY=nowDate.getFullYear(),maxM=nowDate.getMonth();
  const syncCalNav=()=>{if($("calNextBtn"))$("calNextBtn").disabled=(calY>maxY||(calY===maxY&&calM>=maxM));};
- if($("calNextBtn"))$("calNextBtn").onclick=()=>{if(calY>maxY||(calY===maxY&&calM>=maxM))return;calM++;if(calM>11){calM=0;calY++;}window.__VB_CAL_YEAR=calY;renderRecapExtras();if(window.__VB_RENDER_VIBES)window.__VB_RENDER_VIBES();};
+ if($("calNextBtn"))$("calNextBtn").onclick=()=>{if(calY>maxY||(calY===maxY&&calM>=maxM))return;calM++;if(calM>11){calM=0;calY++;}window.__VB_CAL_YEAR=calY;renderRecapExtras();if(window.__VB_RENDER_VIBES)window.__VB_RENDER_VIBES();if(window.__VB_RENDER_PERSONALITY)window.__VB_RENDER_PERSONALITY();};
  if($("closeDayBooksBtn"))$("closeDayBooksBtn").onclick=()=>$("dayBooksModal").classList.remove("open");
  if($("saveCalCardBtn"))$("saveCalCardBtn").onclick=async()=>{
   const cv=document.createElement("canvas");cv.width=1080;cv.height=1080;const g=cv.getContext("2d");
@@ -1890,7 +1890,7 @@ function renderPersonality(){
  if(!el){el=document.createElement("p");el.id="vbPersonality";el.style.cssText="font-style:italic;opacity:.92;margin:8px 0 0;line-height:1.5;";body.after(el);}
  const line=personality(); el.textContent=line||"";
 }
-setInterval(renderPersonality,1500); renderPersonality();
+window.__VB_RENDER_PERSONALITY=renderPersonality; renderPersonality();
 
 /* Blind Date teaser (on-device templates from tags) */
 const teasers=[
@@ -1947,7 +1947,7 @@ function ui(){const anchor=document.getElementById('openFriendsBtn');if(!anchor|
  ['Cosy Home',...Object.keys(PACKS)].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='Theme pack: '+n;if(n===pack)o.selected=true;sel.appendChild(o)});
  sel.onchange=()=>{pack=sel.value;localStorage.setItem('vbPack',pack);apply()};
  anchor.parentNode.insertBefore(sel,anchor);}
-new MutationObserver(()=>{apply();ui()}).observe(document.body,{attributes:true,attributeFilter:['data-theme'],childList:true,subtree:true});
+new MutationObserver(()=>apply()).observe(document.body,{attributes:true,attributeFilter:['data-theme']});
 apply();ui();})();
 </script>
 <script>
@@ -1970,11 +1970,11 @@ apply();ui();})();
   const total=(C.state.pageCounts&&C.state.pageCounts[cur.id])||320;
   const box=document.createElement('div');box.id='vbPageLog';box.style.cssText='margin:10px 0;font-size:.9rem';
   const logs=cur.pageLogs||[];
-  box.innerHTML='<div style="font-weight:600;margin-bottom:4px">'+cur.title+'</div><label>Page <input id="vbPageIn" type="number" min="0" style="width:70px"> of '+total+'</label> <button id="vbPageBtn" type="button">Log</button><div id="vbPageHist" style="opacity:.85;margin-top:6px;line-height:1.6">'+logs.slice(-5).reverse().map(l=>new Date(l.at).toLocaleDateString('en-GB',{weekday:'short'})+' · to page '+l.page).join('<br>')+'</div>';
+  box.innerHTML='<div style="font-weight:600;margin-bottom:4px">'+C.esc(cur.title)+'</div><label>Page <input id="vbPageIn" type="number" min="0" style="width:70px"> of '+total+'</label> <button id="vbPageBtn" type="button">Log</button><div id="vbPageHist" style="opacity:.85;margin-top:6px;line-height:1.6">'+logs.slice(-5).reverse().map(l=>new Date(l.at).toLocaleDateString('en-GB',{weekday:'short'})+' · to page '+l.page).join('<br>')+'</div>';
   cont.appendChild(box);
-  document.getElementById('vbPageBtn').onclick=()=>{let v=Math.round(+document.getElementById('vbPageIn').value);if(!v||v<1)return;cur.pageLogs=cur.pageLogs||[];v=Math.min(v,total);cur.pageLogs.push({page:v,at:Date.now()});cur.progress=Math.min(100,Math.round(v/total*100));C.save();box.remove();ui();if(cur.progress>=100){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:999';o.innerHTML='<div style="background:var(--surface);color:var(--text);border-radius:18px;padding:20px;max-width:300px;text-align:center"><div style="font-weight:700;margin-bottom:6px">Finished '+cur.title+'?</div><div style="opacity:.85;margin-bottom:14px">Move to Finished and rate it.</div><button id="vbFinNo" style="margin-right:8px">Not yet</button><button id="vbFinYes">Move it</button></div>';document.body.appendChild(o);o.querySelector('#vbFinNo').onclick=()=>{cur.pageLogs.pop();C.save();o.remove();};o.querySelector('#vbFinYes').onclick=()=>{C.state.reading=C.state.reading.filter(b=>b.id!==cur.id);cur.finishedAt=new Date().toISOString().slice(0,10);C.state.finished.unshift(cur);C.save();o.remove();sessionStorage.setItem('vbRateBook',cur.id);sessionStorage.setItem('vbRateTitle',cur.title);location.reload();};}};
+  document.getElementById('vbPageBtn').onclick=()=>{let v=Math.round(+document.getElementById('vbPageIn').value);if(!v||v<1)return;cur.pageLogs=cur.pageLogs||[];v=Math.min(v,total);cur.pageLogs.push({page:v,at:Date.now()});cur.progress=Math.min(100,Math.round(v/total*100));C.save();box.remove();ui();if(cur.progress>=100){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:999';o.innerHTML='<div style="background:var(--surface);color:var(--text);border-radius:18px;padding:20px;max-width:300px;text-align:center"><div style="font-weight:700;margin-bottom:6px">Finished '+C.esc(cur.title)+'?</div><div style="opacity:.85;margin-bottom:14px">Move to Finished and rate it.</div><button id="vbFinNo" style="margin-right:8px">Not yet</button><button id="vbFinYes">Move it</button></div>';document.body.appendChild(o);o.querySelector('#vbFinNo').onclick=()=>{cur.pageLogs.pop();C.save();o.remove();};o.querySelector('#vbFinYes').onclick=()=>{C.state.reading=C.state.reading.filter(b=>b.id!==cur.id);cur.finishedAt=new Date().toISOString().slice(0,10);C.state.finished.unshift(cur);C.save();o.remove();sessionStorage.setItem('vbRateBook',cur.id);sessionStorage.setItem('vbRateTitle',cur.title);location.reload();};}};
  }
- new MutationObserver(ui).observe(document.body,{childList:true,subtree:true});ui();
+ let _pt=0;new MutationObserver(()=>{clearTimeout(_pt);_pt=setTimeout(ui,120);}).observe(document.getElementById('tab-tbr')||document.body,{childList:true,subtree:true});ui();
 })();
 </script>
 <script>
@@ -1982,15 +1982,6 @@ apply();ui();})();
  const title=sessionStorage.getItem('vbRateTitle');sessionStorage.removeItem('vbRateTitle');
  setTimeout(()=>{[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Finished')?.click();
   let tries=0;const iv=setInterval(()=>{tries++;const el=[...document.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()===title);if(el){(el.closest('[class*=card]')||el).click();clearInterval(iv)}if(tries>20)clearInterval(iv)},300);},600);})();
-</script>
-<script>
-(function(){new MutationObserver(()=>{document.querySelectorAll('div').forEach(d=>{const s=getComputedStyle(d);if(s.position==='absolute'&&d.textContent.includes('Custom Cover')){d.style.left='auto';d.style.right='8px';d.style.maxWidth='86vw'}})}).observe(document.body,{childList:true,subtree:true});})();
-</script>
-<script>
-(function(){setInterval(()=>{document.querySelectorAll('div').forEach(d=>{if(d.textContent.includes('Custom Cover')&&d.textContent.includes('Reread')&&d.children.length>=3&&d.children.length<=8){const r=d.getBoundingClientRect();if(r.left<0){d.style.transform='translateX('+(-r.left+8)+'px)'}}})},400)})();
-</script>
-<script>
-(function(){setInterval(()=>{document.querySelectorAll('p,div').forEach(el=>{if(el.children.length===0&&el.textContent.includes('**'))el.textContent=el.textContent.replace(/\*\*([^*]+)\*\*/g,'$1')})},800)})();
 </script>
 </body>
 </html>
