@@ -257,6 +257,16 @@ body::after{content:"";pointer-events:none;position:fixed;inset:0;background:lin
 <style>.theme-btn{width:26px;height:26px;border-radius:50%!important;border:2px solid rgba(0,0,0,.18)!important;padding:0;cursor:pointer}.theme-btn.active{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent-soft)}#blindDateBtn,.section-controls .btn{background:var(--surface)!important;color:var(--muted)!important;border:1px solid var(--border)!important;border-radius:999px!important;padding:6px 12px!important;font-size:.82rem!important;font-weight:600!important;box-shadow:none!important}</style>
 <style>.chip.active{background:var(--surface)!important;color:var(--accent)!important;border-color:var(--accent)!important}.section-title{font-size:.9rem!important;font-weight:600!important;color:var(--muted)!important;background:var(--surface)!important;padding:6px 12px!important;border:1px solid var(--border)}</style>
 <style>#discoverLabel{display:none}</style>
+
+<style>
+/* deep-dive fixes */
+.sheet,.modal,.detail-sheet{overscroll-behavior:contain}
+body.sheet-open{overflow:hidden}
+textarea,input[type=number],input[type=text],select{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:10px;padding:8px}
+button:disabled{opacity:.45!important}
+#vbGoalBar{background:var(--accent)}
+.more-menu,.overflow-menu,[id*=moreMenu]{right:0!important;left:auto!important;max-width:86vw}
+</style>
 </head>
 <body data-theme="amber">
  <header class="app-header">
@@ -1826,17 +1836,6 @@ try {
  }
  render();
  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTimeout(render, 60)));
-})();
-</script>
-<script>
-(() => {
- const C = window.__VB_CORE; if (!C) return;
- const anchor = document.getElementById("openFriendsBtn");
- const b = document.createElement("button");
- const label = () => b.textContent = "Ambient animations: " + (C.state.ambient === false ? "Off" : "On");
- label();
- b.onclick = () => { C.state.ambient = C.state.ambient === false ? true : false; C.save(); label(); };
- anchor.parentNode.insertBefore(b, anchor.nextSibling);
 })();
 </script>
 <script>
