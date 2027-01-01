@@ -1989,7 +1989,15 @@ apply();ui();})();
 </script>
 
 <script>
-document.addEventListener('click',e=>{if(e.target.id==='vbAddQuote'){const t=prompt('Quote');if(!t)return;const title=prompt('Book (optional)')||'';const author=prompt('Author (optional)')||'';const C=window.__VB_CORE;C.state.quotes=C.state.quotes||[];C.state.quotes.unshift({id:'q_'+Date.now(),bookId:'',title,author,text:t,at:new Date().toISOString()});if(C.save)C.save();location.reload();}});
+document.addEventListener('click',e=>{
+ if(e.target.id==='vbAddQuote'){
+  const o=document.createElement('div');o.id='vbQuoteCard';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  o.innerHTML='<div style="background:var(--surface,#1c1a17);color:var(--text,#eee);border-radius:16px;padding:18px;width:100%;max-width:420px;"><div style="font-weight:800;margin-bottom:10px;">Add a quote</div><textarea id="vbQText" placeholder="The line that grabbed you" style="width:100%;min-height:80px;margin-bottom:8px;"></textarea><input id="vbQBook" placeholder="Book (optional)" style="width:100%;margin-bottom:8px;"><input id="vbQAuthor" placeholder="Author (optional)" style="width:100%;margin-bottom:12px;"><div style="display:flex;gap:8px;"><button id="vbQSave">Save quote</button><button id="vbQCancel">Cancel</button></div></div>';
+  document.body.appendChild(o);
+ }
+ if(e.target.id==='vbQCancel'){document.getElementById('vbQuoteCard').remove();}
+ if(e.target.id==='vbQSave'){const t=document.getElementById('vbQText').value.trim();if(!t)return;const C=window.__VB_CORE;C.state.quotes=C.state.quotes||[];C.state.quotes.unshift({id:'q_'+Date.now(),bookId:'',title:document.getElementById('vbQBook').value.trim(),author:document.getElementById('vbQAuthor').value.trim(),text:t,at:new Date().toISOString()});if(C.save)C.save();location.reload();}
+});
 </script>
 </body>
 </html>
