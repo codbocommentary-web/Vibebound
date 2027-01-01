@@ -1996,7 +1996,7 @@ document.addEventListener('click',e=>{
   document.body.appendChild(o);
  }
  if(e.target.id==='vbQCancel'){document.getElementById('vbQuoteCard').remove();}
- if(e.target.id==='vbQSave'){const t=document.getElementById('vbQText').value.trim();if(!t)return;const C=window.__VB_CORE;C.state.quotes=C.state.quotes||[];C.state.quotes.unshift({id:'q_'+Date.now(),bookId:'',title:document.getElementById('vbQBook').value.trim(),author:document.getElementById('vbQAuthor').value.trim(),text:t,at:new Date().toISOString()});try{localStorage.setItem(C.KEY,JSON.stringify(C.state));}catch(e){}document.getElementById('vbQuoteCard').remove();const r=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Recap');if(r)r.click();}
+ if(e.target.id==='vbQSave'){const t=document.getElementById('vbQText').value.trim();if(!t)return;const C=window.__VB_CORE;C.state.quotes=C.state.quotes||[];C.state.quotes.unshift({id:'q_'+Date.now(),bookId:'',title:document.getElementById('vbQBook').value.trim(),author:document.getElementById('vbQAuthor').value.trim(),text:t,at:new Date().toISOString()});try{localStorage.setItem(C.KEY,JSON.stringify(C.state));}catch(e){}document.getElementById('vbQuoteCard').remove();const r=document.querySelector('[data-tab="recap"]');if(r)r.click();}
 });
 </script>
 </body>
