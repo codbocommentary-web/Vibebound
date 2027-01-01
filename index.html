@@ -1953,5 +1953,21 @@ apply();ui();})();
  if(anchor&&!document.getElementById('vbBackupNote')){const d=document.createElement('div');d.id='vbBackupNote';d.style.cssText='font-size:.82rem;opacity:.85;margin:8px 0';d.textContent='Your shelves live only on this phone — no account, no cloud. Export a backup now and then so a lost phone does not lose your library.';anchor.parentNode.insertBefore(d,anchor);}
 })();
 </script>
+<script>
+(function(){
+ const C=window.__VB_CORE;if(!C)return;
+ function ui(){
+  const cont=document.getElementById('readingContainer');if(!cont||document.getElementById('vbPageLog'))return;
+  const cur=(C.state.reading||[])[0];if(!cur)return;
+  const total=(C.state.pageCounts&&C.state.pageCounts[cur.id])||320;
+  const box=document.createElement('div');box.id='vbPageLog';box.style.cssText='margin:10px 0;font-size:.9rem';
+  const logs=cur.pageLogs||[];
+  box.innerHTML='<label>Page <input id="vbPageIn" type="number" min="0" style="width:70px"> of '+total+'</label> <button id="vbPageBtn" type="button">Log</button><div id="vbPageHist" style="opacity:.85;margin-top:6px;line-height:1.6">'+logs.slice(-5).reverse().map(l=>new Date(l.at).toLocaleDateString('en-GB',{weekday:'short'})+' · to page '+l.page).join('<br>')+'</div>';
+  cont.appendChild(box);
+  document.getElementById('vbPageBtn').onclick=()=>{const v=+document.getElementById('vbPageIn').value;if(!v)return;cur.pageLogs=cur.pageLogs||[];cur.pageLogs.push({page:v,at:Date.now()});cur.progress=Math.min(100,Math.round(v/total*100));C.save();box.remove();ui();};
+ }
+ new MutationObserver(ui).observe(document.body,{childList:true,subtree:true});ui();
+})();
+</script>
 </body>
 </html>
