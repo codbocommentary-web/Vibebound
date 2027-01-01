@@ -1692,7 +1692,7 @@ try {
     d.style.cssText = "background:#f5edd8;color:#333;border-radius:4px;padding:10px;margin:8px 0;font-style:italic;transform:rotate("+(i%2?1.2:-1.5)+"deg);box-shadow:0 4px 10px rgba(0,0,0,.35);";
     d.innerHTML = `<div style="font-style:italic;"></div><div style="color:var(--muted);font-size:.8rem;margin-top:4px;"></div>`;
     d.children[0].textContent = "\u201C" + q.text + "\u201D";
-    d.children[1].textContent = `${q.title} — ${q.author || ""}`;
+    d.children[1].textContent = q.title||q.author ? `${q.title||""}${q.author?" — "+q.author:""}` : "";
     list.appendChild(d);
    });
    if(st().quotes.length>20){const m=document.createElement("div");m.style.cssText="color:var(--muted);font-size:.85rem;text-align:center;padding:8px;";m.textContent="Showing newest 20 of "+st().quotes.length;list.appendChild(m);}
@@ -2000,6 +2000,6 @@ document.addEventListener('click',e=>{
  if(e.target.id==='vbQSave'){const t=document.getElementById('vbQText').value.trim();if(!t)return;const C=window.__VB_CORE;C.state.quotes=C.state.quotes||[];C.state.quotes.unshift({id:'q_'+Date.now(),bookId:'',title:document.getElementById('vbQBook').value.trim(),author:document.getElementById('vbQAuthor').value.trim(),text:t,at:new Date().toISOString()});try{localStorage.setItem(C.KEY,JSON.stringify(C.state));}catch(e){}document.getElementById('vbQuoteCard').remove();const r=document.querySelector('[data-tab="recap"]');if(r)r.click();}
 });
 </script>
-<script>document.addEventListener('click',e=>{if(e.target.id==='vbSeeAllQuotes'){const b=document.getElementById('vbAllQuotes');if(b){b.scrollIntoView({behavior:'smooth'});if(!document.getElementById('vbAllQuoteList').innerHTML)b.click();}}});</script>
+<script>document.addEventListener('click',e=>{if(e.target.id==='vbSeeAllQuotes'){const C=window.__VB_CORE,wall=document.getElementById('vbQuoteWall');if(!wall||wall.dataset.open)return;wall.dataset.open=1;const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));(C.state.quotes||[]).slice(3,20).forEach((q,i)=>{const d=document.createElement('div');d.style.cssText='background:#f5edd8;color:#333;border-radius:4px;padding:10px;margin:8px 0;transform:rotate('+((i+3)%2?1.2:-1.5)+'deg);box-shadow:0 4px 10px rgba(0,0,0,.35);font-style:italic;';d.innerHTML='\u201C'+esc(q.text)+'\u201D'+(q.title||q.author?'<div style="font-style:normal;font-size:12px;margin-top:4px;">— '+esc(q.title||'')+(q.author?', '+esc(q.author):'')+'</div>':'');wall.insertBefore(d,e.target.parentNode);});e.target.textContent='Showing '+(Math.min(20,(C.state.quotes||[]).length))+' of '+(C.state.quotes||[]).length;}});</script>
 </body>
 </html>
