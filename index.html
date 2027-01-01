@@ -763,7 +763,7 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  const mine=owned();
  const t0=++turn;$("blindTags").innerHTML="";$("blindText").textContent="Finding your date...";$("blindRevealBtn").disabled=true;$("blindModal").classList.add("open");N.pushLvl("blind");
  const isFiction=b=>{const s=(b.subjects||[]).join(" ").toLowerCase();return /fiction|novel|horror|thriller|mystery|fantasy|science fiction|romance|gothic|dystopia|literary/.test(s)&&!/self-help|business|success|psychology|biography|memoir|history|philosophy|religion|cook|health|finance|motivational/.test(s);};
- let pool=[];
+ let pool=window.__vbBlindPool||[];
  const subs=["fiction","horror","thriller","mystery","fantasy","science fiction","gothic","literary fiction","dystopia","romance","historical fiction","crime fiction"];
  for(let attempt=0;attempt<2&&pool.length<4;attempt++){
    const sub=subs[Math.floor(Math.random()*subs.length)];
@@ -778,7 +778,7 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  const t=t0;pick=null;
  let b=pool[0],d="",pages=0;
  const pageCount=async x=>{try{const r=await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(x.title)}&author=${encodeURIComponent(x.author)}&limit=1&fields=number_of_pages_median`);const j=await r.json();return (j.docs&&j.docs[0]&&j.docs[0].number_of_pages_median)||0;}catch{return 0;}};
- const cands=pool.slice(0,3);
+ window.__vbBlindPool=pool.slice(3);const cands=pool.slice(0,3);
  const [pcs,descs]=await Promise.all([Promise.all(cands.map(pageCount)),Promise.all(cands.map(x=>C.fetchDesc(x.id).catch(()=>"")))]);
  if(t!==turn)return;
  const scored=cands.map((x,i)=>({x,pc:pcs[i],d:descs[i]})).filter(s=>s.d);
