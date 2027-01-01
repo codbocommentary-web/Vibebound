@@ -1687,7 +1687,7 @@ try {
    if (list.innerHTML) { list.innerHTML = ""; return; }
    if (!st().quotes.length) { list.innerHTML = `<div style="color:var(--muted);font-size:.85rem;">No quotes saved yet. Tap + Add a quote whenever a line grabs you — mid-book counts.</div>`; return; }
    list.innerHTML = "";
-   st().quotes.forEach((q,i) => {
+   st().quotes.slice(0,20).forEach((q,i) => {
     const d = document.createElement("div");
     d.style.cssText = "background:#f5edd8;color:#333;border-radius:4px;padding:10px;margin:8px 0;font-style:italic;transform:rotate("+(i%2?1.2:-1.5)+"deg);box-shadow:0 4px 10px rgba(0,0,0,.35);";
     d.innerHTML = `<div style="font-style:italic;"></div><div style="color:var(--muted);font-size:.8rem;margin-top:4px;"></div>`;
@@ -1695,6 +1695,7 @@ try {
     d.children[1].textContent = `${q.title} — ${q.author || ""}`;
     list.appendChild(d);
    });
+   if(st().quotes.length>20){const m=document.createElement("div");m.style.cssText="color:var(--muted);font-size:.85rem;text-align:center;padding:8px;";m.textContent="Showing newest 20 of "+st().quotes.length;list.appendChild(m);}
   };
  }
 } catch (e) { /* extras must never break the app */ }
