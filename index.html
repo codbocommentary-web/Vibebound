@@ -1851,7 +1851,7 @@ try {
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
     ${tile("Pages read", "~" + pages.toLocaleString("en-GB"))}
     ${tile("Busiest month", busy)}
-    ${tile("Books / month", (done.length / 12).toFixed(1))}
+    ${tile("Books / month", (done.length / Math.max(1,new Date().getMonth()+1)).toFixed(1))}
     ${tile("Finish streak", streak + (streak === 1 ? " day" : " days"))}
    </div>
    <h3 style="margin:16px 0 8px;">First &amp; last of ${yr}</h3>
