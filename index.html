@@ -789,7 +789,7 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  const tags=[...new Set((b.subjects||[]).map(x=>String(x).trim()).filter(x=>x.length<24&&!/[:=(\/]|fiction|large type|accessible|protected|reading level/i.test(x)&&!b.title.toLowerCase().includes(x.toLowerCase())&&!b.author.toLowerCase().includes(x.toLowerCase())))].slice(0,4);
  if(pages)tags.unshift(pages<=200?"Short & sharp":pages<=300?"A quick one":"A chunky one");
  tags.forEach(x=>{const el=document.createElement("span");el.className="mini-badge";el.textContent=x;$("blindTags").appendChild(el);});
- $("blindText").textContent=d?hide(d,b):"No description for this one. Trust the tags.";$("blindRevealBtn").disabled=false;
+ $("blindText").textContent=d?hide(d,b):"No description for this one. Trust the tags.";$("blindRevealBtn").disabled=false;setTimeout(()=>{if((window.__vbBlindPool||[]).length<6){const s2=["fiction","horror","thriller","mystery","fantasy","gothic"];C.fetchBooks(`subject:"${s2[Math.floor(Math.random()*s2.length)]}" first_publish_year:[1990 TO 2026]`,30,1+Math.floor(Math.random()*40),true,true).then(x=>{window.__vbBlindPool=[...(window.__vbBlindPool||[]),...x]}).catch(()=>{})}},500);
  }
  $("blindDateBtn").onclick=blind;$("blindNextBtn").onclick=blind;
  $("blindCloseBtn").onclick=()=>{turn++;N.closeAll();};
