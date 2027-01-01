@@ -1956,7 +1956,7 @@ apply();ui();})();
 (function(){
  // Friendlier empty states
  const msgs={'Nothing here yet.':'Nothing here yet — find your next read in Discover, or tap Blind Date if you are feeling brave.'};
- const obs=new MutationObserver(()=>{document.querySelectorAll('div,p').forEach(el=>{if(el.children.length===0&&msgs[el.textContent.trim()])el.textContent=msgs[el.textContent.trim()]})});
+ const obs=new MutationObserver(()=>{const dnfActive=[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='DNF'&&b.className.includes('active'));if(dnfActive)return;document.querySelectorAll('div,p').forEach(el=>{if(el.children.length===0&&msgs[el.textContent.trim()])el.textContent=msgs[el.textContent.trim()]})});
  obs.observe(document.body,{childList:true,subtree:true});
  // Backup nudge in settings
  const anchor=document.getElementById('openFriendsBtn');
@@ -1998,7 +1998,7 @@ apply();ui();})();
 (function(){const iv=setInterval(()=>{document.querySelectorAll('*').forEach(el=>{if(el.children.length===0&&/^20\d\d-\d\d-\d\d$/.test(el.textContent.trim())){const d=new Date(el.textContent.trim()+'T12:00:00');el.textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});}})},1500);})();
 </script>
 <script>
-(function(){const msgs=['Nothing abandoned. Strong reader.','Clean sheet. Every book finished.','No quitters here.','DNF shelf empty — taste is impeccable.','Zero abandoned. The vibe is working.'];const m=msgs[new Date().getDate()%msgs.length];const iv=setInterval(()=>{const dnfTab=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='DNF'&&b.className.includes('active'));if(dnfTab){document.querySelectorAll('*').forEach(el=>{if(el.children.length===0&&el.textContent.includes('Nothing here yet'))el.textContent=m;})}},1200);})();
+(function(){const msgs=['Nothing abandoned. Strong reader.','Clean sheet. Every book finished.','No quitters here.','DNF shelf empty — taste is impeccable.','Zero abandoned. The vibe is working.'];const m=msgs[new Date().getDate()%msgs.length];const iv=setInterval(()=>{const dnfTab=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='DNF'&&b.className.includes('active'));if(dnfTab){document.querySelectorAll('*').forEach(el=>{if(el.children.length===0&&el.textContent.includes('Nothing here yet'))el.textContent=m;})}},150);})();
 </script>
 </body>
 </html>
