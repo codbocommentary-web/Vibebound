@@ -1983,5 +1983,8 @@ apply();ui();})();
  setTimeout(()=>{[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Finished')?.click();
   let tries=0;const iv=setInterval(()=>{tries++;const el=[...document.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()===title);if(el){(el.closest('[class*=card]')||el).click();clearInterval(iv)}if(tries>20)clearInterval(iv)},300);},600);})();
 </script>
+<script>
+(function(){setInterval(()=>{document.querySelectorAll('div').forEach(d=>{if(d.textContent.includes('Custom Cover')&&d.textContent.includes('Reread')&&d.children.length>=3&&d.children.length<=8){const r=d.getBoundingClientRect();if(r.left<0){d.style.transform='translateX('+(-r.left+8)+'px)'}}})},400)})();
+</script>
 </body>
 </html>
