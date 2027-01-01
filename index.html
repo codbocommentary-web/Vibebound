@@ -1599,7 +1599,7 @@ try {
    <div id="vbMood" style="margin-top:10px;font-size:.9rem;"></div>
    <div class="btn-row" style="margin-top:10px;">
      <button type="button" id="vbYearCard" class="btn btn-sm">Share Year Card</button>
-     <button type="button" id="vbAllQuotes" class="btn btn-ghost btn-sm">All Quotes</button></div>
+     <button type="button" id="vbAllQuotes" class="btn btn-ghost btn-sm">All Quotes</button><button type="button" id="vbAddQuote" class="btn btn-ghost btn-sm">+ Add a quote</button></div><div id="vbQuoteWallLive" style="margin-top:10px;"></div>
    <div id="vbAllQuoteList" style="margin-top:10px;"></div>`;
   recap.appendChild(g);
   const paintGoal = () => {
@@ -1685,11 +1685,11 @@ try {
   $("vbAllQuotes").onclick = () => {
    const list = $("vbAllQuoteList");
    if (list.innerHTML) { list.innerHTML = ""; return; }
-   if (!st().quotes.length) { list.innerHTML = `<div style="color:var(--muted);font-size:.85rem;">No quotes saved yet. Open a finished book to add one.</div>`; return; }
+   if (!st().quotes.length) { list.innerHTML = `<div style="color:var(--muted);font-size:.85rem;">No quotes saved yet. Tap + Add a quote whenever a line grabs you — mid-book counts.</div>`; return; }
    list.innerHTML = "";
-   st().quotes.forEach(q => {
+   st().quotes.forEach((q,i) => {
     const d = document.createElement("div");
-    d.style.cssText = "border-left:3px solid var(--accent);padding:6px 10px;margin-bottom:8px;";
+    d.style.cssText = "background:#f5edd8;color:#333;border-radius:4px;padding:10px;margin:8px 0;font-style:italic;transform:rotate("+(i%2?1.2:-1.5)+"deg);box-shadow:0 4px 10px rgba(0,0,0,.35);";
     d.innerHTML = `<div style="font-style:italic;"></div><div style="color:var(--muted);font-size:.8rem;margin-top:4px;"></div>`;
     d.children[0].textContent = "\u201C" + q.text + "\u201D";
     d.children[1].textContent = `${q.title} — ${q.author || ""}`;
