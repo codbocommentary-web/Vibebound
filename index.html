@@ -1942,5 +1942,16 @@ function ui(){const anchor=document.getElementById('openFriendsBtn');if(!anchor|
 new MutationObserver(()=>{apply();ui()}).observe(document.body,{attributes:true,attributeFilter:['data-theme'],childList:true,subtree:true});
 apply();ui();})();
 </script>
+<script>
+(function(){
+ // Friendlier empty states
+ const msgs={'Nothing here yet.':'Nothing here yet — find your next read in Discover, or tap Blind Date if you are feeling brave.'};
+ const obs=new MutationObserver(()=>{document.querySelectorAll('div,p').forEach(el=>{if(el.children.length===0&&msgs[el.textContent.trim()])el.textContent=msgs[el.textContent.trim()]})});
+ obs.observe(document.body,{childList:true,subtree:true});
+ // Backup nudge in settings
+ const anchor=document.getElementById('openFriendsBtn');
+ if(anchor&&!document.getElementById('vbBackupNote')){const d=document.createElement('div');d.id='vbBackupNote';d.style.cssText='font-size:.82rem;opacity:.85;margin:8px 0';d.textContent='Your shelves live only on this phone — no account, no cloud. Export a backup now and then so a lost phone does not lose your library.';anchor.parentNode.insertBefore(d,anchor);}
+})();
+</script>
 </body>
 </html>
