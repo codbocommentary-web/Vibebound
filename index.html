@@ -1599,7 +1599,7 @@ try {
    <div id="vbMood" style="margin-top:10px;font-size:.9rem;"></div>
    <div class="btn-row" style="margin-top:10px;">
      <button type="button" id="vbYearCard" class="btn btn-sm">Share Year Card</button>
-     <button type="button" id="vbAllQuotes" class="btn btn-ghost btn-sm">All Quotes</button><button type="button" id="vbAddQuote" class="btn btn-ghost btn-sm">+ Add a quote</button></div><div id="vbQuoteWallLive" style="margin-top:10px;"></div>
+     <button type="button" id="vbAllQuotes" class="btn btn-ghost btn-sm">All Quotes</button></div><div id="vbQuoteWallLive" style="margin-top:10px;"></div>
    <div id="vbAllQuoteList" style="margin-top:10px;"></div>`;
   recap.appendChild(g);
   const paintGoal = () => {
@@ -1778,7 +1778,7 @@ try {
    </div>
    ${`<div id="vbQuoteWall" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;color:var(--text);"><div style="font-weight:800;margin-bottom:8px;">Quote Wall</div>${(C.state.quotes||[]).slice(0,3).map((q,i)=>`<div style="background:#f5edd8;color:#333;border-radius:4px;padding:10px;margin:8px 0;transform:rotate(${i%2?1.2:-1.5}deg);box-shadow:0 4px 10px rgba(0,0,0,.35);font-style:italic;">“${esc(q.text)}”<div style="font-style:normal;font-size:12px;margin-top:4px;">${q.title||q.author?'— '+esc(q.title||'')+(q.author?', '+esc(q.author):''):''}</div></div>`).join('')}</div>`}
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-    ${[["Most-read author", topAuthor ? esc(topAuthor[0]) + " ×" + topAuthor[1] : "—"],
+    ${[["Most-read author", topAuthor && topAuthor[1]>1 ? esc(topAuthor[0]) + " ×" + topAuthor[1] : "—"],
        ["Finish day", done.length ? days[topDay] : "—"],
        ["DNF rate", dnfRate + "%"],
        ["Quotes saved", String((C.state.quotes || []).length)]]
@@ -2000,5 +2000,6 @@ document.addEventListener('click',e=>{
  if(e.target.id==='vbQSave'){const t=document.getElementById('vbQText').value.trim();if(!t)return;const C=window.__VB_CORE;C.state.quotes=C.state.quotes||[];C.state.quotes.unshift({id:'q_'+Date.now(),bookId:'',title:document.getElementById('vbQBook').value.trim(),author:document.getElementById('vbQAuthor').value.trim(),text:t,at:new Date().toISOString()});try{localStorage.setItem(C.KEY,JSON.stringify(C.state));}catch(e){}document.getElementById('vbQuoteCard').remove();const r=document.querySelector('[data-tab="recap"]');if(r)r.click();}
 });
 </script>
+<script>document.addEventListener('click',e=>{if(e.target.id==='vbSeeAllQuotes'){const b=document.getElementById('vbAllQuotes');if(b){b.scrollIntoView({behavior:'smooth'});if(!document.getElementById('vbAllQuoteList').innerHTML)b.click();}}});</script>
 </body>
 </html>
