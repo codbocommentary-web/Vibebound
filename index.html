@@ -1934,5 +1934,45 @@ function apply(){const img=document.querySelector('#vbCats img');if(!img)return;
 new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['data-theme']});
 setInterval(apply,1500);apply();})();
 </script>
+<style>#vbCats img{display:none!important}#vbCats canvas{display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}.vb-heart{position:fixed;z-index:45;pointer-events:none;color:#f472b6;font-size:16px;animation:vbHeart 1.2s ease-out forwards}@keyframes vbHeart{to{transform:translateY(-46px) scale(1.5);opacity:0}}</style>
+<script>
+(()=>{
+ // Living cat: gently warps the artwork so parts move on their own
+ const P=8, still=matchMedia("(prefers-reduced-motion: reduce)");
+ // [x,y,radius,pivotX,pivotY,motion] in artwork pixels
+ const RIG={
+  "149x200":{br:[98,125,55,175],parts:[[84,27,17,90,45,"earL"],[123,24,17,116,42,"earR"],[105,52,48,103,84,"head"],[58,170,34,28,160,"tail"]],eyes:[[109,55,8,7],[130,51,5,7]]},
+  "200x110":{br:[125,55,50,100],parts:[[47,43,15,54,60,"earL"],[85,48,15,78,62,"earR"],[182,72,30,154,52,"tail"],[14,88,22,45,92,"paw"]]},
+  "200x123":{br:[72,60,62,112],parts:[[122,15,20,128,36,"earL"],[176,42,20,160,50,"earR"],[112,103,34,75,100,"tail"],[140,62,50,115,70,"head"]]}
+ };
+ const pulse=(t,every,len,off=0)=>{const x=((t+off)%every)/len;return x<1?Math.sin(x*Math.PI):0;};
+ const ANGLE={earL:t=>-.28*pulse(t,5.3,.35),earR:t=>.25*pulse(t,7.1,.3,2),head:t=>.07*Math.sin(t*.7)*pulse(t,11,4.5),tail:t=>.16*Math.sin(t*2.1)*(.35+.65*pulse(t,8,4)),paw:t=>.14*Math.sin(t*5)*pulse(t,9,2)};
+ let cur="",art=null,cv=null,g=null,last=0,happy=0;
+ function load(src){const im=new Image();im.onload=()=>{const w=im.width+P*2,h=im.height+P*2,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,P,P);const rig=RIG[im.width+"x"+im.height]||{br:[im.width/2,im.height*.6,im.width*.4,im.height],parts:[]};art={px:x.getImageData(0,0,w,h).data,w,h,iw:im.width,rig};
+  const fall=(cx,cy,R)=>{const a=[];for(let y=0;y<h;y++)for(let X=0;X<w;X++){const d=((X-P-cx)**2+(y-P-cy)**2)/(R*R);if(d<1)a.push(y*w+X,(1-d)*(1-d)*(d<.3?1:1.15));}return a;};
+  art.bw=fall(rig.br[0],rig.br[1],rig.br[2]);art.pw=rig.parts.map(p=>fall(p[0],p[1],p[2]));art.dx=new Float32Array(w*h);art.dy=new Float32Array(w*h);cv=null;};im.src=src;}
+ function draw(t){
+  const {px,w,h,rig,dx,dy}=art,out=g.createImageData(w,h),o=out.data;dx.fill(0);dy.fill(0);
+  const b=Math.sin(t*(rig.eyes?2:1.5))*.045,[bx,,,floor]=rig.br;
+  for(let i=0;i<art.bw.length;i+=2){const n=art.bw[i],k=Math.min(1,art.bw[i+1]),X=n%w-P,Y=(n/w|0)-P;dx[n]+=(X-bx)*b*.4*k;dy[n]+=(Y-floor)*b*k;}
+  rig.parts.forEach((p,j)=>{let a=ANGLE[p[5]](t);if(happy>t&&p[5]==="tail")a=.22*Math.sin(t*11);if(!a)return;const c=Math.cos(a)-1,s=Math.sin(a),l=art.pw[j];for(let i=0;i<l.length;i+=2){const n=l[i],k=Math.min(1,l[i+1]),X=n%w-P-p[3],Y=(n/w|0)-P-p[4];dx[n]+=(X*c-Y*s)*k;dy[n]+=(X*s+Y*c)*k;}});
+  for(let y=0,n=0;y<h;y++)for(let x=0;x<w;x++,n++){const sx=x-dx[n],sy=y-dy[n],x0=Math.floor(sx),y0=Math.floor(sy);if(x0<0||y0<0||x0>=w-1||y0>=h-1)continue;const fx=sx-x0,fy=sy-y0;let r=0,gg=0,bl=0,al=0;
+   for(let q=0;q<4;q++){const i=((y0+(q>>1))*w+x0+(q&1))*4,m=((q&1)?fx:1-fx)*((q>>1)?fy:1-fy)*px[i+3];r+=px[i]*m;gg+=px[i+1]*m;bl+=px[i+2]*m;al+=m;}
+   if(al>0){const i=n*4;o[i]=r/al;o[i+1]=gg/al;o[i+2]=bl/al;o[i+3]=al;}}
+  g.putImageData(out,0,0);
+  // blink (sitting cat), or happy closed eyes after a tap
+  const shut=happy>t?1:pulse(t,4.2,.22);
+  if(rig.eyes&&shut>.35)rig.eyes.forEach(([ex,ey,rx,ry])=>{const n=(ey+P)*w+ex+P,X=ex+P+dx[n],Y=ey+P+dy[n];g.fillStyle="#d9782f";g.beginPath();g.ellipse(X,Y,rx,ry,-.15,0,7);g.fill();g.strokeStyle="#4a2412";g.lineWidth=1.6;g.beginPath();g.arc(X,Y-3,rx*.85,.5,2.65);g.stroke();});
+ }
+ function frame(ms){requestAnimationFrame(frame);if(document.hidden||ms-last<45)return;last=ms;
+  const img=document.querySelector("#vbCats img");if(!img)return;if(img.src!==cur){cur=img.src;load(cur);}if(!art)return;
+  const fresh=!cv||!img.parentNode.contains(cv);
+  if(fresh){img.parentNode.querySelectorAll("canvas").forEach(c=>c.remove());cv=document.createElement("canvas");cv.width=art.w;cv.height=art.h;cv.title=img.title;cv.style.width=(84*art.w/art.iw)+"px";img.parentNode.style.width="auto";img.after(cv);g=cv.getContext("2d");}
+  if(fresh||!still.matches)draw(still.matches?0.5:ms/1000);
+ }
+ document.addEventListener("click",e=>{if(!cv||!cv.isConnected||e.target.closest("button,a,input,textarea,select,label,.book-card,.spine-row,.panel-card,.modal-backdrop,.bottom-nav,.toast"))return;const r=cv.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;happy=performance.now()/1000+1.6;cv.animate([{transform:"none"},{transform:"scale(1.08,.92)"},{transform:"scale(.96,1.06)"},{transform:"none"}],{duration:600,easing:"ease-in-out"});for(let i=0;i<3;i++){const s=document.createElement("span");s.className="vb-heart";s.textContent="♥";s.style.left=(r.x+r.width*(.25+i*.22))+"px";s.style.top=(r.y+6)+"px";s.style.animationDelay=i*.12+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),1700);}});
+ requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
