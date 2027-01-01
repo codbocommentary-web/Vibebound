@@ -267,7 +267,16 @@ button:disabled{opacity:.45!important}
 #vbGoalBar{background:var(--accent)}
 .more-menu,.overflow-menu,[id*=moreMenu]{right:0!important;left:auto!important;max-width:86vw}
 </style>
-<style>.book-card,.book-grid,main,section{position:relative;z-index:1}</style><style>.spine-row .spine-meta{display:none!important}</style></head>
+<style>.book-card,.book-grid,main,section{position:relative;z-index:1}</style><style>.spine-row .spine-meta{display:none!important}</style><style>
+/* TBR header pills: one row, uniform */
+#tab-tbr .pill-row,#tab-tbr .shelf-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+#tab-tbr button{font-size:.85rem}
+</style><style>
+.section-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.section-controls{display:flex;align-items:center;gap:8px;flex:none}
+.section-title{white-space:nowrap}
+#spinTbrBtn{white-space:nowrap}
+</style></head>
 <body data-theme="amber">
  <header class="app-header">
  <div class="brand">Vibe<span>Bound</span></div>
