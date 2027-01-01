@@ -1981,5 +1981,8 @@ apply();ui();})();
  setTimeout(()=>{[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Finished')?.click();
   let tries=0;const iv=setInterval(()=>{tries++;const el=[...document.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()===title);if(el){(el.closest('[class*=card]')||el).click();clearInterval(iv)}if(tries>20)clearInterval(iv)},300);},600);})();
 </script>
+<script>
+(function(){new MutationObserver(()=>{document.querySelectorAll('div').forEach(d=>{const s=getComputedStyle(d);if(s.position==='absolute'&&d.textContent.includes('Custom Cover')){d.style.left='auto';d.style.right='8px';d.style.maxWidth='86vw'}})}).observe(document.body,{childList:true,subtree:true});})();
+</script>
 </body>
 </html>
