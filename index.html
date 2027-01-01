@@ -1667,18 +1667,25 @@ try {
    x.fillText(String(done.length), 540, 430);
    x.font = "400 44px Georgia, serif"; x.fillStyle = "#C9BFA9";
    x.fillText("books finished", 540, 510);
+
+   const rated=done.filter(b=>b.rating);const avg=rated.length?(rated.reduce((s,b)=>s+b.rating,0)/rated.length).toFixed(1):null;
+   const pages=done.reduce((s,b)=>s+(+b.pages||300),0);
+   const goal=C.state.readingGoal||12;
+   const statLines=[avg?avg+" average rating ("+rated.length+" rated)":null,pages.toLocaleString()+" pages",done.length+" of "+goal+" goal · "+Math.min(100,Math.round(done.length/goal*100))+"%",(st().quotes||[]).length+" quotes saved"].filter(Boolean);
+   x.fillStyle="#F3EAD8";x.font="400 40px Georgia, serif";
+   statLines.forEach((l,i)=>x.fillText(l,540,560+i*52));
    if (topVibes) {
     x.fillStyle = "#F5A623"; x.font = "700 42px Georgia, serif";
-    x.fillText("Top vibes", 540, 660);
+    x.fillText("Top vibes", 540, 820);
     x.fillStyle = "#F3EAD8"; x.font = "400 44px Georgia, serif";
-    wrapText(x, topVibes, 540, 740, 860, 58);
+    wrapText(x, topVibes, 540, 880, 860, 58);
    }
    const best = [...done].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
    if (best && best.rating) {
     x.fillStyle = "#F5A623"; x.font = "700 42px Georgia, serif";
-    x.fillText("Top rated", 540, 940);
+    x.fillText("Top rated", 540, 1020);
     x.fillStyle = "#F3EAD8"; x.font = "italic 44px Georgia, serif";
-    wrapText(x, best.title, 540, 1020, 860, 58);
+    wrapText(x, best.title, 540, 1080, 860, 58);
    }
    saveCanvas(cv, "vibebound-year.png");
   };
