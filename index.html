@@ -1984,5 +1984,8 @@ apply();ui();})();
 <script>
 (function(){new MutationObserver(()=>{document.querySelectorAll('div').forEach(d=>{const s=getComputedStyle(d);if(s.position==='absolute'&&d.textContent.includes('Custom Cover')){d.style.left='auto';d.style.right='8px';d.style.maxWidth='86vw'}})}).observe(document.body,{childList:true,subtree:true});})();
 </script>
+<script>
+(function(){setInterval(()=>{document.querySelectorAll('div').forEach(d=>{if(d.textContent.includes('Custom Cover')&&d.textContent.includes('Reread')&&d.children.length>=3&&d.children.length<=8){const r=d.getBoundingClientRect();if(r.left<0){d.style.transform='translateX('+(-r.left+8)+'px)'}}})},400)})();
+</script>
 </body>
 </html>
