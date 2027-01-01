@@ -1728,7 +1728,7 @@ try {
   const topDay = dayCount.indexOf(Math.max(...dayCount));
   const dnfRate = (all.length + dnf.length) ? Math.round(dnf.length / (all.length + dnf.length) * 100) : 0;
   const five = done.filter(b => (b.rating || 0) >= 5).slice(0, 5);
-  const covers = done.map(b => C.coverUrlFor(b)).filter(Boolean); const belt = covers.concat(covers);
+  const covers = done.map(b => C.coverUrlFor(b)).filter(Boolean); const belt = covers.length>3?covers.concat(covers):covers;
   const goal = C.state.readingGoal || 12;
   const pct = Math.min(100, Math.round(done.length / goal * 100));
   box.innerHTML = `
