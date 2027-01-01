@@ -1964,10 +1964,13 @@ function renderCats(){
  const host=document.querySelector('#tab-recap .recap-card')||document.getElementById('tab-recap');
  if(!host||document.getElementById('vbCats'))return;
  let fin=[];
- try{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.includes('vibebound'))||''))||{};fin=(s.finished||s.shelves?.finished||[]);}catch(e){}
- const box=document.createElement('div');box.id='vbCats';box.style.marginTop='16px';
- box.innerHTML='<h3 style="margin:0 0 4px">Your cats · '+fin.length+' collected</h3><p style="margin:0 0 10px;font-size:.82rem;color:var(--muted)">Finish a book, a cat moves in.</p><div class="vb-cat-grid">'+fin.map((b,i)=>'<div class="vb-cat vb-zzz"><i>z</i><img src="data:image/jpeg;base64,'+CATS[i%12]+'" style="animation:'+ANIMS[i%6]+' '+(3+(i%4))+'s ease-in-out infinite"><b>'+NAMES[i%24]+'</b><span>'+(b.title||'')+'</span></div>').join('')+'</div>';
- host.appendChild(box);
+ try{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.includes('vibebound'))||''))||{};fin=(s.finished||[]);}catch(e){}
+ let box=document.getElementById('vbCats');if(box)box.remove();
+ box=document.createElement('div');box.id='vbCats';
+ box.style.cssText='position:fixed;left:0;right:0;bottom:64px;z-index:5;display:flex;gap:2px;justify-content:center;pointer-events:none;padding:0 12px';
+ const spots=[[8,86],[78,88],[42,90],[20,84],[62,86],[90,84],[30,92],[54,88],[70,92],[14,90],[84,92],[48,84]];
+ box.innerHTML=fin.slice(0,12).map((b,i)=>'<div class="vb-zzz" style="width:64px"><i>z</i><img src="data:image/jpeg;base64,'+CATS[i%12]+'" title="'+NAMES[i%24]+' · '+(b.title||'')+'" style="width:64px;border-radius:50%;animation:'+ANIMS[i%6]+' '+(3+(i%4))+'s ease-in-out infinite"></div>').join('');
+ document.body.appendChild(box);
 }
 setInterval(renderCats,1500);renderCats();
 })();
