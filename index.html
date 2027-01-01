@@ -251,6 +251,9 @@ body::after{content:"";position:fixed;inset:0;background:linear-gradient(color-m
 .vb-zzz{position:relative}.vb-zzz i{position:absolute;right:8px;top:2px;font-style:normal;font-size:.7rem;opacity:0;animation:vbZzz 3.6s ease-in-out infinite}
 @keyframes vbZzz{0%{opacity:0;transform:translateY(4px) scale(.7)}40%{opacity:.9}100%{opacity:0;transform:translateY(-12px) scale(1.15)}}
 </style>
+<style>
+@keyframes vbCatWander{0%,72%,100%{transform:translateX(0)}78%{transform:translateX(26px) translateY(-3px)}84%{transform:translateX(52px)}90%{transform:translateX(26px) translateY(-3px)}96%{transform:translateX(0)}}
+</style>
 </head>
 <body data-theme="amber">
  <header class="app-header">
@@ -1969,7 +1972,7 @@ function renderCats(){
  box=document.createElement('div');box.id='vbCats';
  box.style.cssText='position:fixed;left:0;right:0;bottom:64px;z-index:-1;display:flex;gap:2px;justify-content:center;pointer-events:none;padding:0 12px';
  const spots=[[8,86],[78,88],[42,90],[20,84],[62,86],[90,84],[30,92],[54,88],[70,92],[14,90],[84,92],[48,84]];
- box.innerHTML=fin.slice(0,12).map((b,i)=>'<div class="vb-zzz" style="width:64px"><i>z</i><img src="data:image/png;base64,'+CATS[i%12]+'" title="'+NAMES[i%24]+' · '+(b.title||'')+'" style="width:64px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:'+ANIMS[i%6]+' '+(3+(i%4))+'s ease-in-out infinite"></div>').join('');
+ box.innerHTML=fin.slice(0,12).map((b,i)=>'<div class="vb-zzz" style="width:64px;animation:vbCatWander 26s ease-in-out infinite"><i>z</i><img src="data:image/png;base64,'+CATS[i%12]+'" title="'+NAMES[i%24]+' · '+(b.title||'')+'" style="width:64px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:'+ANIMS[i%6]+' '+(3+(i%4))+'s ease-in-out infinite"></div>').join('');
  document.body.appendChild(box);
 }
 setInterval(renderCats,1500);renderCats();
