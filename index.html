@@ -1920,7 +1920,7 @@ function renderCats(){
  try{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.includes('vibebound'))||''))||{};fin=(s.finished||[]);}catch(e){}
  let box=document.getElementById('vbCats');if(box)box.remove();
  box=document.createElement('div');box.id='vbCats';
- box.style.cssText='position:fixed;left:0;right:0;bottom:78px;z-index:1;display:flex;gap:2px;justify-content:center;pointer-events:auto;padding:0 12px';
+ box.style.cssText='position:fixed;left:0;right:0;bottom:78px;z-index:0;display:flex;gap:2px;justify-content:center;pointer-events:auto;padding:0 12px';
  const spots=[[8,86],[78,88],[42,90],[20,84],[62,86],[90,84],[30,92],[54,88],[70,92],[14,90],[84,92],[48,84]];
  box.innerHTML=(fin.length?fin.slice(0,1):[{title:'Miso'}]).map((b,i)=>'<div class="vb-zzz" style="width:64px;cursor:pointer" onclick="this.animate([{transform:\'rotate(0)\'},{transform:\'rotate(-4deg) scaleX(1.08)\'},{transform:\'rotate(3deg)\'},{transform:\'rotate(0)\'}],{duration:700,easing:\'ease-in-out\'})"><i>z</i><img src="data:image/png;base64,'+CATS[i%12]+'" title="'+NAMES[i%24]+' · '+(b.title||'')+'" style="width:64px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:'+ANIMS[i%6]+' '+(3+(i%4))+'s ease-in-out infinite"></div>').join('');
  document.body.appendChild(box);
