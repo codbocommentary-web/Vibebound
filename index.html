@@ -288,7 +288,7 @@ button:disabled{opacity:.45!important}
 #vbPageBtn{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:999px!important;padding:6px 14px!important}
 </style><style>
 .toast{bottom:96px!important;z-index:9999!important}
-</style></head>
+</style><style>.goal-bar,.progress-bar{background:rgba(255,255,255,.08)!important}</style></head>
 <body data-theme="amber">
  <header class="app-header">
  <div class="brand">Vibe<span>Bound</span></div>
@@ -1985,6 +1985,9 @@ apply();ui();})();
 </script>
 <script>
 (function(){setInterval(()=>{document.querySelectorAll('div').forEach(d=>{if(d.textContent.includes('Custom Cover')&&d.textContent.includes('Reread')&&d.children.length>=3&&d.children.length<=8){const r=d.getBoundingClientRect();if(r.left<0){d.style.transform='translateX('+(-r.left+8)+'px)'}}})},400)})();
+</script>
+<script>
+(function(){try{const C=window.__VB_CORE;if(C&&C.state&&C.state.quotes){const ids=new Set([...(C.state.finished||[]),...(C.state.tbr||[]),...(C.state.reading||[]),...(C.state.dnf||[])].map(b=>b.id));const before=C.state.quotes.length;C.state.quotes=C.state.quotes.filter(q=>ids.has(q.bookId));if(C.state.quotes.length!==before&&C.save)C.save();}}catch(e){}})();
 </script>
 </body>
 </html>
