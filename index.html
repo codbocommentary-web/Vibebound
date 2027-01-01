@@ -1987,5 +1987,8 @@ apply();ui();})();
 <script>
 (function(){setInterval(()=>{document.querySelectorAll('div').forEach(d=>{if(d.textContent.includes('Custom Cover')&&d.textContent.includes('Reread')&&d.children.length>=3&&d.children.length<=8){const r=d.getBoundingClientRect();if(r.left<0){d.style.transform='translateX('+(-r.left+8)+'px)'}}})},400)})();
 </script>
+<script>
+(function(){setInterval(()=>{document.querySelectorAll('p,div').forEach(el=>{if(el.children.length===0&&el.textContent.includes('**'))el.textContent=el.textContent.replace(/\*\*([^*]+)\*\*/g,'$1')})},800)})();
+</script>
 </body>
 </html>
