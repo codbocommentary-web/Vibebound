@@ -1680,7 +1680,7 @@ try {
    x.fillText("books finished", 540, 510);
 
    const rated=done.filter(b=>b.rating);const avg=rated.length?(rated.reduce((s,b)=>s+b.rating,0)/rated.length).toFixed(1):null;
-   const pages=done.reduce((s,b)=>s+(+b.pages||300),0);
+   const pages=done.reduce((s,b)=>s+((C.state.pageCounts&&C.state.pageCounts[b.id])||+b.pages||300),0);
    const goal=C.state.readingGoal||12;
    const statLines=[avg?avg+" average rating ("+rated.length+" rated)":null,pages.toLocaleString()+" pages",done.length+" of "+goal+" goal · "+Math.min(100,Math.round(done.length/goal*100))+"%",(st().quotes||[]).length+" quotes saved"].filter(Boolean);
    x.fillStyle="#F3EAD8";x.font="400 40px Georgia, serif";
