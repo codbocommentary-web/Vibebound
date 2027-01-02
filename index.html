@@ -834,7 +834,7 @@ const VIBES=[["Epic",["epic","empire","war","quest","saga","kingdom"]],["Ominous
 const text=(subs||[]).join(" ").toLowerCase();
 const scored=VIBES.map(([n,ks])=>[n,ks.filter(k=>new RegExp(`\\b${k}s?\\b`).test(text)).length]).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
 const vb=document.getElementById("vibeBars");vb.innerHTML="";
-scored.forEach(([n,s],i)=>{const pct=Math.min(88,34+s*16-i*5);const d=document.createElement("div");d.className="vibe-bar";d.innerHTML=`<span>${n}</span><span class="vibe-track"><span class="vibe-fill" style="width:${pct}%"></span></span>`;vb.appendChild(d);});
+vb.style.cssText="display:flex;flex-wrap:wrap;gap:8px";scored.slice(0,3).forEach(([n])=>{const d=document.createElement("span");d.className="topic-chip";d.style.cursor="default";d.textContent=n;vb.appendChild(d);});
 document.getElementById("vibeBox").style.display=scored.length?"block":"none";
 const genre=(subs||[]).map(s=>String(s)).find(s=>/science fiction|fantasy|horror|thriller|mystery|romance|historical|memoir|biography|crime/i.test(s));
 document.getElementById("modalMeta").innerHTML=[genre&&C.esc(genre.replace(/ fiction$/i,"")),pages?`<b>${pages} pages</b>`:""].filter(Boolean).join(" · ");};
