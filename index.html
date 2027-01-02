@@ -376,6 +376,22 @@ button:disabled{opacity:.45!important}
 @media(min-width:700px){main{max-width:860px}.book-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.vb-hero h1{font-size:2.3rem;max-width:460px}}
 @media(min-width:1100px){main{max-width:980px}.book-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 </style>
+<style>
+#recapTitle,#recapBody{display:none!important}
+#recapCard{display:flex;flex-direction:column}
+#recapCard>p{order:99;text-align:center;margin-top:18px!important}
+#tab-recap .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px}
+#tab-recap .stat-val{font-family:var(--serif);font-size:1.4rem;font-weight:500}
+#tab-recap .stat-lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;opacity:.65}
+#tab-recap .bar-fill{background:var(--accent)!important;border-radius:4px 4px 0 0}
+.cal-grid{gap:4px!important}
+.cal-cell{background:transparent!important;border:1px solid color-mix(in srgb,var(--border) 55%,transparent)!important;border-radius:8px!important;min-height:44px}
+.cal-cell.empty{border:none!important}
+.cal-cell.today{outline:2px solid var(--accent);outline-offset:-2px}
+.cal-day{font-size:.68rem;opacity:.75}
+.cal-title{font-family:var(--serif);font-size:1.15rem}
+#tab-recap h3,#tab-recap h4{margin:18px 0 8px}
+</style>
 </head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
@@ -1059,7 +1075,7 @@ tags.slice(0,5).forEach(x=>{const el=document.createElement("span");el.className
   const prefix=`${calY}-${String(calM+1).padStart(2,"0")}-`;
   const byDay={};list.forEach(b=>{if(String(b.finishedAt||"").startsWith(prefix)){const d=+b.finishedAt.slice(8,10);(byDay[d]=byDay[d]||[]).push(b);}});
   for(let d=1;d<=days;d++){
-   const cell=document.createElement("div");cell.className="cal-cell";
+   const cell=document.createElement("div");cell.className="cal-cell"+(calY===new Date().getFullYear()&&calM===new Date().getMonth()&&d===new Date().getDate()?" today":"");
    const books=byDay[d]||[];
    if(books.length){
     const top=books[0],cu=C.coverUrlFor(top);
