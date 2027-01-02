@@ -66,7 +66,7 @@
  .view-toggle button { background:transparent; color:var(--muted); border:none; border-radius:8px; padding:5px 10px; font-size:.78rem; font-weight:700; cursor:pointer; }
  .view-toggle button.active { background:var(--text); color:var(--bg); }
  .book-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 14px; }
- @media (min-width:520px){ .book-grid { grid-template-columns:repeat(3,1fr); } }
+ #discoverGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 12px; } #discoverGrid .card-title { font-size:.84rem; } @media (min-width:520px){ .book-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
  .book-card { position:relative; background:transparent; border:none; border-radius:6px; overflow:visible; display:flex; flex-direction:column; cursor:pointer; content-visibility:auto; contain-intrinsic-size:0 260px; transition:transform .16s ease,border-color .16s ease,box-shadow .18s ease; }
  .book-card:hover,.book-card:focus-visible { transform:translateY(-2px); outline:none; } .book-card:hover .cover-wrap,.book-card:focus-visible .cover-wrap { box-shadow:0 14px 28px rgba(0,0,0,.35); }
  .book-card.shared { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent-soft),0 8px 20px var(--accent-soft); }
@@ -96,7 +96,7 @@
  textarea.code-box { width:100%; min-height:84px; resize:vertical; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:.8rem; margin-bottom:10px; }
  .friend-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
  .shared-pill { font-size:.72rem; color:var(--accent); font-weight:700; margin-bottom:8px; }
- .reading-wrap { margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+ .reading-wrap { margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border); } .home-reading { margin:4px 0 22px; } .home-reading .section-bar { margin-bottom:12px; } .log-pages { background:none; border:none; color:var(--muted); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; padding:4px 0; } .reading-card { display:flex; gap:14px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px; cursor:pointer; } .reading-card img { width:54px; height:80px; object-fit:cover; border-radius:5px; box-shadow:0 8px 18px rgba(0,0,0,.35); flex-shrink:0; } .reading-card h3 { font-family:var(--serif); font-weight:500; font-size:1.05rem; margin:0 0 3px; } .reading-card p { margin:0; color:var(--muted); font-size:.8rem; } .reading-meta { display:flex; justify-content:space-between; color:var(--muted); font-size:.72rem; margin-top:7px; }
  .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:25; display:grid; grid-template-columns:repeat(5,1fr); background:var(--surface); border-top:1px solid var(--border); padding:6px 2px env(safe-area-inset-bottom,6px); }
  .nav-btn { background:transparent; border:none; color:var(--muted); padding:8px 2px; font-size:.72rem; font-weight:700; cursor:pointer; border-radius:10px; }
  .nav-btn.active { color:var(--text); background:transparent; box-shadow:inset 0 2px 0 var(--accent); border-radius:0; }
@@ -319,8 +319,10 @@ button:disabled{opacity:.45!important}
    </div>
  </div>
  <section id="tab-discover" class="tab-panel active">
- <div class="vb-hero"><div class="eyebrow">Tonight</div><h1>Find the book that fits tonight.</h1><p>Your room is still there — just quieter, behind the books.</p></div>
- <form class="search-row" id="searchForm"><input id="searchInput" class="search-input" type="search" placeholder="Search books, authors, or ISBN..." /><button class="icon-btn" id="scanIsbnBtn" type="button" title="Scan ISBN Barcode" aria-label="Scan ISBN Barcode" style="width:42px;height:42px;flex-shrink:0;">📷</button><button class="btn" type="submit">Go</button></form>
+ <div class="vb-hero"><div class="eyebrow" id="heroEyebrow">Tonight</div><h1>Find the book that fits tonight.</h1><p>Your room is still there — just quieter, behind the books.</p></div>
+ <form class="search-row" id="searchForm"><input id="searchInput" class="search-input" type="search" placeholder="Search title, author or ISBN" /><button class="icon-btn" id="scanIsbnBtn" type="button" title="Scan ISBN Barcode" aria-label="Scan ISBN Barcode" style="width:42px;height:42px;flex-shrink:0;">📷</button><button class="btn" type="submit">Go</button></form>
+ <div id="homeReading" class="home-reading" style="display:none;"></div>
+ <div class="section-bar"><div class="section-title">For your mood</div><div class="section-controls"><button type="button" class="btn btn-ghost btn-sm" id="blindDateBtn2">Blind Date</button></div></div>
  <div class="chip-row" id="moodChips"></div>
  <div class="chip-row" id="genreChips" style="display:none;"></div>
  <div class="chip-row" id="feelChips" style="display:none;"></div>
@@ -329,7 +331,7 @@ button:disabled{opacity:.45!important}
  <div id="myVibeTags" class="toll-grid"></div><div id="myVibeMeta" class="vibe-meta"></div>
  <div class="btn-row"><button type="button" class="btn btn-sm" id="runMyVibeBtn">Curate My Vibe</button><button type="button" class="btn btn-ghost btn-sm" id="clearMyVibeBtn">Clear</button><label class="toggle-inline"><input type="checkbox" id="myVibeAutoToggle" checked /> Blend my shelves</label></div>
  </div>
- <div class="section-bar"><div class="section-title" id="discoverLabel">New Releases</div><div class="section-controls"><button type="button" class="btn btn-ghost btn-sm" id="editVibeBtn" style="display:none;">Edit Vibe</button><button type="button" class="btn btn-ghost btn-sm" id="blindDateBtn">Blind Date</button><button type="button" class="btn btn-ghost btn-sm" id="backToSearchBtn" style="display:none;">Back to Feed</button></div></div>
+ <div class="section-bar"><div class="section-title" id="discoverLabel">New Releases</div><div class="section-controls"><button type="button" class="btn btn-ghost btn-sm" id="editVibeBtn" style="display:none;">Edit Vibe</button><button type="button" class="btn btn-ghost btn-sm" id="blindDateBtn" style="display:none;">Blind Date</button><button type="button" class="btn btn-ghost btn-sm" id="backToSearchBtn" style="display:none;">Back to Feed</button></div></div>
  <div id="discoverGrid" class="book-grid"></div>
  <button id="loadMoreBtn" class="btn btn-ghost" style="display:none; width:100%; margin-top:16px;">Load More</button>
  <button id="manualFallbackBtn" class="btn btn-ghost btn-sm" style="display:none; width:100%; margin-top:10px;">Can't find it? Add manually</button>
@@ -749,6 +751,10 @@ document.getElementById("removeActiveShelfBtn").onclick=()=>{const b=C.activeBoo
  document.addEventListener("touchmove",e=>{if(!sw||!e.touches.length)return;const dx=e.touches[0].clientX-sw.x,dy=e.touches[0].clientY-sw.y;if(!sw.ok&&Math.hypot(dx,dy)>14)sw.ok=Math.abs(dx)>Math.abs(dy)*1.25;if(sw.ok&&Math.abs(dx)>=52){const cur=document.querySelector(".nav-btn.active")?.dataset.tab||"discover",i=TABS.indexOf(cur),ni=dx<0?Math.min(4,i+1):Math.max(0,i-1);sw=null;if(ni!==i)C.switchTab(TABS[ni],dx<0?28:-28);}},{passive:true});
  document.addEventListener("touchend",()=>sw=null,{passive:true});
  window.addEventListener("popstate",()=>{if(document.querySelector(".modal-backdrop.open")){if(document.getElementById("guideModal").classList.contains("open")){C.state.guideSeen=true;C.save();}N.closeAll();return;}if(C.vibeView){C.setVibeView(false);document.getElementById("backToSearchBtn").style.display="none";if(C.lastSearch.paging)C.setPaging({...C.lastSearch.paging});C.renderDiscover(C.lastSearch.items||[],C.lastSearch.label||`New ${C.curYear - 1}-${String(C.curYear).slice(-2)}`,!!C.paging.hasMore);return;}const panel=document.querySelector(".tab-panel.active");const cur=panel?panel.id.replace("tab-",""):"discover";if(cur!=="discover"){C.switchTab("discover",-28,true);try{history.pushState({vbGuard:1},"");}catch{}return;}try{history.pushState({vbGuard:1},"");}catch{}C.toast("Press back again to exit");});
+ const _now=new Date(),_day=_now.toLocaleDateString("en-GB",{weekday:"long"}),_part=_now.getHours()<12?"morning":_now.getHours()<18?"afternoon":"evening";document.getElementById("heroEyebrow").textContent=`${_day} ${_part}`;
+ function renderHomeReading(){const box=document.getElementById("homeReading"),b=(C.state.reading||[])[0];if(!b){box.style.display="none";box.innerHTML="";return;}const total=(C.state.pageCounts&&C.state.pageCounts[b.id])||320,logs=b.pageLogs||[],page=logs.length?logs[logs.length-1].page:Math.round((b.progress||0)/100*total),pct=Math.min(100,Math.max(0,+b.progress||0)),cu=C.coverUrlFor(b);box.style.display="block";box.innerHTML=`<div class="section-bar"><div class="section-title">Currently reading</div><button type="button" class="log-pages" id="homeLogPages">Log pages</button></div><div class="reading-card" id="homeReadingCard">${cu?`<img src="${cu}" alt="${C.esc(b.title)} cover" />`:""}<div style="flex:1;min-width:0;"><h3>${C.esc(b.title)}</h3><p>${C.esc(b.author)}</p><div class="prog-track" style="margin-top:12px;"><div class="prog-fill" style="width:${pct}%"></div></div><div class="reading-meta"><span>Page ${page} of ${total}</span><span>${pct}%</span></div></div></div>`;document.getElementById("homeReadingCard").onclick=()=>C.openBook(b);document.getElementById("homeLogPages").onclick=()=>C.switchTab("tbr");}
+ window.__VB_RENDER_HOME_READING=renderHomeReading;renderHomeReading();
+ document.getElementById("blindDateBtn2").onclick=()=>document.getElementById("blindDateBtn").click();
  C.applyTheme(C.state.theme||"amber");syncMyVibeUi();C.checkBackupBanner();
  if(!C.state.guideSeen){document.getElementById("guideModal").classList.add("open");N.pushLvl("guide");}
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});
