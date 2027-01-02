@@ -385,7 +385,7 @@ button:disabled{opacity:.45!important}
    <a class="btn btn-sm" href="https://ko-fi.com/vibebound" target="_blank" rel="noopener" style="text-decoration:none;">📚 Buy me a book</a>
  </div>
  <hr class="divider" />
- <label class="field-label" for="sourceSelect">Default Library / Store</label><select id="sourceSelect" class="select-input"></select><hr class="divider" />
+ <label class="field-label" for="sourceSelect">Default Library / Store</label><select id="sourceSelect" class="select-input"></select><div id="libSlugRow" style="margin-top:8px;"><label class="field-label" for="libSlugInput">Your library code (Libby / BorrowBox)</label><input id="libSlugInput" class="text-input" placeholder="e.g. westsussexuk" autocomplete="off" /><div class="vibe-meta" style="margin-top:4px;">In Libby: menu → your library name shows the code. BorrowBox: the word before .borrowbox.com in your library web address.</div></div><hr class="divider" />
  <label class="field-label" for="csvImportInput">Import Goodreads / StoryGraph CSV</label><input id="csvImportInput" class="text-input" type="file" accept=".csv,text/csv" style="margin-bottom:6px;" /><div id="csvImportStatus" class="vibe-meta" style="margin:2px 0 8px;"></div><hr class="divider" />
  <label class="field-label" for="jsonBackupBox">JSON Backup / Restore</label><textarea id="jsonBackupBox" class="code-box"></textarea>
  <div class="btn-row"><button class="btn btn-sm" id="copyJsonBackupBtn">Copy Backup</button><button class="btn btn-ghost btn-sm" id="shareJsonBackupBtn">Share Backup</button><button class="btn btn-ghost btn-sm" id="restoreJsonBackupBtn">Restore</button></div><hr class="divider" />
@@ -514,8 +514,8 @@ button:disabled{opacity:.45!important}
  const KEY = "vibebound_data_v1";
  const SOURCES = [
  { id:"westsussex", label:"West Sussex Lib", full:"West Sussex Library (UK)", url:q=>`https://libraries.westsussex.gov.uk/Search/Results?lookfor=${q}` },
- { id:"libby", label:"Open Libby", full:"Libby (Global Libraries)", url:q=>`https://libbyapp.com/search/westsussexuk/search/query-${q}` },
- { id:"borrowbox", label:"BorrowBox", full:"BorrowBox (UK / IE / AU)", pkg:"com.bolindadigital.BorrowBoxLibrary", url:q=>`https://westsussex.borrowbox.com/search?q=${q}` },
+ { id:"libby", label:"Open Libby", full:"Libby (Global Libraries)", url:q=>`https://libbyapp.com/search/${state.libbySlug||"westsussexuk"}/search/query-${q}` },
+ { id:"borrowbox", label:"BorrowBox", full:"BorrowBox (UK / IE / AU)", pkg:"com.bolindadigital.BorrowBoxLibrary", url:q=>`https://${state.borrowboxSlug||"westsussex"}.borrowbox.com/search?q=${q}` },
  { id:"hoopla", label:"Hoopla", full:"Hoopla", url:q=>`https://www.hoopladigital.com/search?q=${q}` },
  { id:"worldcat", label:"WorldCat", full:"WorldCat", url:q=>`https://search.worldcat.org/search?q=${q}` },
  { id:"bookshop", label:"Bookshop.org", full:"Bookshop.org", url:q=>`https://uk.bookshop.org/search?keywords=${q}` },
@@ -555,7 +555,7 @@ button:disabled{opacity:.45!important}
  const JUNK_RE = /\b(sermonum|persius|horace|proceedings|encyclopedia|grammar|latin|anthology|criticism|companion|soundtrack|score|sheet music|vocal score|piano|manga|graphic novel adaptation|cliffnotes|sparknotes|study guide)\b/i;
  const FOREIGN_TITLE_RE = /\b(der|die|das|und|ein|eine|el|la|los|las|para|con|por|del|le|les|des|une|dans|pour|avec|sur|przewodnik|powieść|wydanie|tom|księga|uitgave|bundel|edición|guerra|mundial|edição|tradução|romans)\b/i;
  const NON_LATIN_RE = /[^\u0000-\u024F\u2000-\u206F]/;
- const BUILD_VER = "2026.12.31-v11"; const defState = () => ({ build:BUILD_VER, theme:"amber", source:"westsussex", profileName:"", reading:[], tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, newPage:0, myVibePage:0, genrePages:{}, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastBackupAt:0, backupSnoozeAt:0, guideSeen:false, readDates:[] });
+ const BUILD_VER = "2026.12.31-v11"; const defState = () => ({ build:BUILD_VER, theme:"amber", source:"westsussex",libbySlug:"westsussexuk",borrowboxSlug:"westsussex", profileName:"", reading:[], tbr:[], finished:[], dnf:[], friends:[], vibeTags:[], vibeAuto:true, newPage:0, myVibePage:0, genrePages:{}, viewModes:{tbr:"grid",finished:"grid",dnf:"grid"}, lastBackupAt:0, backupSnoozeAt:0, guideSeen:false, readDates:[] });
  let state = load(), activeBook = null, discoverCache = [], vibeView = false, lastSearch = {label:"New Releases",items:[],paging:null}, draftTolls = new Set(), filterTolls = new Set(), shelfQ = {tbr:"",finished:"",dnf:""}, reqTok = 0;
  let paging = {mode:"new",query:NEW_QUERY,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label:`New ${curYear - 1}-${String(curYear).slice(-2)}`};
  const descCache = new Map(), fetchCache = new Map(), CACHE_TTL = 6 * 60 * 60 * 1000;
@@ -674,8 +674,8 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
  (() => {
  const C=window.__VB_CORE,N=C.NAV,refresh=()=>["tbr","finished","dnf"].forEach(k=>{if(document.getElementById(`tab-${k}`).classList.contains("active"))C.renderShelf(k);});
  const srcSel=document.getElementById("sourceSelect");C.SOURCES.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.full;srcSel.appendChild(o);});
- srcSel.onchange=()=>{C.state.source=srcSel.value;C.save();const jb=document.getElementById("jsonBackupBox");if(jb)jb.value=JSON.stringify(C.state);C.toast(`Default: ${C.getSource().label}`);};
- document.getElementById("openSettingsBtn").onclick=()=>{srcSel.value=C.state.source;document.getElementById("csvImportStatus").textContent="";document.getElementById("jsonBackupBox").value=JSON.stringify(C.state);document.getElementById("exportBox").value=C.buildExport();document.getElementById("settingsModal").classList.add("open");N.pushLvl("settings");};
+ const slugIn=document.getElementById("libSlugInput"),slugRow=document.getElementById("libSlugRow"),syncSlug=()=>{const id=C.state.source;slugRow.style.display=(id==="libby"||id==="borrowbox")?"block":"none";slugIn.value=id==="libby"?(C.state.libbySlug||""):(C.state.borrowboxSlug||"");};slugIn.onchange=()=>{const v=slugIn.value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");if(!v)return;if(C.state.source==="libby")C.state.libbySlug=v;else C.state.borrowboxSlug=v;slugIn.value=v;C.save();C.toast("Library code saved");};srcSel.onchange=()=>{C.state.source=srcSel.value;syncSlug();C.save();const jb=document.getElementById("jsonBackupBox");if(jb)jb.value=JSON.stringify(C.state);C.toast(`Default: ${C.getSource().label}`);};
+ document.getElementById("openSettingsBtn").onclick=()=>{srcSel.value=C.state.source;syncSlug();document.getElementById("csvImportStatus").textContent="";document.getElementById("jsonBackupBox").value=JSON.stringify(C.state);document.getElementById("exportBox").value=C.buildExport();document.getElementById("settingsModal").classList.add("open");N.pushLvl("settings");};
  document.getElementById("closeSettingsBtn").onclick=N.closeAll;document.getElementById("closeManualAddBtn").onclick=N.closeAll;document.getElementById("modalCloseBtn").onclick=N.closeAll;
  const markGuideSeen=()=>{C.state.guideSeen=true;C.save();const backToSettings=guideFromSettings;guideFromSettings=false;N.closeAll();if(backToSettings){document.getElementById("settingsModal").classList.add("open");N.pushLvl("settings");}};
  document.getElementById("closeGuideBtn").onclick=markGuideSeen;
