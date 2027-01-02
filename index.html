@@ -406,7 +406,7 @@ button:disabled{opacity:.45!important}
 #tab-recap h3,#tab-recap h4,#tab-recap .cal-title{color:var(--text)!important}
 #vbGoal>div:nth-child(3){display:none!important}
 </style>
-</head>
+<style>.nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px}.nav-lbl{display:none;font-size:11px}.nav-btn.active .nav-lbl{display:block}</style></head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
  <div class="brand">Vibe<span>Bound</span></div>
@@ -485,7 +485,7 @@ button:disabled{opacity:.45!important}
  </section>
  </main>
  <nav class="bottom-nav">
- <button class="nav-btn active" data-tab="discover" aria-label="Discover" title="Discover"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button><button class="nav-btn" data-tab="tbr" aria-label="TBR" title="TBR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H5zM5 4c2 1.5 2 14.5 0 16M18 8H8"/></svg></button><button class="nav-btn" data-tab="finished" aria-label="Finished" title="Finished"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/><path d="M10 10l1.5 1.5L14.5 8"/></svg></button><button class="nav-btn" data-tab="dnf" aria-label="DNF" title="DNF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/><path d="M10 9l4 4M14 9l-4 4"/></svg></button><button class="nav-btn" data-tab="recap" aria-label="Recap" title="Recap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button>
+ <button class="nav-btn active" data-tab="discover" aria-label="Discover" title="Discover"><span class="nav-lbl">Discover</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button><button class="nav-btn" data-tab="tbr" aria-label="TBR" title="TBR"><span class="nav-lbl">TBR</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M10 3v18M14 5l4 17M4 21h17"/></svg></button><button class="nav-btn" data-tab="finished" aria-label="Finished" title="Finished"><span class="nav-lbl">Finished</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/><path d="M10 10l1.5 1.5L14.5 8"/></svg></button><button class="nav-btn" data-tab="dnf" aria-label="DNF" title="DNF"><span class="nav-lbl">DNF</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/><path d="M10 9l4 4M14 9l-4 4"/></svg></button><button class="nav-btn" data-tab="recap" aria-label="Recap" title="Recap"><span class="nav-lbl">Recap</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button>
  </nav>
  <div id="manualAddModal" class="modal-backdrop"><div class="modal-sheet">
  <div class="sheet-head"><h3>Manual Add Book</h3><button class="btn btn-ghost btn-sm" id="closeManualAddBtn">Cancel</button></div>
