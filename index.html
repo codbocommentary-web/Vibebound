@@ -396,7 +396,7 @@ button:disabled{opacity:.45!important}
 #vbCosy{order:1}#vbPersonality{order:2;text-align:center;margin:2px 0 12px!important}
 #recapStats{order:3}#recapBars{order:4}#recapVibeBars{order:5}
 .cal-head{order:6}#calGrid{order:7}#vbGoal{order:8}#vbStats{order:9}
-#tab-recap .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+#tab-recap .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 #recapBars{display:flex;align-items:flex-end;gap:4px;height:56px;margin-bottom:14px}
 </style>
 <style>
@@ -406,7 +406,7 @@ button:disabled{opacity:.45!important}
 #tab-recap h3,#tab-recap h4,#tab-recap .cal-title{color:var(--text)!important}
 #vbGoal>div:nth-child(3){display:none!important}
 </style>
-<style>.nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px}.nav-lbl{display:none;font-size:11px}.nav-btn.active .nav-lbl{display:block;order:2}.nav-btn svg{order:1}</style><style>.section-bar{flex-wrap:wrap;gap:8px}.section-bar .view-toggle{margin-left:auto;flex:none}.section-bar{overflow:visible}.section-title{white-space:nowrap}</style><style>@media(max-width:560px){.section-title{font-size:1.02rem!important}.section-bar .btn,.section-bar button{font-size:.76rem;padding:6px 8px}.section-bar{gap:6px}}</style><style>.view-toggle{border:1px solid var(--border)!important;border-radius:99px;padding:3px;display:flex;gap:2px}.view-toggle button{border:none!important}</style><style>.section-bar{max-width:100%;box-sizing:border-box;padding-right:2px}</style><style>.view-toggle{height:38px;align-items:center}.view-toggle button{height:32px;padding:0 14px!important;font-size:.82rem!important}</style><style>#moreStats{order:10}#vbQuoteWall{order:8}#vbGoal{order:9}</style></head>
+<style>.nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px}.nav-lbl{display:none;font-size:11px}.nav-btn.active .nav-lbl{display:block;order:2}.nav-btn svg{order:1}</style><style>.section-bar{flex-wrap:wrap;gap:8px}.section-bar .view-toggle{margin-left:auto;flex:none}.section-bar{overflow:visible}.section-title{white-space:nowrap}</style><style>@media(max-width:560px){.section-title{font-size:1.02rem!important}.section-bar .btn,.section-bar button{font-size:.76rem;padding:6px 8px}.section-bar{gap:6px}}</style><style>.view-toggle{border:1px solid var(--border)!important;border-radius:99px;padding:3px;display:flex;gap:2px}.view-toggle button{border:none!important}</style><style>.section-bar{max-width:100%;box-sizing:border-box;padding-right:2px}</style><style>.view-toggle{height:38px;align-items:center}.view-toggle button{height:32px;padding:0 14px!important;font-size:.82rem!important}</style><style>#moreStats{order:10}#vbQuoteWall{order:8}#vbGoal{order:2}</style><style>#recapCard{padding-top:6px!important}</style></head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
  <div class="brand">Vibe<span>Bound</span></div>
@@ -1082,7 +1082,7 @@ tags.slice(0,5).forEach(x=>{const el=document.createElement("span");el.className
   const avg=rated.length?(rated.reduce((s,b)=>s+(+b.rating||0),0)/rated.length).toFixed(1):"—";
   const rereads=yrBooks.filter(b=>b.reread).length;
   const statsEl=$("recapStats");
-  if(statsEl)statsEl.innerHTML=`<div class="stat-box"><div class="stat-val">${yrBooks.length}</div><div class="stat-lbl">${calY} Finished</div></div><div class="stat-box"><div class="stat-val">${avg}</div><div class="stat-lbl">Avg Rating${rated.length?` · from ${rated.length} rated`:""}</div></div><div class="stat-box"><div class="stat-val">${rereads}</div><div class="stat-lbl">Rereads</div></div>`;
+  if(statsEl)statsEl.innerHTML=`<div class="stat-box"><div class="stat-val">${avg}</div><div class="stat-lbl">Avg · ${rated.length} rated</div></div><div class="stat-box"><div class="stat-val">${rereads}</div><div class="stat-lbl">Rereads</div></div>`;
   const counts=Array(12).fill(0);
   yrBooks.forEach(b=>{const mo=+String(b.finishedAt||"").slice(5,7);if(mo>=1&&mo<=12)counts[mo-1]++;});
   const mx=Math.max(1,...counts),barsEl=$("recapBars");
@@ -2002,7 +2002,7 @@ try {
    </div>
    ${`<div id="vbQuoteWall" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;color:var(--text);"><div style="font-family:var(--serif);font-size:1.2rem;font-weight:500;margin-bottom:8px;">Quote Wall</div>${(C.state.quotes||[]).slice(0,3).map((q,i)=>`<div style="position:relative;background:#f5edd8;color:#333;border-radius:4px;padding:10px;margin:8px 0;transform:rotate(${i%2?1.2:-1.5}deg);box-shadow:0 4px 10px rgba(0,0,0,.35);font-style:italic;"><button type="button" class="vbDelQuote" data-i="${i}" aria-label="Delete quote" style="position:absolute;top:2px;right:6px;background:none;border:none;color:#999;font-size:16px;cursor:pointer;">×</button>“${esc(q.text)}”<div style="font-style:normal;font-size:12px;margin-top:4px;">${q.title||q.author?'— '+esc(q.title||'')+(q.author?', '+esc(q.author):''):''}</div></div>`).join('')}<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" id="vbAddQuote" class="btn btn-ghost btn-sm">+ Add a quote</button>${(C.state.quotes||[]).length>3?'<button type="button" id="vbSeeAllQuotes" class="btn btn-ghost btn-sm">See all</button>':''}</div></div>`}
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-    ${[["Most-read author", topAuthor && topAuthor[1]>1 ? esc(topAuthor[0]) + " ×" + topAuthor[1] : "—"],
+    ${[...(topAuthor&&topAuthor[1]>1?[["Most-read author",esc(topAuthor[0])+" ×"+topAuthor[1]]]:[]),
        ["Finish day", done.length ? days[topDay] : "—"],
        ["Didn't finish", dnfRate + "%"],
        ["Quotes saved", String((C.state.quotes || []).length)]]
