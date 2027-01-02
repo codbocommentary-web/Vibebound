@@ -665,7 +665,7 @@ button:disabled{opacity:.45!important}
  const GENRE_TERMS = { Fiction:["fiction","novel"], Thrillers:["thriller","suspense"], Horror:["horror"], "Sci-Fi":["science fiction","sci-fi","space"], Fantasy:["fantasy","magic"], Mystery:["mystery","detective","crime"], Romance:["romance"], Historical:["historical"], Memoir:["memoir","biography","autobiography"], Adventure:["adventure"], Cozy:["cozy"], Humor:["humor","comedy","satire"], "Young Adult":["young adult","ya","teen"], Kids:["children","juvenile","kids","middle grade"] };
  const VIBE_STARTERS = Object.keys(GENRE_QUERIES);
  const TOLLS = ["Couldn't Put Down","Slow Burn","Creepy","Disturbing","Dark & Bleak","Gut-Punch","Stuck With Me","Twisty","Tense","Unhinged","Weird","Funny","Easy Read","Cozy","Feel-Good","Heartbreaking","Bittersweet","Atmospheric","Mind-Bending","Classic"];
- const MOODS = [{ label:"My Vibe", kind:"myvibe" }, { label:"Trending", kind:"trending" }, { label:`New ${curYear - 1}-${String(curYear).slice(-2)}`, kind:"new", query:NEW_QUERY }, ...VIBE_STARTERS.map(g => ({ label:g, query:GENRE_QUERIES[g] }))];
+ const MOODS = [{ label:"My Vibe", kind:"myvibe" }, { label:"Trending", kind:"trending" }, { label:"New", kind:"new", query:NEW_QUERY }, ...VIBE_STARTERS.map(g => ({ label:g, query:GENRE_QUERIES[g] }))];
  const JUNK_RE = /\b(sermonum|persius|horace|proceedings|encyclopedia|grammar|latin|anthology|criticism|companion|soundtrack|score|sheet music|vocal score|piano|manga|graphic novel adaptation|cliffnotes|sparknotes|study guide)\b/i;
  const FOREIGN_TITLE_RE = /\b(der|die|das|und|ein|eine|el|la|los|las|para|con|por|del|le|les|des|une|dans|pour|avec|sur|przewodnik|powieść|wydanie|tom|księga|uitgave|bundel|edición|guerra|mundial|edição|tradução|romans)\b/i;
  const NON_LATIN_RE = /[^\u0000-\u024F\u2000-\u206F]/;
@@ -879,7 +879,7 @@ document.querySelectorAll("#feelChips .chip").forEach(x=>x.classList.toggle("act
 document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.remove("active"));
 const g=window.__mixGenre,v=window.__mixVibe;
 document.querySelectorAll("#moodChips .chip").forEach(x=>{if(x.textContent.startsWith("Genres"))x.classList.toggle("active",!!g);if(x.textContent.startsWith("Vibes"))x.classList.toggle("active",!!v);});
-if(!g&&!v){const label=`New ${C.curYear-1}-${String(C.curYear).slice(-2)}`;document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.toggle("active",x.textContent===label));const tok=C.nextReq();C.setPaging({mode:"new",query:C.NEW_QUERY,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label});C.renderDiscover([],"Loading...",false,false,false,true);try{const items=await C.fetchBooks(C.NEW_QUERY,30,1,true,true);if(C.isReq(tok))C.renderDiscover(items,label,items.length>=8,false,true);}catch{}return;}
+if(!g&&!v){const label="New";document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.toggle("active",x.textContent===label));const tok=C.nextReq();C.setPaging({mode:"new",query:C.NEW_QUERY,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label});C.renderDiscover([],"Loading...",false,false,false,true);try{const items=await C.fetchBooks(C.NEW_QUERY,30,1,true,true);if(C.isReq(tok))C.renderDiscover(items,label,items.length>=8,false,true);}catch{}return;}
 const q=g?g.query:v.query;
 const label=g&&v?`${g.label} · ${v.chip}`:g?g.label:`Vibe: ${v.chip}`;
 const tok=C.nextReq();C.setPaging({mode:"search",query:q,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label,allowJuv:g&&(g.label==="Kids"||g.label==="Young Adult")});
