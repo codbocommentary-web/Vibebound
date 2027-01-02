@@ -1,4 +1,4 @@
-const CACHE_NAME = "vibebound-2026-12-31-v246";
+const CACHE_NAME = "vibebound-2026-12-31-v247";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
