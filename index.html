@@ -372,6 +372,7 @@ button:disabled{opacity:.45!important}
 <style>#discoverLabel{display:block!important;max-width:100%;text-overflow:ellipsis}#myVibeTags .toll-chip{font-size:.68rem!important;letter-spacing:-.2px}</style>
 <style>#blindDateBtn2,#blindDateBtn{background:#f3d9d7!important;border-color:#d9a7a3!important;color:#7c2d3e!important}html[data-theme="dark"] #blindDateBtn2,html[data-theme="dark"] #blindDateBtn{background:#4a2630!important;border-color:#8a4a5a!important;color:#f3cdd4!important}</style>
 <style>#moodChips{display:flex!important;flex-wrap:nowrap;gap:6px;overflow:visible}#moodChips .chip{flex:1 1 0;text-align:center;font-size:.78rem!important;padding:8px 2px!important;white-space:nowrap}</style>
+<style>#moodChips .chip{min-width:0;overflow:hidden;text-overflow:ellipsis}</style>
 </head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
@@ -404,7 +405,7 @@ button:disabled{opacity:.45!important}
  <div class="vb-hero"><div class="eyebrow" id="heroEyebrow">Good evening</div><h1 id="heroHeadline">Find the book that fits tonight.</h1></div>
  <form class="search-pill" id="searchForm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="searchInput" type="search" placeholder="Search title, author or ISBN" /><button id="scanIsbnBtn" type="button" title="Scan ISBN Barcode" aria-label="Scan ISBN Barcode">Scan</button></form>
  <div id="homeReading" class="home-reading" style="display:none;"></div>
- <div class="section-bar"><div class="section-title">For your mood</div><div class="section-controls"><button type="button" class="btn btn-ghost btn-sm" id="blindDateBtn2">Blind Date</button></div></div>
+ <div class="section-bar"><div class="section-title"></div><div class="section-controls"><button type="button" class="btn btn-ghost btn-sm" id="blindDateBtn2">Blind Date</button></div></div>
  <div class="chip-row" id="moodChips"></div>
  <div class="chip-row" id="genreChips" style="display:none;"></div>
  <div class="chip-row" id="feelChips" style="display:none;"></div>
