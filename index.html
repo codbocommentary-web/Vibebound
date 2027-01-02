@@ -361,6 +361,14 @@ button:disabled{opacity:.45!important}
 #genreChips .chip,#feelChips .chip{text-align:center;padding-left:4px!important;padding-right:4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style>#genreChips{grid-template-columns:repeat(4,1fr)}#genreChips .chip{font-size:.74rem!important;padding:7px 2px!important}</style>
+<style>
+#myVibeTags{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#myVibeTags .toll-chip{text-align:center;font-size:.74rem!important;padding:7px 2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vibe-builder h3,.vibe-builder .vibe-builder-title{font-family:var(--serif);font-weight:500}
+#discoverLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.section-bar .section-controls{flex-shrink:0}
+#myVibeMeta{margin:10px 0;font-size:.8rem;line-height:1.45}
+</style>
 </head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
@@ -871,7 +879,9 @@ if(isGenre||isVibe){if(isGenre)window.__mixGenre=window.__mixGenre&&window.__mix
 document.querySelectorAll("#genreChips .chip").forEach(x=>x.classList.toggle("active",!!window.__mixGenre&&x.textContent===window.__mixGenre.label));
 document.querySelectorAll("#feelChips .chip").forEach(x=>x.classList.toggle("active",!!window.__mixVibe&&x.textContent===window.__mixVibe.chip));
 document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.remove("active"));
-const g=window.__mixGenre,v=window.__mixVibe;if(!g&&!v)return;
+const g=window.__mixGenre,v=window.__mixVibe;
+document.querySelectorAll("#moodChips .chip").forEach(x=>{if(x.textContent.startsWith("Genres"))x.classList.toggle("active",!!g);if(x.textContent.startsWith("Vibes"))x.classList.toggle("active",!!v);});
+if(!g&&!v){const label=`New ${C.curYear-1}-${String(C.curYear).slice(-2)}`;document.querySelectorAll("#moodChips .chip").forEach(x=>x.classList.toggle("active",x.textContent===label));const tok=C.nextReq();C.setPaging({mode:"new",query:C.NEW_QUERY,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label});C.renderDiscover([],"Loading...",false,false,false,true);try{const items=await C.fetchBooks(C.NEW_QUERY,30,1,true,true);if(C.isReq(tok))C.renderDiscover(items,label,items.length>=8,false,true);}catch{}return;}
 const q=g?g.query:v.query;
 const label=g&&v?`${g.label} · ${v.chip}`:g?g.label:`Vibe: ${v.chip}`;
 const tok=C.nextReq();C.setPaging({mode:"search",query:q,url:"",page:1,limit:30,hasMore:true,authorFallback:false,label,allowJuv:g&&(g.label==="Kids"||g.label==="Young Adult")});
