@@ -371,6 +371,11 @@ button:disabled{opacity:.45!important}
 <style>#blindDateBtn2,#blindDateBtn{background:#f3d9d7!important;border-color:#d9a7a3!important;color:#7c2d3e!important}html[data-theme="dark"] #blindDateBtn2,html[data-theme="dark"] #blindDateBtn{background:#4a2630!important;border-color:#8a4a5a!important;color:#f3cdd4!important}</style>
 <style>#moodChips{display:flex!important;flex-wrap:nowrap;gap:6px;overflow:visible}#moodChips .chip{flex:1 1 0;text-align:center;font-size:.78rem!important;padding:8px 2px!important;white-space:nowrap}</style>
 <style>#moodChips .chip{min-width:0;overflow:hidden;text-overflow:ellipsis}</style>
+<style>
+@media(max-width:360px){#moodChips .chip{font-size:.7rem!important}.vb-hero h1{font-size:1.55rem}main{padding-left:12px;padding-right:12px}}
+@media(min-width:700px){main{max-width:860px}.book-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.vb-hero h1{font-size:2.3rem;max-width:460px}}
+@media(min-width:1100px){main{max-width:980px}.book-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+</style>
 </head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
