@@ -22,7 +22,7 @@
  <style>
  :root { --bg:#101417; --surface:#171d22; --surface-2:#1f272e; --border:#2b343c; --text:#f2eee6; --muted:#a8b0b5; --accent:#c8a96a; --accent-soft:rgba(200,169,106,.14); --radius:16px; --serif:Georgia,"Newsreader","Lora",ui-serif,serif; }
  body[data-theme="slate"] { --bg:#0f1418; --surface:#161e24; --surface-2:#1e2931; --border:#2b3942; --text:#eef2f0; --muted:#9fb0b2; --accent:#8fb0a5; --accent-soft:rgba(143,176,165,.14); }
- body[data-theme="paper"] { --bg:#f4efe4; --surface:#fcf9f2; --surface-2:#ebe2d0; --border:#d8ccb6; --text:#231f1a; --muted:#6b6154; --accent:#9a6a35; --accent-soft:rgba(154,106,53,.12); }
+ body[data-theme="paper"] { --bg:#f4efe4; --surface:#fcf9f2; --surface-2:#ebe2d0; --border:#c9b995; --text:#171310; --muted:#453b2d; --accent:#7d5525; --accent-soft:rgba(125,85,37,.14); }
  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
  html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; min-height:100vh; overflow-y:auto; }
  button,input,textarea,select { font-family:inherit; }
@@ -236,6 +236,7 @@ body[data-theme="slate"]::before{background-image:url(assets/bg-1.jpg)}
 body[data-theme="paper"]::before{background-image:url(assets/bg-2.jpg)}
 body[data-theme="paper"]::before{filter:saturate(1.15) contrast(1.05)}
 body[data-theme="paper"]::after{background:linear-gradient(color-mix(in srgb,var(--bg) 6%,transparent),color-mix(in srgb,var(--bg) 62%,transparent))}
+body[data-theme="paper"] .vb-hero h1,body[data-theme="paper"] .vb-hero p,body[data-theme="paper"] .section-title{text-shadow:0 1px 10px rgba(244,239,228,.95),0 0 22px rgba(244,239,228,.8)}
 body::after{content:"";pointer-events:none;position:absolute;top:0;left:0;right:0;height:min(58vh,480px);background:linear-gradient(color-mix(in srgb,var(--bg) 38%,transparent),color-mix(in srgb,var(--bg) 88%,transparent));z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 34%,transparent 98%);mask-image:linear-gradient(180deg,#000 34%,transparent 98%)} main,.app-header{position:relative;z-index:1} .app-header{z-index:20}
 </style>
 <style>
