@@ -370,6 +370,7 @@ button:disabled{opacity:.45!important}
 #myVibeMeta{margin:10px 0;font-size:.8rem;line-height:1.45}
 </style>
 <style>#discoverLabel{display:block!important;max-width:100%;text-overflow:ellipsis}#myVibeTags .toll-chip{font-size:.68rem!important;letter-spacing:-.2px}</style>
+<style>#blindDateBtn2,#blindDateBtn{background:#f3d9d7!important;border-color:#d9a7a3!important;color:#7c2d3e!important}html[data-theme="dark"] #blindDateBtn2,html[data-theme="dark"] #blindDateBtn{background:#4a2630!important;border-color:#8a4a5a!important;color:#f3cdd4!important}</style>
 </head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
@@ -945,7 +946,9 @@ document.querySelectorAll("#moodChips .chip, #genreChips .chip, #feelChips .chip
  pick=b;seen.add(b.id);
  const tags=[...new Set((b.subjects||[]).map(x=>String(x).trim()).filter(x=>x.length<24&&!/[:=(\/]|fiction|large type|accessible|protected|reading level/i.test(x)&&!b.title.toLowerCase().includes(x.toLowerCase())&&!b.author.toLowerCase().includes(x.toLowerCase())))].slice(0,4);
  if(pages)tags.unshift(pages<=200?"Short & sharp":pages<=300?"A quick one":"A chunky one");
- tags.forEach(x=>{const el=document.createElement("span");el.className="mini-badge";el.textContent=x;$("blindTags").appendChild(el);});
+ if(tags.length<2){const loose=[...new Set((b.subjects||[]).map(x=>String(x).trim().split(/[:=(\/]/)[0].trim()).filter(x=>x.length>2&&x.length<26&&!/fiction|large type|accessible|protected|reading level/i.test(x)))].slice(0,4);loose.forEach(x=>{if(!tags.includes(x))tags.push(x);});}
+if(!tags.length)tags.push("A proper mystery","Trust the vibe");
+tags.slice(0,5).forEach(x=>{const el=document.createElement("span");el.className="mini-badge";el.textContent=x;$("blindTags").appendChild(el);});
  $("blindText").textContent=d?hide(d,b):"No description for this one. Trust the tags.";$("blindRevealBtn").disabled=false;$("blindNextBtn").disabled=false;setTimeout(()=>{if((window.__vbBlindPool||[]).length<6){const s2=["fiction","horror","thriller","mystery","fantasy","gothic"];C.fetchBooks(`subject:"${s2[Math.floor(Math.random()*s2.length)]}" first_publish_year:[1990 TO 2026]`,30,1+Math.floor(Math.random()*40),true,true).then(x=>{window.__vbBlindPool=[...(window.__vbBlindPool||[]),...x]}).catch(()=>{})}},500);
  }
  $("blindDateBtn").onclick=blind;$("blindNextBtn").onclick=blind;
