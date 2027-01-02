@@ -237,8 +237,8 @@ body[data-theme="paper"]::before{background-image:url(assets/bg-2.jpg)}
 body[data-theme="paper"]::before{filter:saturate(1.15) contrast(1.05)}
 body[data-theme="paper"]::after{background:linear-gradient(color-mix(in srgb,var(--bg) 20%,transparent),color-mix(in srgb,var(--bg) 74%,transparent))}
 body[data-theme="paper"] .vb-hero h1,body[data-theme="paper"] .vb-hero p,body[data-theme="paper"] .section-title{text-shadow:0 1px 10px rgba(244,239,228,.95),0 0 22px rgba(244,239,228,.8)}
-body:not([data-tab="discover"])::before{opacity:.62;height:min(46vh,380px)}
-body:not([data-tab="discover"])::after{height:min(46vh,380px)}
+body::before{opacity:.62;height:min(46vh,380px)}
+body::after{height:min(46vh,380px)}
 
 #vbPageLog{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px!important}
 #vbPageLog input,#pageCountInput,#pageCurrentInput{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-size:.95rem}
