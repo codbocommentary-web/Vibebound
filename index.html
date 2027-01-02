@@ -245,6 +245,22 @@ body::after{height:min(46vh,380px)}
 #vbPageBtn,#pageLogBtn{background:var(--text);color:var(--bg);border:none;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer}
 .page-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;font-size:.92rem}
 .page-row input{width:76px}
+.set-sec{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:20px 0 8px}
+.set-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
+.set-t{display:block;font-weight:650;font-size:.95rem;color:var(--text)}
+.set-d{display:block;color:var(--muted);font-size:.8rem;line-height:1.45;margin-top:2px}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.set-dots{display:flex;gap:10px;flex-shrink:0}
+.pack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pack-btn{border:2px solid transparent;border-radius:12px;height:64px;background-size:cover;background-position:center;display:grid;align-items:end;padding:6px;font-size:.62rem;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);cursor:pointer;text-align:left}
+.pack-btn.active{border-color:var(--accent)}
+.set-details{border-bottom:1px solid var(--border);padding:10px 0}
+.set-details:first-child{padding-top:2px}.set-details:last-child{border-bottom:none;padding-bottom:2px}
+.set-details summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.set-details summary::-webkit-details-marker{display:none}
+.set-chev{color:var(--muted);font-size:1.2rem;flex-shrink:0}
+.set-link{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:none;border-bottom:1px solid var(--border);padding:10px 0;cursor:pointer;text-align:left;text-decoration:none;font:inherit}
+.set-link:first-child{padding-top:2px}.set-link:last-child{border-bottom:none;padding-bottom:2px}
 body::after{content:"";pointer-events:none;position:absolute;top:0;left:0;right:0;height:min(58vh,480px);background:linear-gradient(color-mix(in srgb,var(--bg) 38%,transparent),color-mix(in srgb,var(--bg) 88%,transparent));z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 34%,transparent 98%);mask-image:linear-gradient(180deg,#000 34%,transparent 98%)} main,.app-header{position:relative;z-index:1} .app-header{z-index:20}
 </style>
 <style>
@@ -393,26 +409,51 @@ button:disabled{opacity:.45!important}
  <input id="manualNoteInput" class="text-input" type="text" placeholder="Short note (optional)" style="margin-bottom:10px;" /><button type="button" class="btn" id="saveManualBookBtn" style="width:100%;">Add Book</button>
  </div></div>
  <div id="settingsModal" class="modal-backdrop"><div class="modal-sheet">
- <div class="sheet-head"><h3>Settings & Backup</h3><button class="btn btn-ghost btn-sm" id="closeSettingsBtn">Done</button></div>
- <p style="font-size:.82rem; color:var(--muted); margin:0 0 8px; line-height:1.4;">VibeBound is free and ad-free. If it's helped you find a great read, you can buy me a book to say thanks.</p>
- <div class="btn-row" style="margin-bottom:10px;">
-   <a class="btn btn-sm" href="https://ko-fi.com/vibebound" target="_blank" rel="noopener" style="text-decoration:none;">📚 Buy me a book</a>
+ <div class="sheet-head"><h3>Settings</h3><button class="btn btn-ghost btn-sm" id="closeSettingsBtn">Done</button></div>
+ <div class="set-sec">You</div>
+ <div class="set-card">
+  <label class="set-t" for="settingsNameInput">Your name</label>
+  <div class="set-d">For the greeting on Discover, and when you share your shelf.</div>
+  <input id="settingsNameInput" class="text-input" type="text" placeholder="e.g. Stephen" autocomplete="name" style="margin-top:8px;" />
  </div>
- <hr class="divider" />
- <label class="field-label" for="settingsNameInput">Your name</label><input id="settingsNameInput" class="text-input" type="text" placeholder="e.g. Stephen" autocomplete="name" style="margin-bottom:4px;" /><div class="vibe-meta" style="margin-bottom:8px;">Used for the greeting on Discover and when sharing your shelf.</div><hr class="divider" /><label class="field-label" for="sourceSelect">Default Library / Store</label><select id="sourceSelect" class="select-input"></select><div id="libSlugRow" style="margin-top:8px;"><label class="field-label" for="libSlugInput">Your library code (Libby / BorrowBox)</label><input id="libSlugInput" class="text-input" placeholder="e.g. westsussexuk" autocomplete="off" /><div class="vibe-meta" style="margin-top:4px;">In Libby: menu → your library name shows the code. BorrowBox: the word before .borrowbox.com in your library web address.</div></div><hr class="divider" />
- <label class="field-label" for="csvImportInput">Import Goodreads / StoryGraph CSV</label><input id="csvImportInput" class="text-input" type="file" accept=".csv,text/csv" style="margin-bottom:6px;" /><div id="csvImportStatus" class="vibe-meta" style="margin:2px 0 8px;"></div><hr class="divider" />
- <label class="field-label" for="jsonBackupBox">JSON Backup / Restore</label><textarea id="jsonBackupBox" class="code-box"></textarea>
- <div class="btn-row"><button class="btn btn-sm" id="copyJsonBackupBtn">Copy Backup</button><button class="btn btn-ghost btn-sm" id="shareJsonBackupBtn">Share Backup</button><button class="btn btn-ghost btn-sm" id="restoreJsonBackupBtn">Restore</button></div><hr class="divider" />
- <label class="field-label" for="exportBox">Plain Text List</label><textarea id="exportBox" class="code-box" readonly></textarea>
- <div class="btn-row"><button class="btn btn-ghost btn-sm" id="copyNamesBtn">Copy List</button></div>
-    <p class="vibe-meta" style="color:var(--muted); font-weight:500;">Visits are counted anonymously with GoatCounter, without cookies. Your shelves are not sent to it. Book lists may load through our Cloudflare cache.</p>
- <hr class="divider" />
- <div class="btn-row">
-   <button type="button" class="btn btn-sm" id="installAppBtn" style="display:none;">Install App</button>
-   <button type="button" class="btn btn-ghost btn-sm" id="openFriendsBtn">Friends &amp; Sharing</button><button type="button" class="btn btn-ghost btn-sm" id="openGuideBtn">Quick Guide</button>
-   <a class="btn btn-ghost btn-sm" href="https://github.com/codbocommentary-web/Vibebound/issues/new" target="_blank" rel="noopener" style="text-decoration:none;">Send Feedback</a>
+ <div class="set-sec">Your room</div>
+ <div class="set-card">
+  <div class="set-row"><div><div class="set-t">Light</div><div class="set-d">Warm dark, blue-grey, or light — whatever's kindest on your eyes.</div></div>
+  <div class="set-dots"><button type="button" class="theme-btn" data-theme="amber" aria-label="Warm dark theme" title="Warm dark" style="background:#c8a96a"></button><button type="button" class="theme-btn" data-theme="slate" aria-label="Blue-grey theme" title="Blue-grey" style="background:#8fb0a5"></button><button type="button" class="theme-btn" data-theme="paper" aria-label="Light theme" title="Light" style="background:#f5f1e8"></button></div></div>
+  <div style="padding-top:12px;"><div class="set-t">Room</div><div class="set-d">The picture behind your shelves. It follows your light — day, evening, night.</div>
+  <div class="pack-grid" id="packGrid"></div></div>
  </div>
- <p style="font-size:.76rem; color:var(--muted); margin:12px 0 0; line-height:1.4;"><strong>Privacy:</strong> Your shelves, tags, and friends stay on this device (localStorage). Save a JSON backup occasionally so you never lose your list.</p>
+ <div class="set-sec">Library &amp; shops</div>
+ <div class="set-card">
+  <label class="set-t" for="sourceSelect">Where books open</label>
+  <div class="set-d">The button on each book opens it here.</div>
+  <select id="sourceSelect" class="select-input" style="margin-top:8px;"></select>
+  <div id="libSlugRow" style="margin-top:10px;"><label class="set-t" for="libSlugInput">Library code</label><div class="set-d">Only needed for Libby or BorrowBox. In Libby: menu → your library name shows the code. BorrowBox: the word before .borrowbox.com in your library web address.</div><input id="libSlugInput" class="text-input" placeholder="e.g. westsussexuk" autocomplete="off" style="margin-top:8px;" /></div>
+ </div>
+ <div class="set-sec">Your books, your data</div>
+ <div class="set-card">
+  <details class="set-details"><summary><span><span class="set-t">Back up my shelves</span><span class="set-d" id="lastBackupLine">Save a copy you can restore on any phone.</span></span><span class="set-chev">›</span></summary>
+   <textarea id="jsonBackupBox" class="code-box" style="margin-top:10px;"></textarea>
+   <div class="btn-row"><button class="btn btn-sm" id="copyJsonBackupBtn">Copy Backup</button><button class="btn btn-ghost btn-sm" id="shareJsonBackupBtn">Share Backup</button><button class="btn btn-ghost btn-sm" id="restoreJsonBackupBtn">Restore</button></div>
+   <div class="set-d" style="margin-top:8px;">To restore: paste a backup into the box, then tap Restore.</div>
+  </details>
+  <details class="set-details"><summary><span><span class="set-t">Bring books in</span><span class="set-d">Import from Goodreads or StoryGraph.</span></span><span class="set-chev">›</span></summary>
+   <input id="csvImportInput" class="text-input" type="file" accept=".csv,text/csv" style="margin:10px 0 6px;" /><div id="csvImportStatus" class="vibe-meta"></div>
+  </details>
+  <details class="set-details"><summary><span><span class="set-t">Plain text list</span><span class="set-d">Copy your shelves as simple text.</span></span><span class="set-chev">›</span></summary>
+   <textarea id="exportBox" class="code-box" readonly style="margin-top:10px;"></textarea>
+   <div class="btn-row"><button class="btn btn-ghost btn-sm" id="copyNamesBtn">Copy List</button></div>
+  </details>
+ </div>
+ <div class="set-sec">People &amp; help</div>
+ <div class="set-card">
+  <button type="button" class="set-link" id="openFriendsBtn"><span><span class="set-t">Friends &amp; sharing</span><span class="set-d">Swap shelves and compare reads.</span></span><span class="set-chev">›</span></button>
+  <button type="button" class="set-link" id="openGuideBtn"><span><span class="set-t">Quick guide</span><span class="set-d">How VibeBound works, in a minute.</span></span><span class="set-chev">›</span></button>
+  <a class="set-link" href="https://github.com/codbocommentary-web/Vibebound/issues/new" target="_blank" rel="noopener"><span><span class="set-t">Send feedback</span><span class="set-d">Bugs, ideas, anything.</span></span><span class="set-chev">›</span></a>
+  <button type="button" class="set-link" id="installAppBtn" style="display:none;"><span><span class="set-t">Install app</span><span class="set-d">Add VibeBound to your home screen.</span></span><span class="set-chev">›</span></button>
+ </div>
+ <a class="btn btn-ghost" href="https://ko-fi.com/vibebound" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:18px;">Buy me a book — say thanks</a>
+ <p class="set-d" style="margin:14px 0 0;">Everything stays on this device. No account, no ads. Visits are counted anonymously with GoatCounter, without cookies — your shelves are not sent to it.</p>
  </div></div>
  <div id="guideModal" class="modal-backdrop"><div class="modal-sheet">
  <div class="sheet-head"><h3>Welcome to VibeBound</h3><button class="btn btn-ghost btn-sm" id="closeGuideBtn">Got it</button></div>
@@ -690,7 +731,7 @@ const stars=[...document.querySelectorAll("#starRow [data-star]")],svl=document.
  const C=window.__VB_CORE,N=C.NAV,refresh=()=>["tbr","finished","dnf"].forEach(k=>{if(document.getElementById(`tab-${k}`).classList.contains("active"))C.renderShelf(k);});
  const srcSel=document.getElementById("sourceSelect");C.SOURCES.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.full;srcSel.appendChild(o);});
  const slugIn=document.getElementById("libSlugInput"),slugRow=document.getElementById("libSlugRow"),syncSlug=()=>{const id=C.state.source;slugRow.style.display=(id==="libby"||id==="borrowbox")?"block":"none";slugIn.value=id==="libby"?(C.state.libbySlug||""):(C.state.borrowboxSlug||"");};slugIn.onchange=()=>{const v=slugIn.value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");if(!v)return;if(C.state.source==="libby")C.state.libbySlug=v;else C.state.borrowboxSlug=v;slugIn.value=v;C.save();C.toast("Library code saved");};srcSel.onchange=()=>{C.state.source=srcSel.value;syncSlug();C.save();const jb=document.getElementById("jsonBackupBox");if(jb)jb.value=JSON.stringify(C.state);C.toast(`Default: ${C.getSource().label}`);};
- document.getElementById("openSettingsBtn").onclick=()=>{document.getElementById("settingsNameInput").value=C.state.profileName||"";srcSel.value=C.state.source;syncSlug();document.getElementById("csvImportStatus").textContent="";document.getElementById("jsonBackupBox").value=JSON.stringify(C.state);document.getElementById("exportBox").value=C.buildExport();document.getElementById("settingsModal").classList.add("open");N.pushLvl("settings");};
+ document.getElementById("openSettingsBtn").onclick=()=>{document.getElementById("settingsNameInput").value=C.state.profileName||"";const packs=[["Cosy Home","assets/bg-2.jpg"],["Outta World","assets/pack-0.jpg"],["Jumanji","assets/pack-3.jpg"],["Underwater","assets/pack-6.jpg"],["Desert Cabin","assets/pack-9.jpg"],["Snowy Lodge","assets/pack-12.jpg"],["Haunted Library","assets/pack-15.jpg"]],curPack=localStorage.getItem("vbPack")||"Cosy Home",pg=document.getElementById("packGrid");pg.innerHTML="";packs.forEach(([n,img])=>{const b=document.createElement("button");b.type="button";b.className="pack-btn"+(n===curPack?" active":"");b.style.backgroundImage="url("+img+")";b.textContent=n;b.onclick=()=>{if(window.__VB_SET_PACK)window.__VB_SET_PACK(n);pg.querySelectorAll(".pack-btn").forEach(x=>x.classList.toggle("active",x===b));};pg.appendChild(b);});document.getElementById("lastBackupLine").textContent=C.state.lastBackupAt?"Save a copy you can restore on any phone. Last backup: "+new Date(C.state.lastBackupAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+".":"Save a copy you can restore on any phone. Last backup: never.";srcSel.value=C.state.source;syncSlug();document.getElementById("csvImportStatus").textContent="";document.getElementById("jsonBackupBox").value=JSON.stringify(C.state);document.getElementById("exportBox").value=C.buildExport();document.getElementById("settingsModal").classList.add("open");N.pushLvl("settings");};
  document.getElementById("closeSettingsBtn").onclick=N.closeAll;document.getElementById("closeManualAddBtn").onclick=N.closeAll;document.getElementById("modalCloseBtn").onclick=N.closeAll;
  const markGuideSeen=()=>{C.state.guideSeen=true;C.save();const backToSettings=guideFromSettings;guideFromSettings=false;N.closeAll();if(backToSettings){document.getElementById("settingsModal").classList.add("open");N.pushLvl("settings");}};
  document.getElementById("closeGuideBtn").onclick=markGuideSeen;
@@ -1990,7 +2031,7 @@ function apply(){if(pack==='Cosy Home'){document.getElementById('vbPackStyle')?.
  const t=document.body.dataset.theme||'amber';const idx=t==='paper'?0:t==='slate'?1:2;
  let s=document.getElementById('vbPackStyle');if(!s){s=document.createElement('style');s.id='vbPackStyle';document.head.appendChild(s)}
  s.textContent='body::before{background-image:url('+PACKS[pack][idx]+')!important}';}
-function ui(){const anchor=document.getElementById('openFriendsBtn');if(!anchor||document.getElementById('vbPackSel'))return;
+window.__VB_SET_PACK=function(n){pack=n;localStorage.setItem('vbPack',pack);apply();};function ui(){return;const anchor=document.getElementById('openFriendsBtn');if(!anchor||document.getElementById('vbPackSel'))return;
  const sel=document.createElement('select');sel.id='vbPackSel';
  ['Cosy Home',...Object.keys(PACKS)].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='Theme pack: '+n;if(n===pack)o.selected=true;sel.appendChild(o)});
  sel.onchange=()=>{pack=sel.value;localStorage.setItem('vbPack',pack);apply()};
