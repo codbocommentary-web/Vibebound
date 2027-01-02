@@ -1082,7 +1082,7 @@ tags.slice(0,5).forEach(x=>{const el=document.createElement("span");el.className
   const avg=rated.length?(rated.reduce((s,b)=>s+(+b.rating||0),0)/rated.length).toFixed(1):"—";
   const rereads=yrBooks.filter(b=>b.reread).length;
   const statsEl=$("recapStats");
-  if(statsEl)statsEl.innerHTML=`<div class="stat-box"><div class="stat-val">${yrBooks.length}</div><div class="stat-lbl">${calY} Finished</div></div><div class="stat-box"><div class="stat-val">${avg}</div><div class="stat-lbl">Avg Rating</div></div><div class="stat-box"><div class="stat-val">${rereads}</div><div class="stat-lbl">Rereads</div></div>`;
+  if(statsEl)statsEl.innerHTML=`<div class="stat-box"><div class="stat-val">${yrBooks.length}</div><div class="stat-lbl">${calY} Finished</div></div><div class="stat-box"><div class="stat-val">${avg}</div><div class="stat-lbl">Avg Rating${rated.length?` · from ${rated.length} rated`:""}</div></div><div class="stat-box"><div class="stat-val">${rereads}</div><div class="stat-lbl">Rereads</div></div>`;
   const counts=Array(12).fill(0);
   yrBooks.forEach(b=>{const mo=+String(b.finishedAt||"").slice(5,7);if(mo>=1&&mo<=12)counts[mo-1]++;});
   const mx=Math.max(1,...counts),barsEl=$("recapBars");
@@ -2004,7 +2004,7 @@ try {
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
     ${[["Most-read author", topAuthor && topAuthor[1]>1 ? esc(topAuthor[0]) + " ×" + topAuthor[1] : "—"],
        ["Finish day", done.length ? days[topDay] : "—"],
-       ["DNF rate", dnfRate + "%"],
+       ["Didn't finish", dnfRate + "%"],
        ["Quotes saved", String((C.state.quotes || []).length)]]
       .map(([k,v])=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;color:var(--text);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;">${k}</div><div style="font-weight:800;margin-top:2px;">${v}</div></div>`).join("")}
    </div>
