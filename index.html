@@ -329,7 +329,23 @@ button:disabled{opacity:.45!important}
 .toast{bottom:96px!important;z-index:9999!important}
 </style><style>.goal-bar,.progress-bar{background:rgba(255,255,255,.08)!important}</style><style>
 .empty-state,.empty{background:var(--surface,#1c1a17)!important;border-radius:16px;padding:18px!important}
-</style></head>
+</style><style>
+/* One system everywhere: pills, titles, text */
+.chip,.toll-chip,.topic-chip,.section-controls .btn,#blindDateBtn2,.btn-ghost.btn-sm{font-family:inherit;font-size:.82rem!important;font-weight:600!important;padding:7px 13px!important;border-radius:999px!important;background:var(--surface)!important;color:var(--muted)!important;border:1px solid var(--border)!important;box-shadow:none!important}
+.chip.active,.toll-chip.active{background:var(--text)!important;color:var(--bg)!important;border-color:var(--text)!important}
+.view-toggle button{font-family:inherit;font-size:.82rem!important;font-weight:600!important;padding:7px 13px!important;border-radius:999px!important}
+.section-title,#discoverLabel{font-family:var(--serif)!important;font-size:1.2rem!important;font-weight:500!important;color:var(--text)!important}
+.book-sec{font-family:var(--serif);font-size:1.2rem;font-weight:500;color:var(--text)}
+.card-title{font-family:var(--serif);font-size:.88rem;font-weight:500;line-height:1.25;color:var(--text)}
+.card-author,.card-note,.card-why{font-size:.75rem;color:var(--muted)}
+.modal-desc,.desc{font-size:.92rem;line-height:1.55;color:var(--text)}
+.vibe-meta,.timer-meta,.reading-meta{font-size:.75rem;color:var(--muted)}
+.btn{font-family:inherit;font-size:.9rem;font-weight:650;border-radius:999px}
+.btn-sm{font-size:.82rem}
+.text-input,.select-input{font-family:inherit;font-size:.92rem;color:var(--text)}
+.field-label{font-size:.8rem;color:var(--muted);font-weight:600}
+</style>
+</head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
  <div class="brand">Vibe<span>Bound</span></div>
