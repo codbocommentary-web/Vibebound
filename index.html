@@ -392,6 +392,13 @@ button:disabled{opacity:.45!important}
 .cal-title{font-family:var(--serif);font-size:1.15rem}
 #tab-recap h3,#tab-recap h4{margin:18px 0 8px}
 </style>
+<style>
+#vbCosy{order:1}#vbPersonality{order:2;text-align:center;margin:2px 0 12px!important}
+#recapStats{order:3}#recapBars{order:4}#recapVibeBars{order:5}
+.cal-head{order:6}#calGrid{order:7}#vbGoal{order:8}#vbStats{order:9}
+#tab-recap .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+#recapBars{display:flex;align-items:flex-end;gap:4px;height:56px;margin-bottom:14px}
+</style>
 </head>
 <body data-theme="amber" data-tab="discover">
  <header class="app-header">
@@ -1988,7 +1995,7 @@ try {
        ["Quotes saved", String((C.state.quotes || []).length)]]
       .map(([k,v])=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;color:var(--text);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;">${k}</div><div style="font-weight:800;margin-top:2px;">${v}</div></div>`).join("")}
    </div>
-   ${five.length ? `<div style="margin-bottom:12px;"><div style="font-weight:800;margin-bottom:8px;">⭐ Top Shelf</div><div style="display:flex;gap:6px;">${five.map(b=>`<img data-vb-book="${esc(b.id)}" src="${esc(C.coverUrlFor(b))}" alt="${esc(b.title)}" title="${esc(b.title)}" style="width:64px;height:96px;flex:none;object-fit:cover;border-radius:7px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.18);">`).join("")}</div></div>` : ""}`;
+   ${five.length ? `<div style="margin-bottom:12px;"><div style="font-weight:800;margin-bottom:8px;">Top Shelf</div><div style="display:flex;gap:6px;">${five.map(b=>`<img data-vb-book="${esc(b.id)}" src="${esc(C.coverUrlFor(b))}" alt="${esc(b.title)}" title="${esc(b.title)}" style="width:64px;height:96px;flex:none;object-fit:cover;border-radius:7px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.18);">`).join("")}</div></div>` : ""}`;
   box.querySelectorAll("[data-vb-book]").forEach(img => img.onclick = () => {
    const b = all.find(x => x.id === img.dataset.vbBook); if (b && C.openBook) C.openBook(b);
   });
@@ -2050,9 +2057,9 @@ try {
   const tile = (k,v) => `<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;">${k}</div><div style="font-weight:800;margin-top:2px;">${v}</div></div>`;
   const bookRow = (label,b) => `<div style="display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px;margin-bottom:8px;"><img src="${esc(C.coverUrlFor(b))}" alt="" style="width:40px;height:60px;object-fit:cover;border-radius:5px;flex:none;"><div><b>${label}: ${esc(b.title)}</b><div style="font-size:12px;opacity:.75;">${esc(b.author || "")} · ${fmt(b)}</div></div></div>`;
   box.innerHTML = `
-   <h3 style="margin:16px 0 8px;">⭐ Rating distribution</h3>
+   <h3 style="margin:16px 0 8px;">Rating distribution</h3>
    ${dist.map((n,i) => `<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0;"><span style="width:34px;">${5-i}★</span><div style="flex:1;height:12px;border-radius:99px;background:var(--border);overflow:hidden;"><div style="height:100%;width:${Math.round(n/maxD*100)}%;background:var(--accent);"></div></div><b>${n}</b></div>`).join("")}
-   <h3 style="margin:16px 0 8px;">📖 Pages &amp; pace</h3>
+   <h3 style="margin:16px 0 8px;">Pages &amp; pace</h3>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
     ${tile("Pages read", "~" + pages.toLocaleString("en-GB"))}
     ${tile("Busiest month", busy)}
@@ -2061,7 +2068,7 @@ try {
    </div>
    <h3 style="margin:16px 0 8px;">First &amp; last of ${yr}</h3>
    ${bookRow("First", first)}${done.length > 1 ? bookRow("Latest", last) : ""}
-   ${verdicts.length ? `<h3 style="margin:16px 0 8px;">💬 Verdict wall</h3><div style="display:flex;flex-wrap:wrap;gap:6px;">${verdicts.map(v => `<span style="background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:5px 10px;font-size:12px;">${esc(v)}</span>`).join("")}</div>` : ""}`;
+   ${verdicts.length ? `<h3 style="margin:16px 0 8px;">Verdict wall</h3><div style="display:flex;flex-wrap:wrap;gap:6px;">${verdicts.map(v => `<span style="background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:5px 10px;font-size:12px;">${esc(v)}</span>`).join("")}</div>` : ""}`;
   fetchPages(done);
  }
  window.__VB_RENDER_STATS=render;
