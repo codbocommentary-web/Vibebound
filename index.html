@@ -230,11 +230,11 @@
 <style>@keyframes vbBelt{from{transform:translateX(0)}to{transform:translateX(-50%)}}</style>
 
 <style>
-html{background:var(--bg)}body{background:transparent}
-body{position:relative}body::before{content:"";pointer-events:none;position:absolute;top:0;left:0;right:0;height:min(48vh,400px);background:url(assets/bg-0.jpg) center 38%/cover no-repeat;opacity:1;z-index:-2;-webkit-mask-image:linear-gradient(180deg,#000 52%,transparent 100%);mask-image:linear-gradient(180deg,#000 52%,transparent 100%)}
+html{background:#101417}body{background:var(--bg);min-height:100vh}
+body{position:relative}body::before{content:"";pointer-events:none;position:absolute;top:0;left:0;right:0;height:min(58vh,480px);background:url(assets/bg-0.jpg) center 38%/cover no-repeat;opacity:1;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 34%,transparent 98%);mask-image:linear-gradient(180deg,#000 34%,transparent 98%)}
 body[data-theme="slate"]::before{background-image:url(assets/bg-1.jpg)}
 body[data-theme="paper"]::before{background-image:url(assets/bg-2.jpg)}
-body::after{content:"";pointer-events:none;position:absolute;top:0;left:0;right:0;height:min(48vh,400px);background:linear-gradient(color-mix(in srgb,var(--bg) 22%,transparent),color-mix(in srgb,var(--bg) 72%,transparent));z-index:-1}
+body::after{content:"";pointer-events:none;position:absolute;top:0;left:0;right:0;height:min(58vh,480px);background:linear-gradient(color-mix(in srgb,var(--bg) 38%,transparent),color-mix(in srgb,var(--bg) 88%,transparent));z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 34%,transparent 98%);mask-image:linear-gradient(180deg,#000 34%,transparent 98%)} main,.app-header{position:relative;z-index:1} .app-header{z-index:20}
 </style>
 <style>
 @keyframes vbCatBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04,1.07)}}
@@ -296,9 +296,9 @@ button:disabled{opacity:.45!important}
  <div class="brand">Vibe<span>Bound</span></div>
  <div class="header-actions">
  <div class="theme-pills">
- <button class="theme-btn" data-theme="amber" aria-label="Amber theme" style="background:#c8a96a"></button>
- <button class="theme-btn" data-theme="slate" aria-label="Slate theme" style="background:#8fb0a5"></button>
- <button class="theme-btn" data-theme="paper" aria-label="Paper theme" style="background:#f5f1e8"></button>
+ <button class="theme-btn" data-theme="amber" aria-label="Warm dark theme" title="Warm dark" style="background:#c8a96a"></button>
+ <button class="theme-btn" data-theme="slate" aria-label="Blue-grey theme" title="Blue-grey" style="background:#8fb0a5"></button>
+ <button class="theme-btn" data-theme="paper" aria-label="Light theme" title="Light" style="background:#f5f1e8"></button>
  </div>
  <button class="icon-btn" id="openSettingsBtn" aria-label="Settings and Backup" title="Settings & Backup">⚙️</button>
  </div>
