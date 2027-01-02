@@ -1,4 +1,4 @@
-const CACHE_NAME = "vibebound-2026-12-31-v227";
+const CACHE_NAME = "vibebound-2026-12-31-v228";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -28,7 +28,7 @@ self.addEventListener("activate", (event) => {
 function fetchWithTimeout(request, ms = 3500) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("timeout")), ms);
-    fetch(request)
+    fetch(request,{cache:"no-cache"})
       .then((res) => {
         clearTimeout(timer);
         resolve(res);
